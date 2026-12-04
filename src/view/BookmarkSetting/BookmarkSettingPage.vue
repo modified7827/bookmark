@@ -23,7 +23,7 @@ import {
   validateShortcut
 } from "@/util/shortcut";
 
-let {t} = useI18n();
+let {t, locale} = useI18n();
 let router = useRouter();
 let settingStore = useSettingStore();
 let dialog = useConfirmDialog();
@@ -54,7 +54,8 @@ const renderChangelogMd = (md: string) => {
 };
 onMounted(async () => {
   try {
-    const res = await fetch(`changelogs/${currentVersion}.md`);
+    let res = await fetch(`changelogs/${currentVersion}.${locale.value}.md`);
+    if (!res.ok) res = await fetch(`changelogs/${currentVersion}.md`);
     if (res.ok) {
       changelogHtml.value = renderChangelogMd(await res.text());
     }

@@ -166,3 +166,10 @@
   line-height: 1.6;
   list-style: disc;
 }
+
+/* 更新记录日期行（md 普通段落仅用于日期） */
+.changelog-body p {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--text-secondary, #999);
+}
