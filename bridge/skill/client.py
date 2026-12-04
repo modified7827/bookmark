@@ -67,3 +67,8 @@ class BookmarkBridge:
     def bin_purge(self, bin_ids):
         # 彻底清除，不可恢复——调用前必须得到用户明确确认
         return self._req("DELETE", "/api/recyclebin", {"binIds": bin_ids})
+
+    def batch(self, ops):
+        # 批量操作：ops = [{"op":"move","id":..., "folderPath":...}, {"op":"create","url":...}, ...]
+        # 返回 {"ok":true,"data":[{"index":0,"ok":true,...},...]} ——逐条成败，失败项按 index 重试
+        return self._req("POST", "/api/batch", {"ops": ops})

@@ -30,12 +30,24 @@ If the bridge is unreachable, start it: `python bridge/server.py` (it lives in t
 | DELETE | /api/bookmarks/{id}     | - | Delete → **goes to recycle bin**, restorable |
 | POST   | /api/folders            | `{folderPath}` | Create nested folder path |
 | GET    | /api/recyclebin         | - | Bin entries `{binId,title,url,source,reason,path,deletedAt}` |
+| POST   | /api/batch              | `{"ops":[{op,...}]}` | **Bulk ops** — execute many ops in one call; returns per-item `[{index,ok,...}]`, never fails wholesale |
 | POST   | /api/recyclebin/restore | `{binIds:[..]}` | Restore to original path |
 | DELETE | /api/recyclebin         | `{binIds:[..]}` | Purge permanently (irreversible — confirm with user) |
 
 ## Response shape
 
 `{"ok":true,"data":...}` or `{"ok":false,"error":"...","detail":"..."}`. `error:"timeout"` means the extension didn't respond in 30s — service off or browser closed; do NOT retry blindly, tell the user.
+
+## Bulk workflow (classification etc.)
+
+For mass operations (e.g. local classification of hundreds of bookmarks): **always batch, never loop single calls**.
+
+1. `GET /api/bookmarks` — pull the whole flat list with paths in ONE call
+2. Classify/decide locally
+3. `POST /api/batch` with `{"ops":[...]}` where each op is `{op:"move",id,folderPath}` / `{op:"create",url,title,folderPath}` / `{op:"update",id,title|url}` / `{op:"delete",id}`
+4. Response `{"ok":true,"data":[{"index":0,"ok":true},{"index":3,"ok":false,"error":"..."}]}` — retry only the failed `index` entries, everything else already landed
+
+One batch call moves ~300 bookmarks in about a second; 300 single calls take a minute and each can time out individually.
 
 ## Safety contract
 
@@ -46,7 +58,15 @@ If the bridge is unreachable, start it: `python bridge/server.py` (it lives in t
 
 ## Client
 
-`client.py` in this pack is a stdlib-only wrapper:
+`client.py` (stdlib-only) and `client.mjs` (Node 18+, zero-dep fetch) are ready wrappers:
+
+```js
+import { BookmarkBridge } from "./client.mjs";
+const b = new BookmarkBridge({ port: 24680, token: "..." });
+await b.batch([{ op: "move", id: "12", folderPath: "收藏夹栏/开发" }]);
+```
+
+
 
 ```python
 from client import BookmarkBridge

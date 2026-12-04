@@ -153,6 +153,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"ok": True})
         if path == "/api/bookmarks":
             return self._json(200, BRIDGE.dispatch({"cmd": "create", "args": body}))
+        if path == "/api/batch":
+            # 批量：ops 数组逐条执行，返回每条成败，绝不整体失败
+            return self._json(200, BRIDGE.dispatch({"cmd": "batch", "args": body}))
         if path == "/api/bookmarks/move":
             return self._json(200, BRIDGE.dispatch({"cmd": "move", "args": body}))
         if path == "/api/folders":

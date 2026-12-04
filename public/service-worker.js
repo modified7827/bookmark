@@ -137,6 +137,16 @@ const execCmd = async (cmd) => {
       await chrome.storage.local.set({ [BIN_KEY]: bin.filter(e => !gone.includes(e.binId)) });
       return { ok: true, data: { purged: gone.length } };
     }
+    case "batch": {
+      // 批量执行：逐条隔离错误，返回与输入等长的结果数组，AI 可按 index 精准重试
+      const ops = Array.isArray(args.ops) ? args.ops : [];
+      const results = [];
+      for (let i = 0; i < ops.length; i++) {
+        try { results.push({ index: i, ...(await execCmd({ cmd: ops[i].op, id: ops[i].id, args: ops[i] })) }); }
+        catch (e) { results.push({ index: i, ok: false, error: "exec_failed", detail: String(e && e.message || e) }); }
+      }
+      return { ok: true, data: results };
+    }
     default: return { ok: false, error: "unknown_cmd" };
   }
 };
