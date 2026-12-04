@@ -105,6 +105,8 @@ const menu = reactive<Menu[]>([
   },
 ]);
 
+// 全屏页判定：与底部窗口尺寸按钮同一模式（840px 断点，popup 宽上限 800）
+const isFullPageEnv = window.matchMedia("(min-width: 840px)").matches;
 // 全屏打开：标签页中展开为宽敞工作台（原 organizer 内逻辑上移，顶栏右端）
 const openFullPage = () => {
   createTab(chrome.runtime.getURL("index.html"), true);
@@ -139,7 +141,7 @@ provide(PROVIDE_CONTEXT_MENU, {
         <div class="topbar-search">
           <BookmarkSearch />
         </div>
-        <button v-if="isOrganizerView" class="organizer-mode-pill fullpage-top-btn" type="button" :title="$t('organizerOpenFullPage')" @click="openFullPage">
+        <button v-if="isOrganizerView && !isFullPageEnv" class="organizer-mode-pill fullpage-top-btn" type="button" :title="$t('organizerOpenFullPage')" @click="openFullPage">
           {{ $t("organizerOpenFullPage") }}
         </button>
       </div>
