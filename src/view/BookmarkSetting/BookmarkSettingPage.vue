@@ -359,9 +359,9 @@ const links = reactive([
         <span>{{ t('setting') }}</span>
       </div>
     </template>
-    <div class="settings-page min-w-[9rem] px-2 py-1 overflow-auto w-full"
+    <div class="settings-page min-w-[9rem] px-2 py-2 overflow-auto w-full"
          :style="[contentMaxHeightAndWidth]">
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingLanguage") }}</div>
         <n-radio-group size="small" v-model:value="settingStore.language"
         >
@@ -374,37 +374,37 @@ const links = reactive([
           />
         </n-radio-group>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingColumnWidth") }}</div>
         <n-input-number v-model:value="settingStore.columnWidth" :min="2" :max="50"
                         size="small"/>
         <!--        <n-slider :min="2" :max="50" v-model:value="settingStore.columnWidth"></n-slider>-->
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingHoverEnter") }}</div>
         <n-slider :min="0" :max="5000" :format-tooltip="value => value + 'ms'"
                   v-model:value="settingStore.hoverEnterFolderMs"></n-slider>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("delaySearch") }}</div>
         <n-slider :min="0" :max="2000" :format-tooltip="value => value + 'ms'"
                   v-model:value="settingStore.delaySearch"></n-slider>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingLayoutGap") }}</div>
         <n-input-number v-model:value="settingStore.layoutGap" :step="2" :min="12" :max="30"
                         size="small"/>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingFontSize") }}</div>
         <n-input-number v-model:value="settingStore.fontSize" :step="2" :min="12" :max="30"
                         size="small"/>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("customFont") }}</div>
         <n-select :options="fontList" size="small" v-model:value="settingStore.fontFamily"></n-select>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("themeMode") }}</div>
         <n-radio-group size="small" v-model:value="settingStore.themeMode">
           <n-radio-button
@@ -417,7 +417,7 @@ const links = reactive([
         </n-radio-group>
       </div>
 
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("aiServiceSection") }}</div>
         <div class="flex items-center mb-1">
           <n-switch class="mr-2" size="large" :value="settingStore.aiServiceEnabled"
@@ -438,7 +438,7 @@ const links = reactive([
           <div class="ai-service-hint">{{ t("aiServiceHint", { port: settingStore.aiServicePort || 24680 }) }}</div>
         </template>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingSmoothScroll") }}</div>
         <div class="flex items-center">
           <n-switch class="mr-2" size="large" v-model:value="settingStore.enableSmoothScroll">
@@ -451,7 +451,7 @@ const links = reactive([
           </n-switch>
         </div>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingEnableAnimation") }}</div>
         <div class="flex items-center">
           <n-switch class="mr-2" size="large" v-model:value="settingStore.enableAnimation">
@@ -464,7 +464,7 @@ const links = reactive([
           </n-switch>
         </div>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingFixedHeight") }}</div>
         <div class="flex items-center">
           <n-switch class="mr-2" size="large" v-model:value="settingStore.fixedHeight">
@@ -477,7 +477,7 @@ const links = reactive([
           </n-switch>
         </div>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingWindowSizeMode") }}</div>
         <div class="flex items-center">
           <n-switch class="mr-2" size="large" v-model:value="largeWindowMode">
@@ -490,7 +490,7 @@ const links = reactive([
           </n-switch>
         </div>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingShortcut") }}</div>
         <div class="shortcut-current mb-1">
           <span>{{ t("shortcutCurrent") }}</span>
@@ -518,28 +518,28 @@ const links = reactive([
         <div v-if="shortcutError" class="shortcut-warning">{{ shortcutErrorText }}</div>
         <div v-else-if="capturedShortcut && !supportDirectUpdate" class="shortcut-hint">{{ t("shortcutManualHint") }}</div>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingOrganizerSortFrequency") }}</div>
         <n-switch size="large" v-model:value="settingStore.organizerSortByFrequency">
           <template #checked>{{ t("enable") }}</template>
           <template #unchecked>{{ t("disable") }}</template>
         </n-switch>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingOrganizerSortRecent") }}</div>
         <n-switch size="large" v-model:value="settingStore.organizerSortByRecent">
           <template #checked>{{ t("enable") }}</template>
           <template #unchecked>{{ t("disable") }}</template>
         </n-switch>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingShowWorkspace") }}</div>
         <n-switch size="large" v-model:value="settingStore.showWorkspaceGroups">
           <template #checked>{{ t("enable") }}</template>
           <template #unchecked>{{ t("disable") }}</template>
         </n-switch>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("hiddenScrollbar") }}</div>
         <div class="flex items-center">
           <n-switch class="mr-2" size="large" v-model:value="settingStore.hiddenScrollBar">
@@ -552,7 +552,7 @@ const links = reactive([
           </n-switch>
         </div>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("rightClickMenu") }}</div>
         <div class="flex items-center">
           <n-switch class="mr-2" size="large" v-model:value="settingStore.rightClickMenu">
@@ -565,7 +565,7 @@ const links = reactive([
           </n-switch>
         </div>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingFrequently") }}</div>
         <div class="flex items-center">
           <n-switch class="mr-2" size="large" v-model:value="settingStore.enableFrequentlyUsedBookmarks">
@@ -582,7 +582,7 @@ const links = reactive([
           </n-button>
         </div>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingMiddleMouse") }}</div>
         <div class="flex items-center">
           <n-switch class="mr-2" size="large" v-model:value="settingStore.middleMouseBackgroundOpen">
@@ -595,7 +595,7 @@ const links = reactive([
           </n-switch>
         </div>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingDisplayMode") }}</div>
         <n-radio-group size="small"
                        v-model:value="settingStore.displayMode">
@@ -608,7 +608,7 @@ const links = reactive([
           />
         </n-radio-group>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingLinkOpenMode") }}</div>
         <n-radio-group size="small"
                        v-model:value="settingStore.openUrlMode">
@@ -621,7 +621,7 @@ const links = reactive([
           />
         </n-radio-group>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("settingOther") }}</div>
         <n-space>
           <n-button @click="settingStore.$reset()" size="small" ghost>
@@ -638,7 +638,7 @@ const links = reactive([
           </n-button>
         </n-space>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("currentSettingJson") }}</div>
         <n-input
             readonly
@@ -647,7 +647,7 @@ const links = reactive([
             rows="5"
         />
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("links") }}</div>
         <div class="flex gap-2">
           <a class="cursor-pointer border-b-2  border-black dark:border-white hover:opacity-100 opacity-50"
@@ -656,7 +656,7 @@ const links = reactive([
             }}</a>
         </div>
       </div>
-      <div class="py-1">
+      <div class="py-2">
         <div class="mb-1">{{ t("donate") }}</div>
         <img :src="pay" alt="" class="max-w-[200px] w-full">
       </div>
