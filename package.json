@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "firefox": "cross-env target=firefox vite build",
     "chorme:edge": "vite build",
-    "type-check": "vue-tsc --noEmit -p tsconfig.app.json --composite false"
+    "type-check": "vue-tsc --noEmit -p tsconfig.app.json --composite false",
+    "version:bump": "node scripts/bump-version.mjs"
   },
   "dependencies": {
     "@ant-design/icons-vue": "^6.1.0",
