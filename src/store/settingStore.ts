@@ -24,8 +24,6 @@ export let useSettingStore = defineStore("settingStore", {
             windowSizeMode: "large",
             organizerSortByFrequency: true,
             organizerSortByRecent: true,
-            recycleBinAutoPurge: false,
-            recycleBinPurgeDays: 30,
             version: ""
         }
     }

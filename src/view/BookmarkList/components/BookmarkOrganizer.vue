@@ -131,6 +131,9 @@ const deadMarkText = (entry: DeadLinkEntry) => {
 const openDeadLinkPage = () => {
   chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/deadlinks"), active: true });
 };
+const openRecycleBinPage = () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/recyclebin"), active: true });
+};
 const bookmarkTotal = computed(() => groups.value.reduce((total, group) => total + group.items.filter(item => item.url).length, 0));
 
 const persistGroupOrder = () => {
@@ -315,6 +318,9 @@ onUnmounted(() => {
       <div class="organizer-actions">
         <button class="organizer-reset" type="button" @click="openDeadLinkPage">
           {{ $t("deadLinkEntry") }}
+        </button>
+        <button class="organizer-reset" type="button" @click="openRecycleBinPage">
+          {{ $t("recycleBinEntry") }}
         </button>
         <button class="organizer-reset" type="button" @click="resetGroupOrder">
           {{ $t("organizerResetOrder") }}

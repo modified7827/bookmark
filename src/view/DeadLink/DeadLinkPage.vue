@@ -17,8 +17,7 @@ import {
   type DeadLinkStatus
 } from "@/util/deadLinkScan";
 import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialog";
-import { addToRecycleBin, clearRecycleBin, listRecycleBin, purgeExpiredRecycleBin, recycleBinVersion, removeFromRecycleBin, restoreFromRecycleBin, type RecycleBinEntry } from "@/util/recycleBin";
-import { useSettingStore } from "@/store/settingStore";
+import { addToRecycleBin, listRecycleBin, recycleBinVersion } from "@/util/recycleBin";
 
 const { t } = useI18n();
 const router = useRouter();
@@ -122,7 +121,10 @@ const deleteEntries = (ids: string[]) => {
         const missing = ids.filter(id => !allBookmark[id]).map(id => ({
           id, title: results.value[id]?.title ?? "", url: results.value[id]?.url
         } as any));
-        await addToRecycleBin([...nodes, ...missing]);
+        await addToRecycleBin([...nodes, ...missing], "deadlink", n => {
+          const r = results.value[n.id];
+          return r?.httpStatus ? String(r.httpStatus) : r?.error;
+        });
         for (const id of ids) {
           await chrome.bookmarks.remove(id);
         }
@@ -185,54 +187,18 @@ const fmtTime = (ts: number) => {
   return `${d.getMonth() + 1}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
-// ==================== 回收站 ====================
-const binEntries = ref<RecycleBinEntry[]>([]);
-const binExpanded = ref(true);
-const settingStore = useSettingStore();
+// ==================== 回收站入口 ====================
+// 回收站已独立成全局页（#/recyclebin），此处仅保留计数用于入口链接展示
+const binCount = ref(0);
 const loadBin = async () => {
-  if (settingStore.recycleBinAutoPurge) {
-    await purgeExpiredRecycleBin(settingStore.recycleBinPurgeDays || 30);
-  }
-  binEntries.value = await listRecycleBin();
+  recycleBinVersion.value;
+  binCount.value = (await listRecycleBin()).length;
 };
-// 扫描操作影响回收站展示（删除后即时刷新），初始也加载
 loadBin();
-recycleBinVersion.value; // 建立依赖追踪入口（模块级 ref 直接生效）
 
-const restoreBin = async (binIds: string[]) => {
-  const n = await restoreFromRecycleBin(binIds);
-  await loadBin();
-  message(t("deadLinkRestored", { num: n }));
+const openRecycleBin = () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/recyclebin"), active: true });
 };
-
-const purgeBin = async (binIds: string[]) => {
-  dialog.create({
-    type: "warning",
-    title: t("deadLinkPurgeConfirmTitle"),
-    content: () => t("deadLinkPurgeConfirm", { num: binIds.length }),
-    async onOk() {
-      await removeFromRecycleBin(binIds);
-      await loadBin();
-      message(t("deletedSuccessfully"));
-    }
-  });
-};
-
-const purgeAllBin = async () => {
-  if (!binEntries.value.length) return;
-  dialog.create({
-    type: "warning",
-    title: t("deadLinkPurgeConfirmTitle"),
-    content: () => t("deadLinkPurgeAllConfirm", { num: binEntries.value.length }),
-    async onOk() {
-      await clearRecycleBin();
-      await loadBin();
-      message(t("deletedSuccessfully"));
-    }
-  });
-};
-
-const binPathText = (e: RecycleBinEntry) => e.pathTitles.join(" / ");
 
 const goHome = () => router.push("/");
 </script>
@@ -319,38 +285,9 @@ const goHome = () => router.push("/");
         <div v-if="!entries.length && scanState.finished" class="deadlink-empty">{{ $t("deadLinkAllHealthy") }}</div>
       </div>
 
-      <section v-if="binEntries.length" class="recycle-bin">
-        <header class="bin-head" @click="binExpanded = !binExpanded">
-          <span class="bin-title">{{ $t("deadLinkBinTitle", { num: binEntries.length }) }}</span>
-          <span class="bin-actions" @click.stop>
-            <label class="bin-auto-purge">
-              <input type="checkbox" v-model="settingStore.recycleBinAutoPurge" @change="loadBin" />
-              {{ $t("deadLinkBinAutoPurge") }}
-              <template v-if="settingStore.recycleBinAutoPurge">
-                <input class="bin-days-input" type="number" min="1" max="365" v-model.number="settingStore.recycleBinPurgeDays" @change="loadBin" />
-                {{ $t("deadLinkBinPurgeDaysUnit") }}
-              </template>
-            </label>
-            <button class="mini-btn danger" type="button" @click="purgeAllBin">{{ $t("deadLinkBinPurgeAll") }}</button>
-          </span>
-          <span class="bin-fold">{{ binExpanded ? "▾" : "▸" }}</span>
-        </header>
-        <div v-show="binExpanded" class="bin-list">
-          <div v-for="e in binEntries" :key="e.binId" class="dead-row bin-row">
-            <img class="row-favicon" loading="lazy" :src="faviconURL(e.url)" alt="" />
-            <div class="row-main">
-              <div class="row-title" :title="e.title">{{ e.title }}</div>
-              <div class="row-url" :title="e.url">{{ $t("deadLinkBinOrigin") }}: {{ binPathText(e) }}</div>
-            </div>
-            <span class="row-time">{{ fmtTime(e.deletedAt) }}</span>
-            <div class="row-actions">
-              <button class="mini-btn" type="button" @click="openEntry(e.url)">{{ $t("deadLinkOpen") }}</button>
-              <button class="mini-btn restore" type="button" @click="restoreBin([e.binId])">{{ $t("deadLinkRestore") }}</button>
-              <button class="mini-btn danger" type="button" @click="purgeBin([e.binId])">{{ $t("deadLinkPurge") }}</button>
-            </div>
-          </div>
-        </div>
-      </section>
+      <div v-if="binCount" class="bin-entry-row">
+        <button class="mini-btn bin-entry" type="button" @click="openRecycleBin">{{ $t("recycleBinViewEntry", { num: binCount }) }}</button>
+      </div>
     </div>
   </DefaultLayout>
 </template>
@@ -638,6 +575,15 @@ const goHome = () => router.push("/");
 }
 
 /* 回收站区块 */
+.bin-entry-row {
+  margin-top: 14px;
+}
+.mini-btn.bin-entry {
+  color: var(--accent-color);
+  border-color: var(--accent-color);
+  font-size: 11px;
+  padding: 3px 10px;
+}
 .recycle-bin {
   margin-top: 22px;
   border-top: 1px solid var(--border-color);

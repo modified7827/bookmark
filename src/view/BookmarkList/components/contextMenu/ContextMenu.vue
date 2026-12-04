@@ -13,6 +13,7 @@ import {
 } from "@/util/useAppData";
 import { useI18n } from "vue-i18n";
 import { dismissDeadMark, getActiveDeadMark } from "@/util/deadLinkScan";
+import { addToRecycleBin, collectBookmarkDescendants } from "@/util/recycleBin";
 import { updateFrequentlyUsedBookmarks } from "@/util/storage";
 import { useSettingStore } from "@/store/settingStore";
 import InputDialogContent, {
@@ -397,15 +398,15 @@ const menu: ContextMenuType[] = reactive([
         type: "warning",
         async onOk() {
           try {
-            if (isInSelectNode(item)) {
-              for (let selectNode of data.selectNodes) {
-                await chrome.bookmarks.removeTree(selectNode.id)
-              }
-            } else {
-              await chrome.bookmarks.removeTree(props.item.id)
+            // 全局回收站：删除前归档（含文件夹递归捕获子树书签），可随时恢复
+            const targets = isInSelectNode(item) ? data.selectNodes : [props.item];
+            for (const target of targets) {
+              const nodes = target.url ? [target] : await collectBookmarkDescendants(target.id);
+              if (nodes.length) await addToRecycleBin(nodes, "manual");
+              await chrome.bookmarks.removeTree(target.id);
             }
             clickLastNode();
-            message(t("deletedSuccessfully"));
+            message(t("movedToRecycleBin"));
           } catch (e) {
             message(t("deleteFailed"));
             console.error(e);

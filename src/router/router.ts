@@ -15,6 +15,10 @@ export let router = createRouter({
         {
             path: "/deadlinks",
             component: () => import("@/view/DeadLink/DeadLinkPage.vue")
+        },
+        {
+            path: "/recyclebin",
+            component: () => import("@/view/RecycleBin/RecycleBinPage.vue")
         }
     ]
 });

@@ -9,6 +9,8 @@ export interface RecycleBinEntry {
   binId: string;          // 回收站条目 id（与原书签 id 解耦）
   title: string;
   url: string;
+  source?: "manual" | "deadlink";  // 来源：手动删除 / 死链删除（旧数据无此字段按手动展示）
+  reason?: string;        // 死链删除时的原因（404/超时等）
   // 原始目录路径（含根）的标题链与末端父目录 id：恢复时优先按 id 放回，
   // 父目录已被用户删除则按标题链逐级重建
   pathTitles: string[];
@@ -32,18 +34,47 @@ const writeBin = async (entries: RecycleBinEntry[]) => {
 
 export const listRecycleBin = readBin;
 
-// 入站：从书签节点捕获路径信息。fullPath 是标题/id 链（含根节点）
-export const addToRecycleBin = async (nodes: TreeNode[]) => {
+// 向上遍历父链捕获完整路径（含根标题）。供没有 fullPath 的场景（右键菜单等）使用
+const capturePath = async (node: TreeNode): Promise<{ pathTitles: string[], parentId?: string }> => {
+  const titles: string[] = [];
+  let current = node.parentId;
+  const firstParent = current;
+  let hops = 0;
+  while (current && hops < 20) {
+    try {
+      const [parent] = await chrome.bookmarks.get(current);
+      if (!parent) break;
+      titles.unshift(parent.title);
+      current = parent.parentId;
+      hops++;
+    } catch {
+      break;
+    }
+  }
+  return { pathTitles: titles, parentId: firstParent };
+};
+
+// 入站：通用归档（全局回收站）。nodes 为书签节点；有 fullPath 直接用，否则向上遍历捕获
+export const addToRecycleBin = async (nodes: TreeNode[], source: "manual" | "deadlink" = "manual", reasonOf?: (n: TreeNode) => string | undefined) => {
   const bin = await readBin();
   const now = Date.now();
   for (const node of nodes) {
     if (!node.url) continue;
+    let pathTitles = (node.fullPath ?? []).map(seg => seg.title);
+    let parentId = node.parentId;
+    if (!pathTitles.length) {
+      const captured = await capturePath(node);
+      pathTitles = captured.pathTitles;
+      parentId = parentId ?? captured.parentId;
+    }
     bin.unshift({
-      binId: `${node.id}-${now}`,
+      binId: `${node.id}-${now}-${Math.random().toString(36).slice(2, 6)}`,
       title: node.title,
       url: node.url,
-      pathTitles: (node.fullPath ?? []).map(seg => seg.title),
-      parentId: node.parentId,
+      source,
+      reason: reasonOf?.(node),
+      pathTitles,
+      parentId,
       dateAdded: node.dateAdded,
       deletedAt: now
     });
@@ -51,13 +82,29 @@ export const addToRecycleBin = async (nodes: TreeNode[]) => {
   await writeBin(bin);
 };
 
+// 递归收集文件夹子树内全部书签节点（文件夹删除时归档用）
+export const collectBookmarkDescendants = async (folderId: string): Promise<TreeNode[]> => {
+  try {
+    const tree = await chrome.bookmarks.getSubTree(folderId);
+    const out: TreeNode[] = [];
+    const walk = (n: chrome.bookmarks.BookmarkTreeNode) => {
+      if (n.url) out.push(n as TreeNode);
+      (n.children ?? []).forEach(walk);
+    };
+    walk(tree[0]);
+    return out;
+  } catch {
+    return [];
+  }
+};
+
 export const removeFromRecycleBin = async (binIds: string[]) => {
   const bin = await readBin();
   await writeBin(bin.filter(e => !binIds.includes(e.binId)));
 };
 
-// 过期清理：超过指定天数的条目自动移除。挂在读取路径上自执行——
-// 用户打开检测页即触发，无需后台定时器（service worker 也不可靠）
+// 手动清理：移除超过指定天数前加入的条目，返回清除数量。
+// 无自动过期——条目永久保留，由用户在回收站页主动执行清理
 export const purgeExpiredRecycleBin = async (days: number) => {
   const bin = await readBin();
   const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
@@ -65,6 +112,7 @@ export const purgeExpiredRecycleBin = async (days: number) => {
   if (kept.length !== bin.length) {
     await writeBin(kept);
   }
+  return bin.length - kept.length;
 };
 
 export const clearRecycleBin = async () => {
