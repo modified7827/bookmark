@@ -92,6 +92,7 @@ export default {
   deleteMultiplePrompt: "确定要删除 {msg} (...等{num}个书签) 吗？",
   menuNewFolder: "新建文件夹",
   newFolderTitle: "新建文件夹",
+  newFolderPathPlaceholder: "新文件夹，可用 / 嵌套如 前端/vue",
   successfullyCreated: "创建成功",
   failedToCreate: "创建失败",
   menuNewBookmark: "新建书签",

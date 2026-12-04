@@ -5,6 +5,7 @@
           v-model:value="n.value.value"
           class="mb-2 last:mb-0"
           size="small"
+          :placeholder="n.placeholder"
       >
         <template #prefix>
           <span class="font-bold">{{ n.name }}</span>
@@ -21,6 +22,7 @@ import type {Ref} from "vue";
 export type InputContentValueType = {
   value: Ref<string>,
   name: string,
+  placeholder?: string,
 }
 
 defineProps<{

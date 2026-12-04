@@ -89,6 +89,7 @@ export default {
   deletePrompt: "Are you sure you want to delete {msg}?",
   menuNewFolder: "new folder",
   newFolderTitle: "New Folder",
+  newFolderPathPlaceholder: "New folder, / nests e.g. dev/vue",
   successfullyCreated: "successfully created",
   failedToCreate: "failed to create",
   menuNewBookmark: "new bookmark",

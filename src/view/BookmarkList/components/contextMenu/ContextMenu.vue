@@ -124,6 +124,35 @@ const openUrl = (active: boolean) => {
   }
 }
 
+// 沿 parentId 向上遍历，取目标父目录的完整标题链（含根）——用于新建文件夹时展示卡片路径前缀
+const pathTitlesOf = async (folderId: string) => {
+  const titles: string[] = [];
+  let cur: string | undefined = folderId, hops = 0;
+  while (cur && hops++ < 20) {
+    try {
+      const nodes: chrome.bookmarks.BookmarkTreeNode[] = await chrome.bookmarks.get(cur);
+      const n: chrome.bookmarks.BookmarkTreeNode | undefined = nodes[0];
+      if (!n) break;
+      titles.unshift(n.title);
+      cur = n.parentId;
+    } catch { break; }
+  }
+  return titles;
+};
+
+// 在 baseParentId 下按段逐级找/建文件夹（mkdir -p 语义），返回末端文件夹 id
+const createFolderPath = async (baseParentId: string, rawPath: string) => {
+  const segs = rawPath.split("/").map(s => s.trim()).filter(Boolean);
+  if (!segs.length) return null;
+  let parentId = baseParentId;
+  for (const title of segs) {
+    const kids = await chrome.bookmarks.getChildren(parentId);
+    parentId = kids.find(k => !k.url && k.title === title)?.id
+      ?? (await chrome.bookmarks.create({ parentId, title })).id;
+  }
+  return parentId;
+};
+
 const createBookmark = async (title: string, url?: string) => {
   chrome.bookmarks.create({
     title: title,
@@ -182,18 +211,27 @@ const menu: ContextMenuType[] = reactive([
   {
     belong: isBlank ? "blank" : isTop ? "none" : "both",
     name: t("menuNewFolder"),
-    click() {
+    async click() {
+      // 基准父目录：卡片空白处=卡片自身目录；书签行=所在目录。prefix 展示卡片路径
+      const baseParentId = isBlank ? props.item.id : item.parentId;
+      if (!baseParentId) return;
+      const pathPrefix = (await pathTitlesOf(baseParentId)).join("/") + "/";
       let v = ref("");
       dialog.create({
         title: t("newFolderTitle"),
         content: h(InputDialogContent, {
           values: [{
             value: v,
-            name: t("name")
+            name: pathPrefix,
+            placeholder: t("newFolderPathPlaceholder")
           }]
         }),
-        onOk() {
-          createBookmark(v.value);
+        async onOk() {
+          if (await createFolderPath(baseParentId, v.value)) {
+            await updateAllBookmark();
+            message(t("successfullyCreated"));
+            clickLastNode();
+          }
         }
       })
     },
