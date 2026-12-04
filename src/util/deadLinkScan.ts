@@ -57,7 +57,7 @@ export const removeDeadEntries = (ids: string[]) => {
 };
 
 // ==================== 单链接检测 ====================
-const CHECK_TIMEOUT = 9000;
+const CHECK_TIMEOUT = 12000;
 
 const classifyResponse = (res: Response): Pick<DeadLinkEntry, "status" | "httpStatus"> => {
   const code = res.status;
@@ -71,7 +71,7 @@ const classifyResponse = (res: Response): Pick<DeadLinkEntry, "status" | "httpSt
   return { status: "ok", httpStatus: code };
 };
 
-export const checkOneUrl = async (url: string): Promise<Pick<DeadLinkEntry, "status" | "httpStatus" | "error">> => {
+const checkOneUrlOnce = async (url: string): Promise<Pick<DeadLinkEntry, "status" | "httpStatus" | "error">> => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), CHECK_TIMEOUT);
   try {
@@ -79,8 +79,9 @@ export const checkOneUrl = async (url: string): Promise<Pick<DeadLinkEntry, "sta
       method: "GET",
       redirect: "follow",
       signal: controller.signal,
-      credentials: "omit",
-      cache: "no-store"
+      credentials: "include",
+      cache: "no-store",
+      headers: { "Accept": "text/html,application/xhtml+xml" }
     });
     // 只关心状态与响应头，立即取消 body 下载避免浪费带宽
     res.body?.cancel().catch(() => {});
@@ -235,6 +236,15 @@ export const startScan = async (targets: ScanTarget[], forceRescan = false) => {
   scanState.running = false;
   scanState.finished = true;
   if (cancelFlag && scanState.abortReason !== "network") scanState.abortReason = "user";
+};
+
+// 网络类错误（unreachable/timeout）重试一次再定案：一次性抖动不应误标；
+// 已得 HTTP 状态码的结果（含 404/5xx）不重试——服务器明确答复了
+export const checkOneUrl = async (url: string): Promise<Pick<DeadLinkEntry, "status" | "httpStatus" | "error">> => {
+  const first = await checkOneUrlOnce(url);
+  if (!first.error) return first;
+  await new Promise(r => setTimeout(r, 1500));
+  return checkOneUrlOnce(url);
 };
 
 // ==================== 权限 ====================

@@ -101,10 +101,16 @@ const dismissEntry = (id: string) => {
 };
 
 const deleteEntries = (ids: string[]) => {
+  // 只有 404/410 是确认失效推荐删除；其余状态（慢/防护/需登录）可能只是误伤，确认时加重提示
+  const deadCount = ids.filter(id => results.value[id]?.status === "dead").length;
+  const nonDead = ids.length - deadCount;
+  const contentText = nonDead > 0
+    ? t("deadLinkDeleteConfirmMixed", { num: ids.length, dead: deadCount, other: nonDead })
+    : t("deadLinkDeleteConfirm", { num: ids.length });
   dialog.create({
     type: "warning",
     title: t("deadLinkDeleteConfirmTitle"),
-    content: () => t("deadLinkDeleteConfirm", { num: ids.length }),
+    content: () => contentText,
     async onOk() {
       try {
         for (const id of ids) {
