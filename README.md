@@ -1,21 +1,48 @@
 ## 概述
 
-模拟书签栏，让浏览器(edge/chrome)可以显示更多的书签。
+模拟书签栏，让浏览器（edge/chrome）可以显示更多的书签。
+
+本项目基于原作者 [X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark](https://github.com/X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark) 二次开发，**已获得原作者源码授权**，在此诚挚感谢原作者的无私分享与许可。
+
+## 本版本的增强
+
+在原版基础上，我们围绕"整理"和"快速触达"做了系统性重构：
+
+- **瀑布流整理工作台**：插件打开即是整理首页，书签按目录路径（`书签栏 / 开发 / 前端`）平铺成瀑布流卡片，不再逐层点击目录
+  - 书签行可拖拽排序、跨目录移动，直接写回浏览器书签
+  - 目录卡片可拖拽排序，边缘自动滚动
+- **真置顶**：目录卡片可置顶，数量不限；后置顶的排在最前，置顶卡之间仍可手动排序，不受智能排序影响
+- **智能排序**（可在设置中分别开关，默认开启）
+  - 按访问次数优先：访问越多的书签/卡片越靠前
+  - 按最近访问优先：最近访问按 7 天半衰期衰减加权
+  - 卡片内书签与搜索结果使用同一套分数排序
+- **快速搜索闭环**：打开插件光标自动聚焦搜索框；标题、目录路径、分组、网址、域名全字段模糊匹配（多关键词 AND）；`↑/↓` 键盘选择、`Enter` 打开、`Esc` 返回
+- **窗口两档尺寸**：标准 520px / 大窗口 800px 一键切换，也可全屏页整理
+- 视觉全面翻新：统一的圆角、柔和边框、accent 高亮体系
 
 ## 截图
 
-<div style="display:flex; gap: 8px; overflow: auto;">
-<img src="./screenshot/1.png" width="300" />
-<img src="./screenshot/2.png" width="300" />
-<img src="./screenshot/3.png" width="300" />
-</div>
+**瀑布流整理首页**：目录卡片平铺、置顶卡高亮、智能排序生效，书签/卡片均可拖拽
 
+<img src="./screenshot/1.png" width="720" />
+
+**快速搜索**：全字段模糊匹配，宽行展示路径，`↑/↓` 键盘选择高亮、`Enter` 直接打开
+
+<img src="./screenshot/2.png" width="720" />
+
+**目录浏览**：面包屑导航 + 明确的"整理首页"出口
+
+<img src="./screenshot/3.png" width="720" />
+
+**设置页**：窗口尺寸档位与智能排序开关（默认开启）
+
+<img src="./screenshot/4.png" width="720" />
 
 ## 链接
 
-[Edge Extension](https://microsoftedge.microsoft.com/addons/detail/gedhecaldmggohkefcllkmpnhojmabap)
+Edge Extension：（待发布，上架后补充）
 
-[Chrome Extension](https://chromewebstore.google.com/detail/bookmark-%E7%96%AF%E5%AD%90%E7%9A%84%E5%A4%A9%E7%A9%BA/dkfjimaeopnlhjnbmhckcnhkplbeeiob)
+Chrome Extension：（待发布，上架后补充）
 
 ## RUN
 
@@ -24,16 +51,10 @@ npm install
 npm run build
 ```
 
-## Star History
+## 打赏：支持原作者
 
-<a href="https://www.star-history.com/?repos=X-X-X-X-X-X-X-X-X-X-X-X-X%2FBookmark&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark&type=date&legend=top-left" />
- </picture>
-</a>
+**没有原作者的开源项目，就没有这个扩展。**
 
-## 打赏
+本项目的所有功能都站在原作者打下的基础之上。以下打赏码为**原作者的微信收款码**——如果你觉得好用，请把支持送给原作者，他值得这份心意。
 
 <img src="./screenshot/pay1.png" width="250" />
