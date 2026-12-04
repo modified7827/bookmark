@@ -72,6 +72,36 @@ const isWorkspaceGroup = (group: OrganizerGroup) => {
   return root === "工作区" || root === "Workspaces";
 }
 
+// 瀑布流分栏：按容器宽度确定列数，贪心把卡片放进当前最矮列（CSS multicol 对不等高卡片平衡很差，产生大片空白）
+const masonryColCount = ref(1);
+const updateMasonryColCount = () => {
+  const w = window.innerWidth;
+  // 与 CSS 断点一致：全屏(>=840)目标列宽 285，弹窗 224；列间距 10/13
+  const target = w >= 840 ? 285 : 224;
+  const gap = w >= 840 ? 13 : 10;
+  const padding = w >= 840 ? 28 : 20;
+  masonryColCount.value = Math.max(1, Math.floor((w - padding + gap) / (target + gap)));
+};
+// 高度估算：头部 44 + 底部 30 + 行*31（空列表 24）+ 卡片间距
+const estimateCardHeight = (group: OrganizerGroup) => {
+  const rows = group.items.length || 0;
+  return 44 + 30 + (rows ? rows * 31 : 24) + 12;
+};
+const masonryColumns = computed(() => {
+  const cols = Math.max(1, masonryColCount.value);
+  const heights = new Array(cols).fill(0);
+  const buckets: OrganizerGroup[][] = Array.from({ length: cols }, () => []);
+  for (const group of orderedGroups.value) {
+    let shortest = 0;
+    for (let i = 1; i < cols; i++) {
+      if (heights[i] < heights[shortest]) shortest = i;
+    }
+    buckets[shortest].push(group);
+    heights[shortest] += estimateCardHeight(group);
+  }
+  return buckets;
+});
+
 const orderedGroups = computed(() => {
   const orderedIds = resolveGroupOrder(groups.value.map(group => group.id), groupOrder.value);
   const naturalGroups = orderedIds.map(id => groupMap.value.get(id)).filter((group): group is OrganizerGroup => !!group);
@@ -142,6 +172,32 @@ const backOpen = (event: MouseEvent, item: TreeNode) => {
   }
 };
 
+// 卡内多选：分隔行不可选；全选为幂等切换（全选状态下再点则全部取消）
+const groupSelectableItems = (group: OrganizerGroup) => group.items.filter(i => !i.isSeparator);
+const isGroupFullySelected = (group: OrganizerGroup) => {
+  const items = groupSelectableItems(group);
+  return items.length > 0 && items.every(i => isInSelectNode(i));
+};
+const toggleGroupSelect = (group: OrganizerGroup) => {
+  const items = groupSelectableItems(group);
+  if (isGroupFullySelected(group)) {
+    const ids = new Set(items.map(i => i.id));
+    data.selectNodes = data.selectNodes.filter(n => !ids.has(n.id));
+  } else {
+    for (const i of items) {
+      if (!isInSelectNode(i)) {
+        data.selectNodes.push(i);
+      }
+    }
+  }
+};
+
+// 点击吸附卡头：平滑滚动使卡片顶部对齐滚动区上沿，等于回到该卡起始位置
+const scrollToCardStart = (event: MouseEvent) => {
+  const article = (event.currentTarget as HTMLElement).closest('article');
+  article?.scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
 const pinGroup = (group: OrganizerGroup) => {
   const path = group.pathParts.join(" / ");
   if (isPinnedGroup(group)) {
@@ -167,6 +223,11 @@ const resetGroupOrder = () => {
 watch(orderedGroups, () => {
   void nextTick(updateScrollButtons);
 });
+const handleWindowResizeAndMasonry = () => {
+  updateMasonryColCount();
+  handleWindowResize();
+};
+
 onMounted(() => {
   void nextTick(updateScrollButtons);
 });
@@ -221,11 +282,12 @@ onMounted(() => {
   chrome.bookmarks.onChanged.addListener(handleBookmarkChange);
   chrome.bookmarks.onMoved.addListener(handleBookmarkChange);
   chrome.bookmarks.onChildrenReordered?.addListener(handleBookmarkChange);
-  window.addEventListener("resize", handleWindowResize);
+  updateMasonryColCount();
+  window.addEventListener("resize", handleWindowResizeAndMasonry);
 });
 
 onUnmounted(() => {
-  window.removeEventListener("resize", handleWindowResize);
+  window.removeEventListener("resize", handleWindowResizeAndMasonry);
   chrome.bookmarks.onCreated.removeListener(handleBookmarkChange);
   chrome.bookmarks.onRemoved.removeListener(handleBookmarkChange);
   chrome.bookmarks.onChanged.removeListener(handleBookmarkChange);
@@ -259,25 +321,26 @@ onUnmounted(() => {
     <div v-else ref="scrollerRef" class="organizer-scroller vertical-scroll-container" @dragover="onDragOver" @drop="onDrop"
       @dragend="cleanupDrag" @scroll="updateScrollButtons">
       <div class="organizer-masonry">
-        <article v-for="(group, groupIndex) in orderedGroups" :key="group.id" class="group-card"
+        <div v-for="(col, colIdx) in masonryColumns" :key="colIdx" class="masonry-col">
+        <article v-for="group in col" :key="group.id" class="group-card"
           :class="[groupDropClass(group), isPinnedGroup(group) ? 'pinned-card' : '']" :style="{ '--tone': group.tone }" :data-group-card="group.id">
           <header class="card-head" :class="{ 'workspace-head': isWorkspaceGroup(group) }" :title="isWorkspaceGroup(group) ? group.pathParts.join(' / ') + '\n' + $t('organizerEnterWorkspace') : group.pathParts.join(' / ')"
-            @click="isWorkspaceGroup(group) && clickBookmark(group.node)"
+            @click="isWorkspaceGroup(group) ? clickBookmark(group.node) : scrollToCardStart($event)"
             @contextmenu="contextMenu.createContextMenu($event, group.node)">
             <span class="card-handle" draggable="true" :title="$t('organizerDragGroup')" @dragstart.stop="startGroupDrag($event, group)">
               ⋮⋮
             </span>
             <div class="path-wrap">
               <div class="path-label">
-                <template v-for="(part, partIndex) in group.pathParts" :key="partIndex">
-                  <span v-if="partIndex > 0" class="slash">/</span>
-                  <span class="path-part" :class="{ root: partIndex === 0 }">{{ part }}</span>
-                </template>
+                <span class="path-part leaf">{{ group.pathParts[group.pathParts.length - 1] }}</span>
               </div>
-              <div class="path-sub">{{ group.pathParts.join(" / ") }}</div>
+              <div v-if="group.pathParts.length > 1" class="path-sub">{{ group.pathParts.slice(0, -1).join(" / ") }}</div>
             </div>
-            <span class="order-badge">#{{ String(groupIndex + 1).padStart(2, "0") }}</span>
-            <button class="pin-btn" :class="{ pinned: isPinnedGroup(group) }" type="button" @click.stop="pinGroup(group)">
+            <span class="order-badge">#{{ String(orderedGroups.indexOf(group) + 1).padStart(2, "0") }}</span>
+            <button v-if="selectStatus()" class="pin-btn select-all-btn" type="button" @click.stop="toggleGroupSelect(group)">
+              {{ isGroupFullySelected(group) ? $t("organizerDeselectAll") : $t("organizerSelectAll") }}
+            </button>
+            <button v-else class="pin-btn" :class="{ pinned: isPinnedGroup(group) }" type="button" @click.stop="pinGroup(group)">
               {{ isPinnedGroup(group) ? $t("organizerUnpin") : $t("organizerPin") }}
             </button>
           </header>
@@ -295,7 +358,7 @@ onUnmounted(() => {
                 @dragstart.stop="startBookmarkDrag($event, item, group)" @click="itemClick(item)"
                 @mousedown="backOpen($event, item)" @contextmenu="contextMenu.createContextMenu($event, item)">
                 <template v-if="!item.isSeparator">
-                  <span class="favicon" :style="{ backgroundColor: group.tone }">
+                  <span class="favicon">
                     <img v-if="item.url && !data.isFirefox" loading="lazy" :src="faviconURL(item.url)" alt="">
                     <LinkOutlined v-else />
                   </span>
@@ -303,7 +366,7 @@ onUnmounted(() => {
                     <span class="bookmark-title">{{ item.title }}</span>
                     <span class="bookmark-host">{{ hostName(item.url) }}</span>
                   </span>
-                  <span class="row-grip">⋮</span>
+                  <span v-if="selectStatus()" class="row-check" :class="{ checked: isInSelectNode(item) }">{{ isInSelectNode(item) ? "✓" : "" }}</span>
                 </template>
                 <div v-else class="separator-line"></div>
               </div>
@@ -317,6 +380,7 @@ onUnmounted(() => {
             <span v-else>{{ $t("organizerSortable") }}</span>
           </footer>
         </article>
+        </div>
       </div>
     </div>
     <div class="scroll-edge-btns">

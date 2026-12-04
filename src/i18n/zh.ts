@@ -131,6 +131,8 @@ export default {
   organizerPin: "置顶",
   organizerScrollTop: "回到顶部",
   organizerEnterWorkspace: "点击进入该目录",
+  organizerSelectAll: "全选",
+  organizerDeselectAll: "取消全选",
   organizerScrollBottom: "直达底部",
   organizerDragGroup: "拖动调整目录顺序",
   organizerEmpty: "把书签拖到这里",

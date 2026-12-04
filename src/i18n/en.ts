@@ -131,6 +131,8 @@ export default {
   organizerPin: "Pin",
   organizerScrollTop: "Back to top",
   organizerEnterWorkspace: "Click to open this folder",
+  organizerSelectAll: "Select all",
+  organizerDeselectAll: "Deselect all",
   organizerScrollBottom: "Jump to bottom",
   organizerDragGroup: "Drag to reorder folders",
   organizerEmpty: "Drop bookmarks here",
