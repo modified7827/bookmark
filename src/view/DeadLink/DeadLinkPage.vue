@@ -17,6 +17,7 @@ import {
   type DeadLinkStatus
 } from "@/util/deadLinkScan";
 import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialog";
+import { addToRecycleBin, clearRecycleBin, listRecycleBin, recycleBinVersion, removeFromRecycleBin, restoreFromRecycleBin, type RecycleBinEntry } from "@/util/recycleBin";
 
 const { t } = useI18n();
 const router = useRouter();
@@ -113,12 +114,21 @@ const deleteEntries = (ids: string[]) => {
     content: () => contentText,
     async onOk() {
       try {
+        // 先按原始路径存档入回收站，再从书签树删除——浏览器原生 UI 不可见，随时可恢复
+        if (!Object.keys(allBookmark).length) await updateAllBookmark();
+        const nodes = ids.map(id => allBookmark[id]).filter(Boolean);
+        // 检测记录里兜底（书签树刷新滞后拿不到节点时至少保留标题/网址）
+        const missing = ids.filter(id => !allBookmark[id]).map(id => ({
+          id, title: results.value[id]?.title ?? "", url: results.value[id]?.url
+        } as any));
+        await addToRecycleBin([...nodes, ...missing]);
         for (const id of ids) {
           await chrome.bookmarks.remove(id);
         }
         removeDeadEntries(ids);
         ids.forEach(id => checkedIds.value.delete(id));
-        message(t("deletedSuccessfully"));
+        await loadBin();
+        message(t("deadLinkMovedToBin", { num: ids.length }));
       } catch (e) {
         message(t("deleteFailed"));
       }
@@ -174,6 +184,51 @@ const fmtTime = (ts: number) => {
   return `${d.getMonth() + 1}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
+// ==================== 回收站 ====================
+const binEntries = ref<RecycleBinEntry[]>([]);
+const binExpanded = ref(true);
+const loadBin = async () => {
+  binEntries.value = await listRecycleBin();
+};
+// 扫描操作影响回收站展示（删除后即时刷新），初始也加载
+loadBin();
+recycleBinVersion.value; // 建立依赖追踪入口（模块级 ref 直接生效）
+
+const restoreBin = async (binIds: string[]) => {
+  const n = await restoreFromRecycleBin(binIds);
+  await loadBin();
+  message(t("deadLinkRestored", { num: n }));
+};
+
+const purgeBin = async (binIds: string[]) => {
+  dialog.create({
+    type: "warning",
+    title: t("deadLinkPurgeConfirmTitle"),
+    content: () => t("deadLinkPurgeConfirm", { num: binIds.length }),
+    async onOk() {
+      await removeFromRecycleBin(binIds);
+      await loadBin();
+      message(t("deletedSuccessfully"));
+    }
+  });
+};
+
+const purgeAllBin = async () => {
+  if (!binEntries.value.length) return;
+  dialog.create({
+    type: "warning",
+    title: t("deadLinkPurgeConfirmTitle"),
+    content: () => t("deadLinkPurgeAllConfirm", { num: binEntries.value.length }),
+    async onOk() {
+      await clearRecycleBin();
+      await loadBin();
+      message(t("deletedSuccessfully"));
+    }
+  });
+};
+
+const binPathText = (e: RecycleBinEntry) => e.pathTitles.join(" / ");
+
 const goHome = () => router.push("/");
 </script>
 
@@ -224,6 +279,10 @@ const goHome = () => router.push("/");
         <input v-model="keyword" class="deadlink-search" type="text" :placeholder="$t('deadLinkSearchPlaceholder')" />
       </div>
 
+      <div v-if="entries.length" class="deadlink-tipbar">
+        {{ $t("deadLinkNewbieGuide") }}
+      </div>
+
       <div v-if="visibleEntries.length" class="deadlink-batchbar">
         <button class="dead-btn ghost" type="button" @click="toggleCheckAll">
           {{ allVisibleChecked ? $t("deadLinkUncheckAll") : $t("deadLinkCheckAll") }}
@@ -254,6 +313,31 @@ const goHome = () => router.push("/");
         <div v-if="entries.length && !visibleEntries.length" class="deadlink-empty">{{ $t("deadLinkNoMatch") }}</div>
         <div v-if="!entries.length && scanState.finished" class="deadlink-empty">{{ $t("deadLinkAllHealthy") }}</div>
       </div>
+
+      <section v-if="binEntries.length" class="recycle-bin">
+        <header class="bin-head" @click="binExpanded = !binExpanded">
+          <span class="bin-title">{{ $t("deadLinkBinTitle", { num: binEntries.length }) }}</span>
+          <span class="bin-actions" @click.stop>
+            <button class="mini-btn danger" type="button" @click="purgeAllBin">{{ $t("deadLinkBinPurgeAll") }}</button>
+          </span>
+          <span class="bin-fold">{{ binExpanded ? "▾" : "▸" }}</span>
+        </header>
+        <div v-show="binExpanded" class="bin-list">
+          <div v-for="e in binEntries" :key="e.binId" class="dead-row bin-row">
+            <img class="row-favicon" loading="lazy" :src="faviconURL(e.url)" alt="" />
+            <div class="row-main">
+              <div class="row-title" :title="e.title">{{ e.title }}</div>
+              <div class="row-url" :title="e.url">{{ $t("deadLinkBinOrigin") }}: {{ binPathText(e) }}</div>
+            </div>
+            <span class="row-time">{{ fmtTime(e.deletedAt) }}</span>
+            <div class="row-actions">
+              <button class="mini-btn" type="button" @click="openEntry(e.url)">{{ $t("deadLinkOpen") }}</button>
+              <button class="mini-btn restore" type="button" @click="restoreBin([e.binId])">{{ $t("deadLinkRestore") }}</button>
+              <button class="mini-btn danger" type="button" @click="purgeBin([e.binId])">{{ $t("deadLinkPurge") }}</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   </DefaultLayout>
 </template>
@@ -527,5 +611,52 @@ const goHome = () => router.push("/");
   text-align: center;
   font-size: 12px;
   color: var(--muted-text-color);
+}
+
+/* 小白提醒条：醒目但不刺眼 */
+.deadlink-tipbar {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--accent-soft-color);
+  color: var(--accent-color);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* 回收站区块 */
+.recycle-bin {
+  margin-top: 22px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 10px;
+}
+.bin-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.bin-title {
+  font-size: 13px;
+  font-weight: 700;
+  flex: 1;
+}
+.bin-fold {
+  color: var(--muted-text-color);
+  font-size: 12px;
+}
+.bin-list {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.bin-row {
+  opacity: .85;
+}
+.mini-btn.restore {
+  color: var(--accent-color);
+  border-color: var(--accent-color);
 }
 </style>
