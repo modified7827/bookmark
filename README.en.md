@@ -1,0 +1,72 @@
+# Bookmark Organizer
+
+[中文](./README.md) | **English**
+
+## Overview
+
+A bookmark-bar style extension that lets your browser (Edge/Chrome) surface far more bookmarks than the native bar.
+
+This project is a fork of [X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark](https://github.com/X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark), developed **with the original author's permission**. Our sincere thanks for the generous open-source work.
+
+## What's enhanced in this fork
+
+A systematic rebuild around *organizing* and *instant reach*:
+
+- **Waterfall organizing dashboard**: the popup opens directly into a waterfall home where folders are laid out as cards — no more clicking through nested directories
+  - Cards are balanced across columns by height; headers stick while scrolling and click-to-return
+  - Bookmark rows drag to reorder and move across folders, written straight back to browser bookmarks
+  - Folder cards themselves are draggable, with edge auto-scroll
+- **True pinning**: pin unlimited folder cards; newly pinned cards go first, can still be manually ordered, and are exempt from smart sorting
+- **Smart sorting** (two independent toggles in settings, both on by default)
+  - By frequency: more-visited bookmarks and cards rank higher
+  - By recency: weighted with a 7-day half-life decay
+  - One scoring system governs cards, bookmarks and search results
+- **Fast search loop**: the search box is auto-focused on open; fuzzy matching across titles, folder paths, groups, URLs and domains (multi-keyword AND); `↑/↓` to navigate, `Enter` to open, `Esc` to go back
+- **Multi-select batch operations**: right-click to multi-select — checkmark circles appear at row tails, and each card header offers select-all/deselect-all
+- **Two window sizes**: standard 520px / large 800px, or organize in a full-page tab
+- Visual refresh: consistent radius, soft borders, accent highlight system, light & dark themes
+
+## Highly recommended: set your own shortcut
+
+The default shortcut `Ctrl+Shift+Y` (`Command+Shift+Y` on Mac) opens the popup with the search box **already focused** — press, type, Enter. This is the most efficient way to use the extension.
+
+Head to `edge://extensions/shortcuts` (or `chrome://extensions/shortcuts` in Chrome) and bind it to whatever feels natural. Once it becomes muscle memory, reaching any bookmark takes two seconds without touching the mouse: shortcut → type → Enter.
+
+## Screenshots
+
+**Waterfall home**: folder cards laid out, pinned card highlighted, smart sorting active, everything draggable
+
+<img src="./screenshot/1.png" width="720" />
+
+**Fast search**: fuzzy matching across all fields, path context in wide rows, `↑/↓` to highlight, `Enter` to open
+
+<img src="./screenshot/2.png" width="720" />
+
+**Folder browsing**: current-location title with a clear "organizer home" exit
+
+<img src="./screenshot/3.png" width="720" />
+
+**Settings**: window-size tiers and smart-sorting toggles (on by default)
+
+<img src="./screenshot/4.png" width="720" />
+
+## Links
+
+Edge Extension: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/ldlncfjmkghdkcnlgpmhhngaodkadjfo)
+
+Chrome Extension: (to be published)
+
+## RUN
+
+```shell
+npm install
+npm run build
+```
+
+## Donate: support the original author
+
+**This extension would not exist without the original open-source project.**
+
+Everything here stands on the foundation the original author built. The QR code below is **the original author's WeChat donation code** — if you find this useful, please send your support to them; they deserve it.
+
+<img src="./screenshot/pay1.png" width="250" />
