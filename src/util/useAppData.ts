@@ -123,9 +123,6 @@ export const useAppData = () => {
   const replaceTree = async (treeNodes: TreeNode[], type?: string) => {
     treeNodes.forEach(v => {
       v.type = type ?? ""
-      if (!v.url && v.title === SEPARATOR) {
-        v.isSeparator = true;
-      }
     });
     data.bookmarkTree.splice(0, data.bookmarkTree.length, ...treeNodes);
     await nextTick()
@@ -180,7 +177,8 @@ export const useAppData = () => {
   }
 
   const clickBookmark = async (node: TreeNode, active?: boolean) => {
-    if (node.isSeparator) return
+    // 遗留分隔线节点（功能已移除）：无 url 不可点击，防止误当文件夹进入
+    if (!node.url && node.title === SEPARATOR) return
     if (node.url) {
       //访问统计始终记录（供智能排序使用），enableFrequentlyUsedBookmarks 只控制常用书签入口显示
       updateFrequentlyUsedBookmarks(node);

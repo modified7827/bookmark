@@ -17,7 +17,6 @@ import { useSettingStore } from "@/store/settingStore";
 import InputDialogContent, {
   type InputContentValueType
 } from "@/view/BookmarkList/components/dialog/InputDialogContent.vue";
-import { SEPARATOR } from "@/util/constants";
 
 const props = defineProps<{
   x: number,
@@ -219,13 +218,6 @@ const menu: ContextMenuType[] = reactive([
           createBookmark(v.value, link.value);
         }
       })
-    },
-  },
-  {
-    belong: some(isTop, isBlank) ? "none" : "both",
-    name: t("menuCreateSeparator"),
-    async click() {
-      createBookmark(SEPARATOR);
     },
   },
   {

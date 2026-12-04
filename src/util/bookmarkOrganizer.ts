@@ -40,9 +40,6 @@ const createGroup = (node: TreeNode): OrganizerGroup => {
   const children = node.children ?? [];
   const items = children.filter(isOrganizeRow).map(item => {
     const organizeItem = item as TreeNode;
-    if (isSeparatorNode(organizeItem)) {
-      organizeItem.isSeparator = true;
-    }
     return organizeItem;
   });
   return {

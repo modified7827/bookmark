@@ -354,26 +354,7 @@ html[data-window-size-mode="large"] .organizer-shell {
   line-height: 1;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-
-.separator-row {
-  min-height: 14px;
-  height: 14px;
-  background: transparent;
-  cursor: grab;
-}
-
-.separator-line {
-  width: 100%;
-  border-top: 1px solid rgb(203 213 225);
-}
-
-.dark .separator-line {
-  border-color: #555;
-}
-
-.empty-list {
+}.empty-list {
   min-height: 44px;
   border: 1px dashed rgb(203 213 225);
   border-radius: 9px;

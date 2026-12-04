@@ -258,14 +258,13 @@ const itemTitle = (item: TreeNode) => {
         (item.active || isInSelectNode(item)) ? 'hover-active' : '',
         cutNodes.find(v => v.id === item.id) ? 'border-dashed opacity-50' : '!border-transparent',
         `_bid_${item.id}`,
-        item.isSeparator ? 'legacy-separator-row' : 'legacy-bookmark-row',
+        'legacy-bookmark-row',
         dropFolderData.inDrag ? 'drag-cover' : 'hover-color',
         item.canDrop ? '!can-drop' : '',
         isSearchResultMode && index === data.searchActiveIndex ? 'search-keyboard-active' : ''
       ]" :style="rowWidthStyle" :title="itemTitle(item)" @dragenter="dragEnterAndLeave($event, item, 'enter')"
       @dragleave="dragEnterAndLeave($event, item, 'leave')" v-for="(item, index) in data.bookmarkTree"
       @click="itemClick(item), hoverLeaveEvent()" :key="item.id + item.type">
-      <template v-if="!item.isSeparator">
         <div class="legacy-icon w-4 h-4 flex items-center mr-1">
           <template v-if="!item.url">
             <svg t="1750727008231" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg"
@@ -292,10 +291,6 @@ const itemTitle = (item: TreeNode) => {
             {{ searchMeta(item) }}
           </div>
         </div>
-      </template>
-      <template v-else>
-        <div class="w-full h-0 border-b"></div>
-      </template>
     </div>
   </div>
 </template>
@@ -343,15 +338,6 @@ const itemTitle = (item: TreeNode) => {
   background: var(--panel-color);
   box-shadow: inset 0 0 0 1px var(--border-color);
 }
-
-.legacy-separator-row {
-  height: 12px !important;
-  margin: 1px 4px;
-  border: 0 !important;
-  background: transparent;
-  cursor: default;
-}
-
 .usage-badge {
   display: inline-flex;
   align-items: center;

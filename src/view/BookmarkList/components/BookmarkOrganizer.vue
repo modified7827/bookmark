@@ -5,7 +5,6 @@ import { LinkOutlined } from "@ant-design/icons-vue";
 import type { TreeNode } from "../../../../types";
 import {
   flattenOrganizerGroups,
-  isSeparatorNode,
   resolveGroupOrder,
   type OrganizerGroup
 } from "@/util/bookmarkOrganizer";
@@ -60,9 +59,7 @@ const sortGroupItems = (items: TreeNode[]) => {
     return items;
   }
   const rows = items.map(item => withUsage(item, usageMap));
-  const sortableRows = rows.filter(item => !isSeparatorNode(item));
-  const separatorRows = rows.filter(item => isSeparatorNode(item));
-  return [...sortByUsage(sortableRows, usageOptions.value), ...separatorRows];
+  return sortByUsage(rows, usageOptions.value);
 };
 // Edge 工作区目录：根路径首段为"工作区"/"Workspaces"。其书签懒加载，未进入过几乎为空
 const isWorkspaceGroup = (group: OrganizerGroup) => {
@@ -148,9 +145,6 @@ const rowTitle = (item: TreeNode, group: OrganizerGroup) => {
 };
 
 const itemClick = (item: TreeNode) => {
-  if (isSeparatorNode(item)) {
-    return;
-  }
   if (selectStatus()) {
     const index = inSelectNodeIdx(item);
     if (index === -1) {
@@ -170,8 +164,8 @@ const backOpen = (event: MouseEvent, item: TreeNode) => {
   }
 };
 
-// 卡内多选：分隔行不可选；全选为幂等切换（全选状态下再点则全部取消）
-const groupSelectableItems = (group: OrganizerGroup) => group.items.filter(i => !i.isSeparator);
+// 卡内多选：全选为幂等切换（全选状态下再点则全部取消）
+const groupSelectableItems = (group: OrganizerGroup) => group.items;
 const isGroupFullySelected = (group: OrganizerGroup) => {
   const items = groupSelectableItems(group);
   return items.length > 0 && items.every(i => isInSelectNode(i));
@@ -350,12 +344,10 @@ onUnmounted(() => {
                 item.active || isInSelectNode(item) ? 'hover-active' : '',
                 cutNodes.find(cutNode => cutNode.id === item.id) ? 'opacity-50' : '',
                 dragState.type === 'bookmark' && dragState.itemId === item.id ? 'drag-source' : '',
-                item.isSeparator ? 'separator-row' : ''
               ]" :data-bookmark-row="item.id" :data-item-id="item.id" :data-group-id="group.id"
                 :data-visual-index="itemIndex" :title="rowTitle(item, group)" draggable="true"
                 @dragstart.stop="startBookmarkDrag($event, item, group)" @click="itemClick(item)"
                 @mousedown="backOpen($event, item)" @contextmenu="contextMenu.createContextMenu($event, item)">
-                <template v-if="!item.isSeparator">
                   <span class="favicon">
                     <img v-if="item.url && !data.isFirefox" loading="lazy" :src="faviconURL(item.url)" alt="">
                     <LinkOutlined v-else />
@@ -365,8 +357,6 @@ onUnmounted(() => {
                     <span class="bookmark-host">{{ hostName(item.url) }}</span>
                   </span>
                   <span v-if="selectStatus()" class="row-check" :class="{ checked: isInSelectNode(item) }">{{ isInSelectNode(item) ? "✓" : "" }}</span>
-                </template>
-                <div v-else class="separator-line"></div>
               </div>
             </template>
             <div v-else class="empty-list">{{ $t("organizerEmpty") }}</div>
