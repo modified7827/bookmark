@@ -8,6 +8,7 @@ export let useSettingStore = defineStore("settingStore", {
             openUrlMode: "front",
             hoverEnterFolderMs: 0,
             language: "zh",
+            showWorkspaceGroups: false,
             enableFrequentlyUsedBookmarks: true,
             enableSmoothScroll: true,
             enableAnimation: true,
@@ -20,8 +21,9 @@ export let useSettingStore = defineStore("settingStore", {
             rightClickMenu: true,
             delaySearch: 700,
             themeMode: "auto",
-            backLastPath: false,
-            fixedWidth: false,
+            windowSizeMode: "large",
+            organizerSortByFrequency: true,
+            organizerSortByRecent: true,
             version: ""
         }
     }

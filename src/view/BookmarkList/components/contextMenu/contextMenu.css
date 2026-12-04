@@ -1,0 +1,34 @@
+.context-menu {
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--panel-color);
+  box-shadow: 0 12px 32px var(--shadow-color), 0 2px 8px var(--shadow-color);
+  font-size: 12px;
+}
+
+.context-menu-item {
+  border-radius: 8px;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color .14s ease, color .14s ease;
+}
+
+.context-menu-item:hover {
+  color: var(--accent-color);
+  background: var(--accent-soft-color);
+}
+
+.positionHighlight {
+  animation: positionHighlightAnimation reverse 3s;
+}
+
+@keyframes positionHighlightAnimation {
+  from {
+    background: transparent;
+  }
+
+  to {
+    background: #05cd86;
+  }
+}

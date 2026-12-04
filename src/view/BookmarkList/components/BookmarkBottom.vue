@@ -2,9 +2,7 @@
 import {type Component, reactive, toRefs, unref} from "vue";
 import {CloseOutlined} from '@ant-design/icons-vue';
 import type {Menu} from "../../../../types";
-import {useI18n} from "vue-i18n";
 import {useAppData} from "@/util/useAppData";
-import {useWindowKeyEvent} from "@/util/useWindowKeyEvent";
 
 let props = defineProps<{
   menu: Menu[]
@@ -25,19 +23,6 @@ const iconClick = (f: Menu['click']) => {
     contentComponent = comp;
   }
 }
-let {t} = useI18n();
-let {addListener} = useWindowKeyEvent();
-
-addListener((codes, type, e) => {
-  if (type === "keyup") {
-    if (selectStatus() || e.code.toUpperCase() === 'ENTER') return;
-    // 防止设置界面输入也会触发
-    if (e.target !== document.body) return;
-    let searchMenu = props.menu.find(v => v.name === t("search"))!;
-    iconClick(searchMenu.click);
-  }
-})
-
 const close = () => {
   if (!selectStatus()){
     status.contentShow = false
@@ -48,26 +33,53 @@ const close = () => {
 </script>
 
 <template>
-  <div class="h-full w-full flex">
-    <div class="flex absolute w-full h-full left-0 top-0 bg-color" v-if="status.contentShow">
-      <div class="flex-1">
+  <div class="bottom-toolbar h-full w-full flex items-stretch">
+    <div class="bottom-overlay flex absolute w-full h-full left-0 top-0" v-if="status.contentShow">
+      <div class="flex-1 min-w-0">
         <Component :is="contentComponent"></Component>
       </div>
       <div @click="close"
            title="关闭"
-           class="flex-none w-8 h-8 flex items-center justify-center hover-color cursor-pointer ">
+           class="bottom-tool flex-none w-8 flex items-center justify-center cursor-pointer">
         <CloseOutlined/>
       </div>
     </div>
     <div
-        class="h-8 w-8 flex justify-center items-center hover-color cursor-pointer"
+        class="bottom-tool flex-1 flex justify-center items-center cursor-pointer"
         :title="unref(m.name) ?? ''"
-        @click="iconClick(m.click)" v-for="m in menu" v-show="!m.disable">
+        @click="iconClick(m.click)" v-for="(m, i) in menu.filter(item => !unref(item.hidden))" v-show="!m.disable">
       <component :is="m.icon"></component>
     </div>
   </div>
 </template>
 
 <style scoped>
+.bottom-toolbar {
+  padding: 2px 5px;
+  box-sizing: border-box;
+  gap: 2px;
+}
 
+.bottom-overlay {
+  z-index: 2;
+  padding: 2px 5px 2px 10px;
+  box-sizing: border-box;
+  background: var(--panel-color);
+}
+
+.bottom-tool {
+  min-width: 0;
+  border-radius: 8px;
+  color: var(--muted-text-color);
+  transition: background-color .16s ease, color .16s ease, transform .16s ease;
+}
+
+.bottom-tool:hover {
+  color: var(--accent-color);
+  background: var(--accent-soft-color);
+}
+
+.bottom-tool:active {
+  transform: scale(.96);
+}
 </style>

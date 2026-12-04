@@ -1,13 +1,16 @@
 import { i18n } from "@/i18n/i18n";
 import { useSettingStore } from "@/store/settingStore";
-import { PROVIDE_APP_DATA_KEY, RESTORE_POSITION_X_KEY, RESTORE_POSITION_Y_KEY, SETTING_DATA_KEY } from "@/util/constants";
+import { PROVIDE_APP_DATA_KEY, SETTING_DATA_KEY } from "@/util/constants";
 import { storageGet, storageSet } from "@/util/storage";
-import debounce from "debounce";
 import { useOsTheme } from "naive-ui";
-import { type App, onScopeDispose, reactive, toRefs, watch } from "vue";
+import { type App, reactive, toRefs, watch } from "vue";
 import type { AppData } from "../../types";
 
 function wheelListener(event: WheelEvent) {
+  // 整理视图只使用纵向滚动；内部滚动容器也优先使用原生滚动。
+  if (document.querySelector(".organizer-shell") || (event.target as HTMLElement | null)?.closest?.(".vertical-scroll-container")) {
+    return;
+  }
   // /*防止两个滚动条互相争抢*/
   if (
     document.documentElement.scrollHeight <= document.documentElement.clientHeight ||
@@ -51,12 +54,17 @@ export const initStore = () => {
   let localSetting = storageGet(SETTING_DATA_KEY);
   if (localSetting) {
     Object.assign(settingStore.$state, localSetting);
+    delete (settingStore.$state as any).backLastPath;
+    if (localSetting.windowSizeMode === undefined) {
+      settingStore.windowSizeMode = localSetting.fixedWidth ? "large" : "standard";
+    }
+    delete (settingStore.$state as any).fixedWidth;
   }
   //如果状态变更，存储到LocalStorage
   settingStore.$subscribe((mutation, state) => {
     storageSet(SETTING_DATA_KEY, state);
   })
-  let { displayMode, layoutGap, fontSize, fontFamily, hiddenScrollBar, themeMode, backLastPath } = toRefs(settingStore);
+  let { displayMode, layoutGap, fontSize, fontFamily, hiddenScrollBar, themeMode, windowSizeMode } = toRefs(settingStore);
   watch(displayMode, (v: string) => {
     if (v === "h") {
       registerHorizontalScrollEvent();
@@ -67,6 +75,9 @@ export const initStore = () => {
     immediate: true
   });
   let html = document.querySelector("html")!;
+  watch(windowSizeMode, value => {
+    html.dataset.windowSizeMode = value;
+  }, { immediate: true })
   watch(layoutGap, value => {
     html.style.fontSize = value + "px";
   }, { immediate: true })
@@ -89,42 +100,6 @@ export const initStore = () => {
     initTheme();
   }, { immediate: true })
 
-  const observer = new MutationObserver((mutationsList, observerInstance) => {
-    const targetElement = document.getElementById('sortList');
-    if (targetElement) {
-      targetElement.onscroll = debounce(() => {
-        storageSet(RESTORE_POSITION_Y_KEY, targetElement.scrollTop)
-      }, 100)
-      observerInstance.disconnect()
-    }
-  });
-  const disroty = () => {
-    window.onscroll = null;
-    observer.disconnect();
-    const targetElement = document.getElementById('sortList')
-    if (targetElement) {
-      targetElement.onscroll = null;
-    }
-    storageSet(RESTORE_POSITION_X_KEY, 0)
-    storageSet(RESTORE_POSITION_Y_KEY, 0)
-  }
-  watch(backLastPath, value => {
-    if (value) {
-      window.onscroll = debounce(() => {
-        storageSet(RESTORE_POSITION_X_KEY, window.scrollX)
-      }, 100)
-      observer.observe(document.body, {
-        childList: true,
-        subtree: true
-      });
-    } else {
-      disroty()
-    }
-    onScopeDispose(() => {
-      disroty()
-    })
-  }, { immediate: true })
-
   if (settingStore.version === "") {
     isFirefox().then(res => {
       if (res) {
@@ -137,15 +112,19 @@ export const initStore = () => {
 
 export const resizeWidthContainer = (w?: string, h?: string) => {
   return new Promise((resolve, reject) => {
-    let { enableAnimation, displayMode } = useSettingStore();
-    let useDuration = enableAnimation && displayMode === "h";
+    let settingStore = useSettingStore();
+    let useDuration = settingStore.enableAnimation && settingStore.displayMode === "h";
     setTimeout(() => {
+      // 默认宽高由 CSS 按 data-window-size-mode 全局固定（标准 520x600 / 大窗口 800x600），
+      // 此处不再写内联尺寸：各页面独立 DefaultLayout 实例在路由切换时会丢弃内联样式，
+      // 写入反而造成尺寸随内容塌缩。仅保留显式参数场景（右键菜单/弹窗保底高度）。
       let widthContainer = document.getElementById("widthContainer");
-      let widthContent = document.getElementById("widthContent");
-      widthContainer!.style.width = w || widthContent!.scrollWidth + "px";
-      // fix 260803 edge浏览器宽度居不会收缩
-      document.querySelector("html")!.style.width =  w || widthContent!.scrollWidth + "px";
-      widthContainer!.style.height = h || widthContent!.scrollHeight + "px";
+      if (widthContainer && w) {
+        widthContainer.style.width = w;
+      }
+      if (widthContainer && h) {
+        widthContainer.style.height = h;
+      }
       setTimeout(resolve, useDuration ? 150 : 0);
     }, useDuration ? 100 : 0)
   })
@@ -249,7 +228,8 @@ export const initAppData = (app: App) => {
     navigator: [],
     selectNodes: [],
     init: false,
-    search: ""
+    search: "",
+    searchActiveIndex: 0
   })
   app.provide(PROVIDE_APP_DATA_KEY, data);
 }

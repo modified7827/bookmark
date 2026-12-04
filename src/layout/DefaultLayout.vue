@@ -39,11 +39,11 @@
   <div id="widthContainer"
        class="overflow-hidden"
        :class="[settingStore.enableAnimation ? 'transition-all' : '']" @contextmenu="contextMenuFun($event)">
-    <div id="widthContent" class="pt-8 pb-8 text-color w-max">
-      <div class="fixed border-b top-0 z-20 h-8 w-full bg-color">
+    <div id="widthContent" class="pt-8 pb-8 text-color w-full">
+      <div class="app-shell-bar fixed border-b top-0 z-20 h-8 w-full">
         <div
             v-if="status.messageShow"
-            class="absolute left-0 top-0 w-full min-h-full dark:bg-green-950 bg-green-100 flex items-center justify-center">
+            class="app-shell-message absolute left-0 top-0 w-full min-h-full flex items-center justify-center">
           <div class="p-1 font-bold whitespace-normal break-all text-center">
             {{ status.message }}
           </div>
@@ -53,7 +53,7 @@
       <div class="w-full">
         <slot></slot>
       </div>
-      <div class="fixed bottom-0 h-8 z-10 w-full border-t bg-color">
+      <div class="app-shell-bar app-shell-bottom fixed bottom-0 h-8 z-10 w-full border-t">
         <slot name="bottom"></slot>
       </div>
     </div>
@@ -61,4 +61,23 @@
 </template>
 
 <style scoped>
+#widthContainer,
+#widthContent {
+  background: var(--bg-color);
+}
+
+.app-shell-bar {
+  background: var(--panel-color);
+  border-color: var(--border-color);
+  box-shadow: 0 1px 3px var(--shadow-color);
+}
+
+.app-shell-bottom {
+  box-shadow: 0 -1px 3px var(--shadow-color);
+}
+
+.app-shell-message {
+  background: var(--accent-soft-color);
+  color: var(--accent-color);
+}
 </style>

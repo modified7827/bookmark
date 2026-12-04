@@ -1,0 +1,142 @@
+.settings-topbar {
+  gap: 7px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  font-size: 12px;
+}
+
+.settings-title-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent-color);
+  box-shadow: 0 0 0 3px var(--accent-soft-color);
+}
+
+.settings-page {
+  box-sizing: border-box;
+  padding: 8px 14px !important;
+  background: var(--bg-color);
+}
+
+.settings-page > div {
+  width: min(100%, 560px);
+  margin-right: auto;
+  margin-left: auto;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.settings-page > div:last-child {
+  border-bottom: 0;
+}
+
+.settings-page .mb-1 {
+  margin-bottom: 6px !important;
+  color: var(--muted-text-color);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+.settings-page .n-input,
+.settings-page .n-input-number,
+.settings-page .n-base-selection,
+.settings-page .n-button {
+  border-radius: 8px;
+}
+
+.settings-page .n-radio-group {
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--panel-soft-color);
+}
+
+.settings-page .n-radio-button {
+  border-radius: 7px !important;
+}
+
+.settings-page a {
+  border-bottom: 0 !important;
+  border-radius: 999px;
+  padding: 2px 8px;
+  color: var(--accent-color);
+  background: var(--accent-soft-color);
+  opacity: 1 !important;
+  text-decoration: none;
+}
+
+.settings-page img {
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  box-shadow: 0 8px 20px var(--shadow-color);
+}
+
+.settings-bottom {
+  padding: 2px 8px;
+  box-sizing: border-box;
+}
+
+.settings-back {
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--muted-text-color);
+  font-size: 12px;
+  font-weight: 650;
+  transition: background-color .16s ease, color .16s ease;
+}
+
+.settings-back:hover {
+  color: var(--accent-color);
+  background: var(--accent-soft-color);
+}
+
+.shortcut-capture {
+  width: 190px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--panel-soft-color);
+  color: inherit;
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.shortcut-capture:focus {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px var(--accent-soft-color);
+}
+
+.shortcut-code {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--accent-soft-color);
+  color: var(--accent-color);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.shortcut-warning {
+  color: #d97706;
+  font-size: 11px;
+}
+
+.shortcut-hint {
+  color: var(--muted-text-color);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.shortcut-current {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}

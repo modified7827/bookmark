@@ -2,6 +2,7 @@ import type { Component, DefineComponent, FunctionalComponent, Ref } from "vue";
 
 export type TreeNode = chrome.bookmarks.BookmarkTreeNode & {
   count?: number,
+  lastUsedAt?: number,
   active?: boolean,
   type?: string,
   canDrop?: boolean
@@ -20,6 +21,7 @@ export type ConfirmDialogOptions = Partial<{
 export interface Menu {
   name?: string | Ref<string>
   disable?: boolean | Ref<boolean>
+  hidden?: boolean | Ref<boolean>
   icon?: Component,
   click?: (contentShow: Ref<boolean>) => FunctionalComponent | DefineComponent | Component | void,
   contentCloseEvent?: () => void
@@ -31,7 +33,8 @@ export interface AppData {
   selectNodes: TreeNode[],
   init: boolean
   isFirefox?: boolean,
-  search: string
+  search: string,
+  searchActiveIndex: number
 }
 
 export type ContextMenuInject = {

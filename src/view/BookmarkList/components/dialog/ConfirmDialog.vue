@@ -57,18 +57,16 @@ onUnmounted(() => {
 
 <template>
   <Dialog ref="dialog" @open="onOpen" @close="onClose">
-    <div class="pt-2 pb-1 px-2 font-bold text-[1.2em] ">
-        <span class="relative">
-          <component :is="titleIcon" class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-[130%]" :class="[
-              type === 'warning' ? 'text-red-600' : ''
-          ]"></component>
-           {{ title }}
-        </span>
+    <div class="dialog-title pt-3 pb-1 px-3 font-bold text-[1.05em]">
+      <component :is="titleIcon" class="dialog-title-icon" :class="[
+          type === 'warning' ? 'text-red-600' : ''
+      ]"></component>
+      <span>{{ title }}</span>
     </div>
-    <div class="pb-2 pt-1 px-2">
+    <div class="dialog-content pb-3 pt-2 px-3">
       <component :is="content"></component>
     </div>
-    <div class="border-t p-2">
+    <div class="dialog-footer border-t p-2">
       <n-button v-if="!hiddenCancel" size="small" class="!mr-2" @click="dialog!.close">{{ t("cancel") }}</n-button>
       <n-button size="small" @click="onOk?.(), dialog!.close()" ghost>{{ t("confirm") }}</n-button>
     </div>
@@ -77,5 +75,27 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.dialog-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
 
+.dialog-title-icon {
+  color: var(--accent-color);
+}
+
+.dialog-content {
+  color: var(--muted-text-color);
+  font-size: 13px;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  border-color: var(--border-color) !important;
+  background: var(--panel-soft-color);
+  border-radius: 0 0 15px 15px;
+}
 </style>

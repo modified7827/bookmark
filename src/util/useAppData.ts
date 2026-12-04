@@ -1,25 +1,24 @@
 import { i18n } from "@/i18n/i18n";
 import { useSettingStore } from "@/store/settingStore";
-import { createTab, isFirefox, myScrollTo, resizeWidthContainer } from "@/util/appUtil";
+import { createTab, isFirefox, resizeWidthContainer } from "@/util/appUtil";
+import { fuzzySearchBookmarks } from "@/util/bookmarkSearch";
+import { bookmarkUsageScore, withUsage } from "@/util/bookmarkUsage";
 import {
-  DEFAULT_START_DATA_KEY,
-  DEFAULT_START_KEY,
   FREQUENTLY_USED_BOOKMARKS_KEY,
   PROVIDE_APP_DATA_KEY,
-  RESTORE_POSITION_X_KEY,
-  RESTORE_POSITION_Y_KEY,
   SEPARATOR
 } from "@/util/constants";
-import { storageGet, storageSet, updateFrequentlyUsedBookmarks } from "@/util/storage";
+import { getBookmarkUsageMap, storageGet, storageSet, updateFrequentlyUsedBookmarks } from "@/util/storage";
 import { sort } from "radash";
-import { computed, inject, nextTick, reactive, toRefs, watch } from "vue";
+import { computed, inject, nextTick, reactive } from "vue";
 import type { AppData, TreeNode } from "../../types";
 import debounce from "debounce";
-let resotreStatus = false;
 const cutNodes = reactive<TreeNode[]>([]);
-export let allBookmark: {
+export const allBookmark: {
   [k: string]: TreeNode
-} = reactive({});
+} = reactive({}) as { [k: string]: TreeNode };
+let searchVersion = 0;
+let lastSearchQuery = "";
 
 export const getTree = async () => {
   return await chrome.bookmarks.getTree();
@@ -35,7 +34,7 @@ export const setAllBookmark = (bookmarks: TreeNode[]) => {
       }
     })
   }
-  allBookmark = {};
+  Object.keys(allBookmark).forEach(key => delete allBookmark[key]);
   getBookmark(bookmarks);
 }
 
@@ -53,21 +52,47 @@ export const useAppData = () => {
   let data = inject<AppData>(PROVIDE_APP_DATA_KEY)!;
   let settingStore = useSettingStore();
 
-  const onSearch = debounce(async () => {
-    if (!data.search) {
+  const runSearch = async () => {
+    const version = ++searchVersion;
+    const query = data.search.trim();
+    if (!query) {
+      closeSearch();
       return;
+    }
+    if (!Object.keys(allBookmark).length) {
+      await updateAllBookmark();
+    }
+    if (version !== searchVersion || data.search.trim() !== query) {
+      return;
+    }
+    const usageMap = getBookmarkUsageMap();
+    const usageOptions = {
+      frequency: settingStore.organizerSortByFrequency,
+      recent: settingStore.organizerSortByRecent
     };
-    replaceTree(await chrome.bookmarks.search(data.search), "search");
+    const usageScore = (node: TreeNode) => bookmarkUsageScore(withUsage(node, usageMap), usageOptions);
+    const result = fuzzySearchBookmarks(allBookmark, query, 100, usageScore).map(node => ({ ...withUsage(node, usageMap) }));
+    // 查询词变化时重置高亮到第一个可打开结果；同词重复搜索（键盘导航触发）时保持当前高亮位置
+    if (query !== lastSearchQuery) {
+      data.searchActiveIndex = Math.max(0, result.findIndex(node => node.url));
+      lastSearchQuery = query;
+    } else {
+      data.searchActiveIndex = Math.min(data.searchActiveIndex, Math.max(result.length - 1, 0));
+    }
     if (getLastNode().id !== specialTreeNode.search.id) {
       data.navigator.push(specialTreeNode.search)
     }
-  }, settingStore.delaySearch)
+    await replaceTree(result, "search");
+  }
+  const onSearch = debounce(runSearch, Math.min(settingStore.delaySearch ?? 180, 180))
 
   const closeSearch = () => {
+    searchVersion++;
+    lastSearchQuery = "";
     data.search = '';
     if (getLastNode().id === specialTreeNode.search.id) {
       data.navigator.pop();
-      clickLastNode()
+      void reloadCurrentNode();
     }
   }
 
@@ -105,70 +130,76 @@ export const useAppData = () => {
     data.bookmarkTree.splice(0, data.bookmarkTree.length, ...treeNodes);
     await nextTick()
     await resizeWidthContainer();
-    if (settingStore.backLastPath && !resotreStatus) {
-      resotreStatus = true;
-      let sx = storageGet(RESTORE_POSITION_X_KEY) ?? 0;
-      let sy = storageGet(RESTORE_POSITION_Y_KEY) ?? 0;
-      myScrollTo(sx, sy, sx > 0 ? 'smooth' : "instant")
-    }
   }
+  const loadNodeContent = async (node: TreeNode) => {
+    //常用书签
+    if (node.id === specialTreeNode.frequently.id) {
+      if (!settingStore.enableFrequentlyUsedBookmarks) {
+        return false;
+      }
+      /*每次刷新已变更、已删除的书签*/
+      await updateAllBookmark();
+      let frequentlyUsedBookmarks = storageGet<TreeNode[]>(FREQUENTLY_USED_BOOKMARKS_KEY) || [];
+      let refreshFrequentlyUsedBookmarks: TreeNode[] = [];
+      frequentlyUsedBookmarks.forEach(v => {
+        if (allBookmark[v.id]) {
+          refreshFrequentlyUsedBookmarks.push(Object.assign(v, allBookmark[v.id] ?? {}));
+        }
+      })
+      storageSet(FREQUENTLY_USED_BOOKMARKS_KEY, refreshFrequentlyUsedBookmarks);
+      await replaceTree(refreshFrequentlyUsedBookmarks, "frequently");
+    } else if (node.id === specialTreeNode.recently.id) {
+      let list = sort(Object.values(allBookmark).filter(v => v.url), a => a.dateAdded || 0, true)
+      replaceTree(list.slice(0, 100), "recently")
+      await nextTick()
+    }
+    // 搜索结果
+    else if (node.id === specialTreeNode.search.id) {
+      await runSearch()
+    } else {
+      let nodeId = node.id;
+      // 兼容firfox
+      if (nodeId === "0") {
+        if (await isFirefox()) {
+          nodeId = "root________"
+          data.isFirefox = true;
+        }
+      }
+      let list = await chrome.bookmarks.getChildren(nodeId);
+      await replaceTree(list);
+    }
+    return true;
+  }
+
+  const reloadCurrentNode = async () => {
+    let node = getLastNode();
+    if (!node || node.id === specialTreeNode.search.id) {
+      return;
+    }
+    await loadNodeContent(node);
+  }
+
   const clickBookmark = async (node: TreeNode, active?: boolean) => {
     if (node.isSeparator) return
     if (node.url) {
-      //如果启用常用书签，进行记录
-      if (settingStore.enableFrequentlyUsedBookmarks) {
-        updateFrequentlyUsedBookmarks(node);
-      }
+      //访问统计始终记录（供智能排序使用），enableFrequentlyUsedBookmarks 只控制常用书签入口显示
+      updateFrequentlyUsedBookmarks(node);
       await createTab(node.url, active);
     } else {
-      //不是根目录和搜索结果，PUSH进导航
-      if (node.id !== data.navigator[0].id && getLastNode().id !== specialTreeNode.search.id) {
+      //不是根目录和搜索结果，PUSH进导航；从搜索结果进入目录时，用目标目录替换搜索态。
+      if (getLastNode().id === specialTreeNode.search.id && node.id !== specialTreeNode.search.id) {
+        data.navigator.splice(data.navigator.length - 1, 1, node);
+        data.search = '';
+      } else if (node.id !== data.navigator[0].id && getLastNode().id !== specialTreeNode.search.id) {
         data.navigator.push(node);
       }
-      //常用书签
-      if (node.id === specialTreeNode.frequently.id) {
-        if (settingStore.enableFrequentlyUsedBookmarks) {
-          /*每次刷新已变更、已删除的书签*/
-          await updateAllBookmark();
-          let frequentlyUsedBookmarks = storageGet<TreeNode[]>(FREQUENTLY_USED_BOOKMARKS_KEY) || [];
-          let refreshFrequentlyUsedBookmarks: TreeNode[] = [];
-          frequentlyUsedBookmarks.forEach(v => {
-            if (allBookmark[v.id]) {
-              refreshFrequentlyUsedBookmarks.push(Object.assign(v, allBookmark[v.id] ?? {}));
-            }
-          })
-          storageSet(FREQUENTLY_USED_BOOKMARKS_KEY, refreshFrequentlyUsedBookmarks);
-          await replaceTree(refreshFrequentlyUsedBookmarks, "frequently");
-        } else {
-          const index = data.navigator.findIndex(v => v.id === specialTreeNode.frequently.id)
-          if (index !== -1) {
-            data.navigator.splice(index, 1);
-          }
-          await clickLastNode();
-          return;
+      if (!await loadNodeContent(node)) {
+        const index = data.navigator.findIndex(v => v.id === specialTreeNode.frequently.id)
+        if (index !== -1) {
+          data.navigator.splice(index, 1);
         }
-      } else if (node.id === specialTreeNode.recently.id) {
-        let list = sort(Object.values(allBookmark).filter(v => v.url), a => a.dateAdded || 0, true)
-        replaceTree(list.slice(0, 100), "recently")
-        await nextTick()
-      }
-      // 搜索结果
-      else if (node.id === specialTreeNode.search.id) {
-        onSearch()
-      } else {
-        let nodeId = node.id;
-        // 兼容firfox
-        if (nodeId === "0") {
-          if (await isFirefox()) {
-            nodeId = "root________"
-            data.isFirefox = true;
-          }
-        }
-        let list = await chrome.bookmarks.getChildren(nodeId);
-        await replaceTree(list);
-      }
-      if (settingStore.backLastPath) {
-        setAsStart(data.navigator, data.bookmarkTree);
+        await clickLastNode();
+        return;
       }
     }
   }
@@ -200,6 +231,14 @@ export const useAppData = () => {
     }
   }
 
+  // 回到瀑布流整理首页：清空搜索态并裁掉根节点以外的导航层级
+  const goOrganizerHome = () => {
+    searchVersion++;
+    lastSearchQuery = "";
+    data.search = '';
+    data.navigator.splice(1);
+  }
+
   const cut = (node: TreeNode) => {
     if (selectStatus()) {
       cutNodes.length = 0;
@@ -216,7 +255,8 @@ export const useAppData = () => {
   }
 
   const paste = async (node: TreeNode) => {
-    let idx = data.bookmarkTree.findIndex(value => value.id === node.id);
+    let treeIdx = data.bookmarkTree.findIndex(value => value.id === node.id);
+    let idx = treeIdx !== -1 ? treeIdx : node.index ?? treeIdx;
     for (let cutNode of cutNodes) {
       await chrome.bookmarks.move(cutNode.id, {
         parentId: node.url ? node.parentId : node.id,
@@ -263,22 +303,8 @@ export const useAppData = () => {
     inSelectNodeIdx,
     selectStatus,
     onSearch,
-    closeSearch
-  }
-}
-
-
-export const setAsStart = async (node: TreeNode | TreeNode[], data: TreeNode[] = []) => {
-  let lastNode: TreeNode;
-  if (Array.isArray(node)) {
-    lastNode = node[node.length - 1];
-  } else {
-    lastNode = node;
-  }
-  //不是搜索结果
-  if (lastNode.id !== "-1") {
-    storageSet(DEFAULT_START_KEY, node);
-    storageSet(DEFAULT_START_DATA_KEY, data);
-    return true;
+    searchNow: runSearch,
+    closeSearch,
+    goOrganizerHome
   }
 }

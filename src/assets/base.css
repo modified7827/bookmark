@@ -8,6 +8,14 @@
 
 :root {
     --bg-color: white;
+    --panel-color: #ffffff;
+    --panel-soft-color: #f8fafc;
+    --panel-hover-color: #eef2f6;
+    --border-color: #e2e8f0;
+    --muted-text-color: #64748b;
+    --accent-color: #10a37f;
+    --accent-soft-color: rgb(16 163 127 / 10%);
+    --shadow-color: rgb(15 23 42 / 8%);
     --scrollbar-thumb-bg: #cacaca;
     --scrollbar-thumb-hover-bg: #bcbcbc;
     --dark-border-color: #444;
@@ -32,6 +40,7 @@ body {
 }
 
 *::-webkit-scrollbar-thumb {
+    border-radius: 999px;
     background: var(--scrollbar-thumb-bg);
 }
 
@@ -46,6 +55,14 @@ body {
 
 .dark {
     --bg-color: #222;
+    --panel-color: #282828;
+    --panel-soft-color: #303030;
+    --panel-hover-color: #3a3a3a;
+    --border-color: #444;
+    --muted-text-color: #94a3b8;
+    --accent-color: #34d399;
+    --accent-soft-color: rgb(52 211 153 / 14%);
+    --shadow-color: rgb(0 0 0 / 28%);
     --scrollbar-thumb-bg: #454545;
     --scrollbar-thumb-hover-bg: #5d5d5d;
 }
@@ -63,16 +80,18 @@ body {
         @apply dark:text-gray-50;
     }
 
-    .hover-color {
-        @apply hover:bg-gray-100 dark:hover:bg-[#333];
+    .hover-color:hover {
+        background: var(--panel-hover-color);
     }
 
     .hover-active {
-        @apply bg-gray-100 dark:bg-[#333];
+        color: var(--accent-color);
+        background: var(--accent-soft-color);
     }
 
     #sortList .can-drop {
-        @apply dark:!border-gray-300 dark:bg-[#333] !border-gray-300 bg-gray-100;
+        border-color: var(--accent-color) !important;
+        background: var(--accent-soft-color) !important;
     }
 }
 
@@ -105,4 +124,35 @@ body {
 
 .n-base-selection, .n-button, .n-input .n-input__suffix, .n-input .n-input__prefix, .n-input .n-input__input-el {
     line-height: normal !important;
+}
+
+/* 弹窗固定两档尺寸：标准 520px / 大窗口 800px，高度统一 600px。
+   尺寸不随内容多少变化，超出部分由各视图内部滚动区承担。 */
+html {
+  width: 520px;
+}
+
+html[data-window-size-mode="large"] {
+  width: 800px;
+}
+
+#widthContainer {
+  width: 520px;
+  height: 600px;
+}
+
+html[data-window-size-mode="large"] #widthContainer {
+  width: 800px;
+}
+
+/* 全屏页（真实浏览器标签页，视口明显宽于弹窗）放开固定尺寸，跟随窗口大小 */
+@media (min-width: 840px) {
+  html, html[data-window-size-mode="large"] {
+    width: auto;
+  }
+
+  html #widthContainer, html[data-window-size-mode="large"] #widthContainer {
+    width: auto;
+    height: auto;
+  }
 }

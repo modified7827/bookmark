@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { h, nextTick, onMounted, onUnmounted, reactive, ref, type Ref, type StyleValue } from "vue";
 import type { TreeNode } from "../../../../../types";
-import { createTab, every, myScrollTo, resizeMinHeight, resizeWidthContainer, some } from "@/util/appUtil";
+import { createTab, myScrollTo, resizeMinHeight, resizeWidthContainer, some } from "@/util/appUtil";
 import { useMessage } from "@/util/useMessage";
 import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialog";
 import {
   allBookmark,
   setAllBookmark,
-  setAsStart,
   type SpecialTreeNodeKey,
   updateAllBookmark,
   useAppData
@@ -38,7 +37,6 @@ let {
   paste,
   data,
   selectStatus,
-  getLastNode,
   isInSelectNode,
   specialTreeNode
 } = useAppData();
@@ -142,29 +140,6 @@ const createBookmark = async (title: string, url?: string) => {
 }
 
 const menu: ContextMenuType[] = reactive([
-  {
-    name: t("menuSetAsStart"),
-    belong: every(!store.backLastPath, !selectStatus()) ? "folder" : "none",
-    click: async () => {
-      let startMenu = [...data.navigator];
-      //fix 空白处右键菜单设置启动页会出现双层导航
-      if (getLastNode().id !== props.item.id) {
-        startMenu.push(props.item);
-      }
-      // fix 设置当前导航之前的目录为启动目录会多重显示
-      let navigatorIndex = startMenu.findIndex(v => v.id === item.id);
-      if (navigatorIndex !== -1) {
-        startMenu.splice(navigatorIndex + 1)
-      }
-      await setAsStart(startMenu, await chrome.bookmarks.getChildren(props.item.id)).then(r => {
-        if (r) {
-          message?.(t("setDefaultStartMessage", {
-            msg: props.item.title
-          }))
-        }
-      })
-    }
-  },
   {
     name: t("menuAllOpen"),
     belong: !selectStatus() ? "folder" : "none",
@@ -471,27 +446,13 @@ const removeContextMenu = () => {
 
 <template>
   <div id="contextMenu"
-    class="fixed max-h-screen break-keep whitespace-nowrap overflow-hidden z-50 text-color border min-w-[100px] p-1 !bg-color"
+    class="context-menu fixed max-h-screen break-keep whitespace-nowrap overflow-hidden z-50 text-color min-w-[150px] p-1"
     tabindex="-1" @blur="removeContextMenu">
     <div :style="m.style" v-for="m in menu" @click="m.click?.(), close()"
       v-show="m.belong === 'both' || item.url && m.belong === 'link' || !item.url && m.belong === 'folder' || isBlank && m.belong === 'blank' || m.belong === specialType || isSeparator && m.belong === 'separator'"
-      class="py-1 hover-color px-2">{{ m.name }}
+      class="context-menu-item py-1.5 px-2.5">{{ m.name }}
     </div>
   </div>
 </template>
 
-<style>
-.positionHighlight {
-  animation: positionHighlightAnimation reverse 3s;
-}
-
-@keyframes positionHighlightAnimation {
-  from {
-    background: transparent;
-  }
-
-  to {
-    background: #05cd86;
-  }
-}
-</style>
+<style src="./contextMenu.css"></style>

@@ -3,9 +3,6 @@ import {computed} from "vue";
 
 export const contentMaxHeightAndWidth = computed(() => {
     let settingStore = useSettingStore();
-    let styles = [`${settingStore.fixedHeight ? "" : "max-"}height: calc(640px - 8rem)`];
-    if (settingStore.fixedWidth) {
-        styles.push("width: 800px!important");
-    }
+    let styles = [`${settingStore.fixedHeight ? "" : "max-"}height: calc(600px - 4rem)`];
     return styles.join(";");
 })

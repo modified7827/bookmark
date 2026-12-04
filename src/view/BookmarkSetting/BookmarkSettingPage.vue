@@ -6,14 +6,22 @@ import {NButton, NInput, NInputNumber, NRadioButton, NRadioGroup, NSelect, NSlid
 import {useSettingStore} from "@/store/settingStore";
 import {FREQUENTLY_USED_BOOKMARKS_KEY} from "@/util/constants";
 import {storageSet} from "@/util/storage";
-import {computed, h, onMounted, reactive, ref} from "vue";
+import {computed, h, onActivated, onMounted, reactive, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import {contentMaxHeightAndWidth} from "@/util/style";
 //@ts-ignore
 import fmt from "json-format"
 import {useConfirmDialog} from "@/view/BookmarkList/components/dialog/useDialog";
 import pay from "../../../screenshot/pay1.png";
+import debounce from "debounce";
 import {createTab, imageToBase64} from "@/util/appUtil";
+import {
+  canUpdateShortcut,
+  getActionShortcutStatus,
+  shortcutFromEvent,
+  updateActionShortcut,
+  validateShortcut
+} from "@/util/shortcut";
 
 let {t} = useI18n();
 let router = useRouter();
@@ -24,6 +32,12 @@ let settingJson = computed(() => fmt(settingStore.$state, {
   type: 'space',
   size: 2
 }))
+const largeWindowMode = computed({
+  get: () => settingStore.windowSizeMode === "large",
+  set: value => {
+    settingStore.windowSizeMode = value ? "large" : "standard";
+  }
+})
 const layout = ref();
 const currentVersion = chrome.runtime.getManifest().version;
 
@@ -44,7 +58,13 @@ const importSetting = () => {
     },
     onOk() {
       try {
-        Object.assign(settingStore.$state, JSON.parse(v.value));
+        const importedSetting = JSON.parse(v.value);
+        Object.assign(settingStore.$state, importedSetting);
+        delete (settingStore.$state as any).backLastPath;
+        if (importedSetting.windowSizeMode === undefined && importedSetting.fixedWidth !== undefined) {
+          settingStore.windowSizeMode = importedSetting.fixedWidth ? "large" : "standard";
+        }
+        delete (settingStore.$state as any).fixedWidth;
         layout.value.popMessage(t("importSettingSuccess"))
       } catch (e: any) {
         layout.value.popMessage(t("importSettingFail"))
@@ -104,6 +124,99 @@ const language = reactive([
 ])
 
 const message = (s: string) => layout.value.popMessage(s);
+
+// 快捷键设置：Chrome/Edge 仅能校验+引导手动设置，Firefox 可直接应用
+const currentShortcut = ref("");
+const shortcutConflict = ref(false);
+const capturedShortcut = ref("");
+const shortcutError = ref("");
+const supportDirectUpdate = canUpdateShortcut();
+// 录入模式：默认手动输入文本，不监听任何按键；用户显式点击"按键录入"后才捕获键位
+const captureMode = ref(false);
+const manualShortcutText = ref("");
+
+const refreshShortcutStatus = async () => {
+  const status = await getActionShortcutStatus();
+  currentShortcut.value = status.shortcut;
+  shortcutConflict.value = status.conflict;
+}
+// keep-alive 缓存下重进设置页要重读，否则用户改完快捷键回来看到的还是旧值
+onMounted(() => {
+  void refreshShortcutStatus();
+})
+onActivated(() => {
+  void refreshShortcutStatus();
+})
+
+const validateInput = (text: string) => {
+  if (!text) {
+    capturedShortcut.value = "";
+    shortcutError.value = "";
+    return;
+  }
+  const result = validateShortcut(text);
+  if (result.ok) {
+    capturedShortcut.value = result.normalized!;
+    shortcutError.value = "";
+    return;
+  }
+  capturedShortcut.value = "";
+  shortcutError.value = result.reason ?? "";
+}
+
+const captureShortcut = (event: KeyboardEvent) => {
+  event.preventDefault();
+  const text = shortcutFromEvent(event);
+  if (!text) {
+    return;
+  }
+  validateInput(text);
+}
+
+// 手动输入做 400ms 防抖校验，避免输入过程中的中间态误报错误
+const validateManualDebounced = debounce(validateInput, 400);
+const inputManualShortcut = (event: Event) => {
+  const text = ((event.target as HTMLInputElement).value ?? "").trim();
+  manualShortcutText.value = text;
+  validateManualDebounced(text);
+}
+
+const toggleCaptureMode = () => {
+  captureMode.value = !captureMode.value;
+  manualShortcutText.value = "";
+  capturedShortcut.value = "";
+  shortcutError.value = "";
+}
+
+const shortcutErrorText = computed(() => {
+  const keyMap: Record<string, string> = {
+    "empty": "shortcutErrEmpty",
+    "no-modifier": "shortcutErrNoModifier",
+    "missing-key": "shortcutErrMissingKey",
+    "ctrl-alt": "shortcutErrCtrlAlt",
+    "bad-key": "shortcutErrBadKey",
+    "browser-reserved": "shortcutErrBrowserReserved"
+  };
+  return t(keyMap[shortcutError.value] ?? "shortcutErrBadKey");
+});
+
+const applyShortcut = async () => {
+  if (!capturedShortcut.value) {
+    return;
+  }
+  try {
+    await updateActionShortcut(capturedShortcut.value);
+    message(t("shortcutApplySuccess"));
+    capturedShortcut.value = "";
+    await refreshShortcutStatus();
+  } catch {
+    message(t("shortcutApplyFail"));
+  }
+}
+
+const openBrowserShortcutPage = () => {
+  createTab("chrome://extensions/shortcuts", true);
+}
 
 const resetFrequentlyBookmark = () => {
   storageSet(FREQUENTLY_USED_BOOKMARKS_KEY, []);
@@ -167,11 +280,11 @@ const resetIcon = () => {
 const links = reactive([
   {
     title: "Github",
-    url: "https://github.com/X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark"
+    url: "https://github.com/modified7827/bookmark"
   },
   {
-    title: "Blog",
-    url: "https://xuexc.cn"
+    title: "原作者",
+    url: "https://github.com/X-X-X-X-X-X-X-X-X-X-X-X-X"
   },
 ])
 
@@ -180,10 +293,26 @@ const links = reactive([
 <template>
   <DefaultLayout ref="layout">
     <template #top>
-      <div class="font-bold flex justify-center items-center h-full leading-8">{{ t('setting') }}</div>
+      <div class="settings-topbar font-bold flex items-center h-full">
+        <span class="settings-title-dot"></span>
+        <span>{{ t('setting') }}</span>
+      </div>
     </template>
-    <div class="min-w-[9rem] px-2 py-1 overflow-auto w-max"
-         :style="[`width: ${settingStore.columnWidth}rem`,contentMaxHeightAndWidth]">
+    <div class="settings-page min-w-[9rem] px-2 py-1 overflow-auto w-full"
+         :style="[contentMaxHeightAndWidth]">
+      <div class="py-1">
+        <div class="mb-1">{{ t("settingLanguage") }}</div>
+        <n-radio-group size="small" v-model:value="settingStore.language"
+        >
+          <n-radio-button
+              size="small"
+              v-for="d in language"
+              :key="d.value"
+              :value="d.value"
+              :label="d.label"
+          />
+        </n-radio-group>
+      </div>
       <div class="py-1">
         <div class="mb-1">{{ t("settingColumnWidth") }}</div>
         <n-input-number v-model:value="settingStore.columnWidth" :min="2" :max="50"
@@ -267,17 +396,66 @@ const links = reactive([
         </div>
       </div>
       <div class="py-1">
-        <div class="mb-1">{{ t("settingFixedWidth") }}</div>
+        <div class="mb-1">{{ t("settingWindowSizeMode") }}</div>
         <div class="flex items-center">
-          <n-switch class="mr-2" size="large" v-model:value="settingStore.fixedWidth">
+          <n-switch class="mr-2" size="large" v-model:value="largeWindowMode">
             <template #checked>
-              {{ t("enable") }}
+              {{ t("windowSizeLarge") }}
             </template>
             <template #unchecked>
-              {{ t("disable") }}
+              {{ t("windowSizeStandard") }}
             </template>
           </n-switch>
         </div>
+      </div>
+      <div class="py-1">
+        <div class="mb-1">{{ t("settingShortcut") }}</div>
+        <div class="shortcut-current mb-1">
+          <span>{{ t("shortcutCurrent") }}</span>
+          <code v-if="currentShortcut" class="shortcut-code">{{ currentShortcut }}</code>
+          <span v-else class="shortcut-warning">{{ t("shortcutUnassigned") }}</span>
+        </div>
+        <div v-if="shortcutConflict" class="shortcut-warning mb-1">{{ t("shortcutConflictTip") }}</div>
+        <div class="flex items-center gap-2 mb-1">
+          <input class="shortcut-capture" type="text"
+                 :readonly="captureMode"
+                 :value="captureMode ? capturedShortcut : manualShortcutText"
+                 :placeholder="captureMode ? t('shortcutCapturePlaceholder') : t('shortcutManualPlaceholder')"
+                 @keydown="captureMode ? captureShortcut($event) : undefined"
+                 @input="captureMode ? undefined : inputManualShortcut($event)" />
+          <n-button size="small" ghost @click="toggleCaptureMode">
+            {{ captureMode ? t("shortcutManualMode") : t("shortcutCaptureMode") }}
+          </n-button>
+          <n-button v-if="supportDirectUpdate" size="small" ghost :disabled="!capturedShortcut" @click="applyShortcut">
+            {{ t("shortcutApply") }}
+          </n-button>
+          <n-button size="small" ghost @click="openBrowserShortcutPage">
+            {{ t("shortcutOpenBrowserSettings") }}
+          </n-button>
+        </div>
+        <div v-if="shortcutError" class="shortcut-warning">{{ shortcutErrorText }}</div>
+        <div v-else-if="capturedShortcut && !supportDirectUpdate" class="shortcut-hint">{{ t("shortcutManualHint") }}</div>
+      </div>
+      <div class="py-1">
+        <div class="mb-1">{{ t("settingOrganizerSortFrequency") }}</div>
+        <n-switch size="large" v-model:value="settingStore.organizerSortByFrequency">
+          <template #checked>{{ t("enable") }}</template>
+          <template #unchecked>{{ t("disable") }}</template>
+        </n-switch>
+      </div>
+      <div class="py-1">
+        <div class="mb-1">{{ t("settingOrganizerSortRecent") }}</div>
+        <n-switch size="large" v-model:value="settingStore.organizerSortByRecent">
+          <template #checked>{{ t("enable") }}</template>
+          <template #unchecked>{{ t("disable") }}</template>
+        </n-switch>
+      </div>
+      <div class="py-1">
+        <div class="mb-1">{{ t("settingShowWorkspace") }}</div>
+        <n-switch size="large" v-model:value="settingStore.showWorkspaceGroups">
+          <template #checked>{{ t("enable") }}</template>
+          <template #unchecked>{{ t("disable") }}</template>
+        </n-switch>
       </div>
       <div class="py-1">
         <div class="mb-1">{{ t("hiddenScrollbar") }}</div>
@@ -336,19 +514,6 @@ const links = reactive([
         </div>
       </div>
       <div class="py-1">
-        <div class="mb-1">{{ t("settingBackLastPath") }}</div>
-        <div class="flex items-center">
-          <n-switch class="mr-2" size="large" v-model:value="settingStore.backLastPath">
-            <template #checked>
-              {{ t("enable") }}
-            </template>
-            <template #unchecked>
-              {{ t("disable") }}
-            </template>
-          </n-switch>
-        </div>
-      </div>
-      <div class="py-1">
         <div class="mb-1">{{ t("settingDisplayMode") }}</div>
         <n-radio-group size="small"
                        v-model:value="settingStore.displayMode">
@@ -368,19 +533,6 @@ const links = reactive([
           <n-radio-button
               size="small"
               v-for="d in openUrlMode"
-              :key="d.value"
-              :value="d.value"
-              :label="d.label"
-          />
-        </n-radio-group>
-      </div>
-      <div class="py-1">
-        <div class="mb-1">{{ t("settingLanguage") }}</div>
-        <n-radio-group size="small" v-model:value="settingStore.language"
-        >
-          <n-radio-button
-              size="small"
-              v-for="d in language"
               :key="d.value"
               :value="d.value"
               :label="d.label"
@@ -431,15 +583,15 @@ const links = reactive([
       </div>
     </div>
     <template #bottom>
-      <div class="flex">
-        <div class="h-8 w-8 flex justify-center items-center bg-color hover-color cursor-pointer"
+      <div class="settings-bottom flex items-center h-full">
+        <div class="settings-back flex justify-center items-center cursor-pointer"
              @click="router.back()">
           <Component :is="LeftOutlined"></Component>
+          <span>{{ t('back') }}</span>
         </div>
       </div>
     </template>
   </DefaultLayout>
 </template>
 
-<style>
-</style>
+<style src="./bookmarkSetting.css"></style>

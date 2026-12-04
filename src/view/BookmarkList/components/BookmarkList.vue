@@ -21,6 +21,7 @@ let {
   inSelectNodeIdx,
   cutNodes,
   getLastNode,
+  specialTreeNode,
   isSpecialTreeNode,
   isInSelectNode,
   getSpecialTreeNodeKey,
@@ -42,6 +43,25 @@ let {
 
 const minWidthStyle = computed(() => `min-width: ${settingStore.columnWidth}rem`);
 const widthStyle = computed(() => `width: ${settingStore.columnWidth}rem`);
+const rowWidthStyle = computed(() => `width: calc(${settingStore.columnWidth}rem - 8px)`);
+const isSearchResultMode = computed(() => getLastNode()?.id === specialTreeNode.search.id);
+
+// 访问次数勋章分档：金/银/铜/普通，高频用户一眼识别
+const usageBadgeTier = (count?: number) => {
+  if (count === undefined) {
+    return "";
+  }
+  if (count >= 20) {
+    return "tier-gold";
+  }
+  if (count >= 10) {
+    return "tier-silver";
+  }
+  if (count >= 5) {
+    return "tier-bronze";
+  }
+  return "";
+}
 
 const getSortList = () => document.getElementById("sortList");
 let i18n = useI18n();
@@ -179,6 +199,27 @@ inject<Function>(PROVIDE_LAYOUT_CONTEXT_MENU_FUNCTION_SET)?.((ev: MouseEvent) =>
   contextMenu.createContextMenu(ev, getLastNode(), true)
 })
 
+const hostName = (url: string | undefined) => {
+  if (!url) return "";
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+const itemPathText = (item: TreeNode) => {
+  return (allBookmark[item.id]?.fullPath ?? [])
+    .slice(1)
+    .map(part => part.title)
+    .filter(Boolean)
+    .join(" / ");
+}
+
+const searchMeta = (item: TreeNode) => {
+  return [item.url ? hostName(item.url) : i18n.t("folder"), itemPathText(item)].filter(Boolean).join(" · ");
+}
+
 const itemTitle = (item: TreeNode) => {
   let title = [item.title];
   item.url && title.push(item.url);
@@ -192,13 +233,13 @@ const itemTitle = (item: TreeNode) => {
 }
 </script>
 <template>
-  <div v-if="data.bookmarkTree.length === 0" class=" font-bold flex justify-center items-center"
-    :class="[settingStore.fixedHeight ? 'top-1/2 -translate-y-1/2 absolute' : 'h-16']" :style="minWidthStyle"
+  <div v-if="data.bookmarkTree.length === 0" class="legacy-empty font-bold flex justify-center items-center"
+    :class="[settingStore.fixedHeight ? 'top-1/2 -translate-y-1/2 absolute' : 'h-16', isSearchResultMode ? 'search-result-empty' : '']" :style="minWidthStyle"
     @contextmenu="contextMenu.createContextMenu($event, getLastNode(), true)">
-    {{ $t("emptyMessage") }}
+    {{ isSearchResultMode ? $t("searchEmptyMessage") : $t("emptyMessage") }}
   </div>
   <div id="sortList" class="flex-col flex-wrap h-full w-max content-start"
-    :class="[settingStore.displayMode === 'h' ? 'flex' : 'overflow-x-hidden overflow-y-auto']"
+    :class="[settingStore.displayMode === 'h' ? 'flex' : 'overflow-x-hidden overflow-y-auto', isSearchResultMode ? 'search-result-mode vertical-scroll-container' : '']"
     :style="[settingStore.displayMode === 'h' ? minWidthStyle : widthStyle, contentMaxHeightAndWidth]"
     @contextmenu="contextMenu.createContextMenu($event, getLastNode(), true)">
     <div class="w-full flex items-center border h-8 px-2 cursor-pointer whitespace-nowrap"
@@ -217,13 +258,15 @@ const itemTitle = (item: TreeNode) => {
         (item.active || isInSelectNode(item)) ? 'hover-active' : '',
         cutNodes.find(v => v.id === item.id) ? 'border-dashed opacity-50' : '!border-transparent',
         `_bid_${item.id}`,
+        item.isSeparator ? 'legacy-separator-row' : 'legacy-bookmark-row',
         dropFolderData.inDrag ? 'drag-cover' : 'hover-color',
-        item.canDrop ? '!can-drop' : ''
-      ]" :style="widthStyle" :title="itemTitle(item)" @dragenter="dragEnterAndLeave($event, item, 'enter')"
-      @dragleave="dragEnterAndLeave($event, item, 'leave')" v-for="item in data.bookmarkTree"
+        item.canDrop ? '!can-drop' : '',
+        isSearchResultMode && index === data.searchActiveIndex ? 'search-keyboard-active' : ''
+      ]" :style="rowWidthStyle" :title="itemTitle(item)" @dragenter="dragEnterAndLeave($event, item, 'enter')"
+      @dragleave="dragEnterAndLeave($event, item, 'leave')" v-for="(item, index) in data.bookmarkTree"
       @click="itemClick(item), hoverLeaveEvent()" :key="item.id + item.type">
       <template v-if="!item.isSeparator">
-        <div class="w-4 h-4 flex items-center mr-1">
+        <div class="legacy-icon w-4 h-4 flex items-center mr-1">
           <template v-if="!item.url">
             <svg t="1750727008231" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg"
               p-id="6352">
@@ -237,11 +280,17 @@ const itemTitle = (item: TreeNode) => {
             <LinkOutlined v-else />
           </template>
         </div>
-        <div class="overflow-hidden w-full leading-none py-1 overflow-ellipsis">
-          <span class="font-bold" v-if="item.count !== undefined">
-            {{ item.count }}
-          </span>
-          {{ item.title }}
+        <div class="row-text overflow-hidden w-full leading-none py-1">
+          <div class="row-title overflow-hidden overflow-ellipsis">
+            <span class="usage-badge" :class="usageBadgeTier(item.count)" v-if="item.count !== undefined"
+                  :title="`${item.count}`">
+              {{ item.count > 99 ? "99+" : item.count }}
+            </span>
+            {{ item.title }}
+          </div>
+          <div v-if="isSearchResultMode" class="row-meta overflow-hidden overflow-ellipsis">
+            {{ searchMeta(item) }}
+          </div>
         </div>
       </template>
       <template v-else>
@@ -252,6 +301,144 @@ const itemTitle = (item: TreeNode) => {
 </template>
 
 <style scoped>
+.legacy-empty {
+  min-height: 64px;
+  border: 1px dashed var(--border-color);
+  border-radius: 14px;
+  color: var(--muted-text-color);
+  background: var(--panel-soft-color);
+  font-size: 12px;
+}
+
+.legacy-bookmark-row {
+  height: 30px !important;
+  margin: 2px 4px;
+  box-sizing: border-box;
+  border-color: transparent;
+  border-radius: 9px;
+  background: var(--panel-soft-color);
+  font-size: 12px;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.legacy-bookmark-row.hover-color:hover {
+  border-color: var(--accent-soft-color);
+  background: var(--accent-soft-color);
+}
+
+.legacy-bookmark-row.search-keyboard-active {
+  border-color: var(--accent-color) !important;
+  background: var(--accent-soft-color);
+  box-shadow: inset 0 0 0 1px var(--accent-color);
+}
+
+.legacy-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  justify-content: center;
+  margin-right: 6px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--panel-color);
+  box-shadow: inset 0 0 0 1px var(--border-color);
+}
+
+.legacy-separator-row {
+  height: 12px !important;
+  margin: 1px 4px;
+  border: 0 !important;
+  background: transparent;
+  cursor: default;
+}
+
+.usage-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 15px;
+  padding: 0 4px;
+  margin-right: 4px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: 1px;
+  background: var(--panel-color);
+  color: var(--muted-text-color);
+  box-shadow: inset 0 0 0 1px var(--border-color);
+}
+
+.usage-badge.tier-bronze {
+  background: linear-gradient(135deg, #d4956a, #b06a3c);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25), 0 1px 2px rgba(176, 106, 60, .35);
+}
+
+.usage-badge.tier-silver {
+  background: linear-gradient(135deg, #b8c4d4, #8595ab);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), 0 1px 2px rgba(133, 149, 171, .35);
+}
+
+.usage-badge.tier-gold {
+  background: linear-gradient(135deg, #f5c84c, #e09b18);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), 0 1px 3px rgba(224, 155, 24, .45);
+}
+
+.search-result-mode {
+  width: 480px !important;
+  min-width: 0 !important;
+  padding: 3px 0 8px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html[data-window-size-mode="large"] .search-result-mode {
+  width: 760px !important;
+}
+
+.search-result-empty {
+  width: 480px !important;
+  margin: 4px;
+}
+
+html[data-window-size-mode="large"] .search-result-empty {
+  width: 760px !important;
+}
+
+.search-result-mode .legacy-bookmark-row {
+  width: calc(100% - 8px) !important;
+  height: 38px !important;
+  margin: 3px 4px;
+}
+
+.row-title {
+  white-space: nowrap;
+}
+
+.row-meta {
+  margin-top: 3px;
+  color: var(--muted-text-color);
+  font-size: 10px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (min-width: 840px) {
+  .search-result-mode {
+    width: min(760px, calc(100vw - 32px)) !important;
+  }
+}
+
 .drag-cover {
   position: relative;
 }
