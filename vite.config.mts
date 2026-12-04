@@ -37,11 +37,11 @@ export default defineConfig(({ mode }) => {
         ]
       }),
       pruneOldChangelogs(),
-      zipPack({
+      ...(process.env.NO_ZIP ? [] : [zipPack({
         inDir: './dist/',
         outDir: './dist',
         outFileName: `dist.zip`,
-      })
+      })])
     ],
     resolve: {
       alias: {
