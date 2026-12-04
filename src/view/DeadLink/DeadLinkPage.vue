@@ -270,44 +270,61 @@ const goHome = () => router.push("/");
   justify-content: space-between;
 }
 .deadlink-title {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
 }
 .deadlink-desc {
   margin: 6px 0 10px;
-  font-size: 12px;
-  color: var(--text-secondary, #888);
+  font-size: 11px;
+  color: var(--muted-text-color);
   line-height: 1.6;
 }
 .deadlink-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
 }
+/* 按钮体系对齐 organizer-reset：11px 小字、7px 圆角、透明底、 Slate 边框 */
 .dead-btn {
-  border: 1px solid var(--border-color, #d9d9d9);
-  background: var(--bg-secondary, #fff);
+  border: 1px solid rgb(203 213 225);
+  border-radius: 7px;
+  background: transparent;
   color: inherit;
-  border-radius: 6px;
-  padding: 5px 14px;
-  font-size: 13px;
   cursor: pointer;
+  font-size: 11px;
+  height: 23px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+.dead-btn:hover {
+  background: var(--panel-hover-color);
 }
 .dead-btn.primary {
-  background: var(--primary-color, #18a058);
-  border-color: var(--primary-color, #18a058);
+  background: var(--accent-color);
+  border-color: var(--accent-color);
   color: #fff;
 }
 .dead-btn.danger {
   color: #d03050;
-  border-color: #d03050;
+  border-color: rgb(208 48 80 / 45%);
 }
 .dead-btn.ghost {
   border-color: transparent;
-  background: transparent;
+}
+.dark .dead-btn {
+  border-color: #555;
+}
+.dark .dead-btn.primary {
+  border-color: var(--accent-color);
+}
+.dark .dead-btn.ghost {
+  border-color: transparent;
+}
+.dark .dead-btn.danger {
+  border-color: rgb(208 48 80 / 45%);
 }
 .deadlink-warning {
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: 11px;
   color: #d03050;
 }
 .deadlink-progress {
@@ -318,23 +335,21 @@ const goHome = () => router.push("/");
 }
 .progress-track {
   flex: 1;
-  height: 6px;
+  height: 5px;
   border-radius: 3px;
-  background: var(--border-color, #e5e5e5);
+  background: var(--panel-soft-color);
   overflow: hidden;
 }
 .progress-fill {
   height: 100%;
-  background: var(--primary-color, #18a058);
+  background: var(--accent-color);
   transition: width .3s;
 }
-.progress-text {
-  font-size: 12px;
-  white-space: nowrap;
-}
+.progress-text,
 .progress-stats {
-  font-size: 12px;
+  font-size: 11px;
   white-space: nowrap;
+  color: var(--muted-text-color);
 }
 .progress-stats em {
   font-style: normal;
@@ -343,84 +358,106 @@ const goHome = () => router.push("/");
 .st-dead { color: #d03050; }
 .st-suspect { color: #f0a020; }
 .st-protected { color: #2080f0; }
-.st-ok { color: #18a058; }
+.st-ok { color: var(--accent-color); }
 
 .deadlink-toolbar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 16px;
+  gap: 8px;
+  margin-top: 14px;
   flex-wrap: wrap;
 }
 .filter-chips {
   display: flex;
-  gap: 6px;
+  gap: 5px;
 }
 .chip {
-  border: 1px solid var(--border-color, #d9d9d9);
+  border: 1px solid rgb(203 213 225);
   background: transparent;
   color: inherit;
   border-radius: 20px;
-  padding: 3px 12px;
-  font-size: 12px;
+  padding: 2px 10px;
+  font-size: 11px;
   cursor: pointer;
+  white-space: nowrap;
+}
+.chip:hover {
+  background: var(--panel-hover-color);
 }
 .chip.active {
-  background: var(--primary-color, #18a058);
-  border-color: var(--primary-color, #18a058);
+  background: var(--accent-color);
+  border-color: var(--accent-color);
   color: #fff;
+}
+.dark .chip {
+  border-color: #555;
+}
+.dark .chip.active {
+  border-color: var(--accent-color);
 }
 .deadlink-search {
   flex: 1;
-  min-width: 160px;
-  border: 1px solid var(--border-color, #d9d9d9);
-  border-radius: 6px;
-  padding: 5px 10px;
-  font-size: 13px;
-  background: var(--bg-secondary, #fff);
+  min-width: 150px;
+  border: 1px solid rgb(203 213 225);
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-size: 11px;
+  background: transparent;
   color: inherit;
+  height: 23px;
+  box-sizing: border-box;
+}
+.dark .deadlink-search {
+  border-color: #555;
 }
 .deadlink-batchbar {
   display: flex;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 6px;
+  margin-top: 8px;
 }
 .deadlink-list {
-  margin-top: 10px;
+  margin-top: 8px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
+/* 行容器对齐卡片语言：panel 底、细边框、圆角 */
 .dead-row {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 6px 10px;
-  border: 1px solid var(--border-color, #e5e5e5);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
-  background: var(--bg-secondary, #fff);
+  background: var(--panel-color);
+}
+.dead-row:hover {
+  background: var(--panel-hover-color);
 }
 .dead-row.checked {
-  border-color: var(--primary-color, #18a058);
+  border-color: var(--accent-color);
 }
 .dead-row.dismissed {
   opacity: .55;
 }
 .row-check {
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--border-color, #bbb);
+  width: 15px;
+  height: 15px;
+  border: 1px solid rgb(203 213 225);
   border-radius: 50%;
   flex-shrink: 0;
   cursor: pointer;
-  font-size: 11px;
-  line-height: 15px;
+  font-size: 10px;
+  line-height: 14px;
   text-align: center;
   color: #fff;
 }
+.dark .row-check {
+  border-color: #555;
+}
 .row-check.on {
-  background: var(--primary-color, #18a058);
-  border-color: var(--primary-color, #18a058);
+  background: var(--accent-color);
+  border-color: var(--accent-color);
 }
 .row-favicon {
   width: 16px;
@@ -432,32 +469,29 @@ const goHome = () => router.push("/");
   min-width: 0;
 }
 .row-title {
-  font-size: 13px;
+  font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .row-url {
-  font-size: 11px;
-  color: var(--text-secondary, #999);
+  font-size: 10px;
+  color: var(--muted-text-color);
 }
 .status-chip {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   border-radius: 4px;
-  padding: 2px 7px;
+  padding: 1px 6px;
 }
-.chip-dead { background: rgba(208, 48, 80, .12); color: #d03050; }
-.chip-suspect { background: rgba(240, 160, 32, .15); color: #f0a020; }
-.chip-protected { background: rgba(32, 128, 240, .12); color: #2080f0; }
-.dismissed-tag {
-  font-size: 11px;
-  color: var(--text-secondary, #999);
-}
+.chip-dead { background: rgb(208 48 80 / 12%); color: #d03050; }
+.chip-suspect { background: rgb(240 160 32 / 15%); color: #f0a020; }
+.chip-protected { background: rgb(32 128 240 / 12%); color: #2080f0; }
+.dismissed-tag,
 .row-time {
-  font-size: 11px;
-  color: var(--text-secondary, #999);
+  font-size: 10px;
+  color: var(--muted-text-color);
   flex-shrink: 0;
 }
 .row-actions {
@@ -466,22 +500,32 @@ const goHome = () => router.push("/");
   flex-shrink: 0;
 }
 .mini-btn {
-  border: 1px solid var(--border-color, #d9d9d9);
+  border: 1px solid rgb(203 213 225);
   background: transparent;
   color: inherit;
-  border-radius: 5px;
-  padding: 2px 8px;
-  font-size: 11px;
+  border-radius: 6px;
+  padding: 1px 7px;
+  font-size: 10px;
   cursor: pointer;
+  white-space: nowrap;
+}
+.mini-btn:hover {
+  background: var(--panel-soft-color);
 }
 .mini-btn.danger {
   color: #d03050;
-  border-color: rgba(208, 48, 80, .4);
+  border-color: rgb(208 48 80 / 40%);
+}
+.dark .mini-btn {
+  border-color: #555;
+}
+.dark .mini-btn.danger {
+  border-color: rgb(208 48 80 / 40%);
 }
 .deadlink-empty {
   padding: 40px 0;
   text-align: center;
-  font-size: 13px;
-  color: var(--text-secondary, #999);
+  font-size: 12px;
+  color: var(--muted-text-color);
 }
 </style>
