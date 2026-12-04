@@ -2,7 +2,7 @@
 import DefaultLayout from "@/layout/DefaultLayout.vue";
 import {LeftOutlined} from "@ant-design/icons-vue";
 import {useRouter} from "vue-router";
-import {NButton, NInput, NInputNumber, NRadioButton, NRadioGroup, NSelect, NSlider, NSpace, NSwitch} from "naive-ui";
+import {NButton, NInput, NInputNumber, NRadioButton, NRadioGroup, NSelect, NSlider, NSwitch} from "naive-ui";
 import {useSettingStore} from "@/store/settingStore";
 import {FREQUENTLY_USED_BOOKMARKS_KEY} from "@/util/constants";
 import {storageSet} from "@/util/storage";
@@ -454,23 +454,23 @@ const links = reactive([
           </n-switch>
         </div>
         <template v-if="settingStore.aiServiceEnabled">
-          <div class="flex items-center mb-1">
-            <span class="mr-1">{{ t("aiServicePort") }}</span>
+          <div class="flex items-center gap-2 mb-1">
+            <span>{{ t("aiServicePort") }}</span>
             <n-input-number v-model:value="settingStore.aiServicePort" :min="1024" :max="65535" size="small" style="width:7rem" @blur="syncAiService" />
-            <n-button size="tiny" quaternary class="ml-1" @click="aiRandomPort">{{ t("aiServiceRandom") }}</n-button>
-            <n-button size="tiny" quaternary class="ml-1" @click="aiCopy(String(settingStore.aiServicePort))">{{ t("aiServiceCopy") }}</n-button>
+            <n-button size="tiny" quaternary @click="aiRandomPort">{{ t("aiServiceRandom") }}</n-button>
+            <n-button size="tiny" quaternary @click="aiCopy(String(settingStore.aiServicePort))">{{ t("aiServiceCopy") }}</n-button>
           </div>
-          <div class="flex items-center mb-1">
-            <span class="mr-1">{{ t("aiServiceToken") }}</span>
+          <div class="flex items-center gap-2 mb-1">
+            <span>{{ t("aiServiceToken") }}</span>
             <n-input v-model:value="settingStore.aiServiceToken" size="small" style="flex:1" type="password" show-password-on="click"
                      :placeholder="t('aiServiceTokenPlaceholder')" @blur="syncAiService" />
-            <n-button size="tiny" quaternary class="ml-1" @click="aiRandomToken">{{ t("aiServiceRandom") }}</n-button>
-            <n-button size="tiny" quaternary class="ml-1" @click="aiCopy(settingStore.aiServiceToken)">{{ t("aiServiceCopy") }}</n-button>
+            <n-button size="tiny" quaternary @click="aiRandomToken">{{ t("aiServiceRandom") }}</n-button>
+            <n-button size="tiny" quaternary @click="aiCopy(settingStore.aiServiceToken)">{{ t("aiServiceCopy") }}</n-button>
           </div>
-          <div class="flex items-center mb-1">
-            <span class="mr-1">{{ t("aiServiceSkillUrl") }}</span>
+          <div class="flex items-center gap-2 mb-1">
+            <span>{{ t("aiServiceSkillUrl") }}</span>
             <code class="ai-skill-url">{{ aiSkillUrl }}</code>
-            <n-button size="tiny" quaternary class="ml-1" @click="aiCopy(aiSkillUrl)">{{ t("aiServiceCopy") }}</n-button>
+            <n-button size="tiny" quaternary @click="aiCopy(aiSkillUrl)">{{ t("aiServiceCopy") }}</n-button>
           </div>
           <div class="ai-service-hint">{{ t("aiServiceHint", { port: settingStore.aiServicePort || 24680 }) }}</div>
         </template>
@@ -660,7 +660,7 @@ const links = reactive([
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingOther") }}</div>
-        <n-space>
+        <div class="flex items-center gap-2 flex-wrap">
           <n-button @click="settingStore.$reset()" size="small" ghost>
             {{ t("settingOtherReset") }}
           </n-button>
@@ -673,7 +673,7 @@ const links = reactive([
           <n-button size="small" ghost @click="resetIcon">
             {{ t("settingOtherIconReset") }}
           </n-button>
-        </n-space>
+        </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("currentSettingJson") }}</div>
