@@ -6,7 +6,7 @@ import {NButton, NInput, NInputNumber, NRadioButton, NRadioGroup, NSelect, NSlid
 import {useSettingStore} from "@/store/settingStore";
 import {FREQUENTLY_USED_BOOKMARKS_KEY} from "@/util/constants";
 import {storageSet} from "@/util/storage";
-import {computed, h, onActivated, onMounted, reactive, ref} from "vue";
+import {computed, h, onActivated, onMounted, reactive, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {contentMaxHeightAndWidth} from "@/util/style";
 //@ts-ignore
@@ -52,17 +52,24 @@ const renderChangelogMd = (md: string) => {
     return `<p>${esc(t2)}</p>`;
   }).join("");
 };
-onMounted(async () => {
+const loadChangelog = async () => {
   try {
-    let res = await fetch(`changelogs/${currentVersion}.${locale.value}.md`);
-    if (!res.ok) res = await fetch(`changelogs/${currentVersion}.md`);
+    // 中文是基础文件，仅非中文语言先尝试本地化版本；404 在扩展内会 reject，必须 catch 兜底
+    let res: Response | null = null;
+    if (locale.value !== "zh") {
+      res = await fetch(`changelogs/${currentVersion}.${locale.value}.md`).catch(() => null);
+    }
+    if (!res || !res.ok) res = await fetch(`changelogs/${currentVersion}.md`);
     if (res.ok) {
       changelogHtml.value = renderChangelogMd(await res.text());
     }
   } catch (e) {
     console.warn("changelog load failed", e);
   }
-});
+};
+onMounted(loadChangelog);
+// 语言切换实时重载对应语种的更新记录
+watch(locale, loadChangelog);
 
 const importSetting = () => {
   let v = ref('');
