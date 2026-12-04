@@ -11,6 +11,10 @@ export let router = createRouter({
         {
             path: "/setting",
             component: () => import("@/view/BookmarkSetting/BookmarkSettingPage.vue")
+        },
+        {
+            path: "/deadlinks",
+            component: () => import("@/view/DeadLink/DeadLinkPage.vue")
         }
     ]
 });

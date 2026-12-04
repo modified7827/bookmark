@@ -28,5 +28,9 @@
     "fontSettings",
     "storage"
   ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
   "default_locale": "zh_CN"
 }

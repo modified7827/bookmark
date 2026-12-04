@@ -15,6 +15,7 @@ import { useI18n } from "vue-i18n";
 import { useSettingStore } from "@/store/settingStore";
 import { BOOKMARK_ORGANIZER_GROUP_ORDER_KEY, BOOKMARK_ORGANIZER_PINNED_KEY } from "@/util/constants";
 import { getSessionUsageMap, storageGet, storageSet } from "@/util/storage";
+import { deadLinkVersion, getDeadLinkResults, type DeadLinkEntry } from "@/util/deadLinkScan";
 import { groupUsageScore, sortByUsage, withUsage } from "@/util/bookmarkUsage";
 import { createTab, resizeWidthContainer } from "@/util/appUtil";
 import { useOrganizerDrag } from "@/view/BookmarkList/components/useOrganizerDrag";
@@ -112,6 +113,24 @@ const orderedGroups = computed(() => {
   const merged = [...pinned, ...unpinned].map(group => ({ ...group, items: sortGroupItems(group.items) }));
   return settingStore.showWorkspaceGroups ? merged : merged.filter(group => !isWorkspaceGroup(group));
 });
+// 死链标记：响应式读取（扫描/移除标记时实时刷新）。纯视觉徽标不影响排序，无需会话冻结
+const deadMarkMap = computed(() => {
+  deadLinkVersion.value;
+  return getDeadLinkResults();
+});
+const deadMarkOf = (item: TreeNode): DeadLinkEntry | undefined => {
+  const entry = deadMarkMap.value[item.id];
+  if (!entry || entry.dismissed || entry.status === "ok") return undefined;
+  return entry;
+};
+const deadMarkText = (entry: DeadLinkEntry) => {
+  if (entry.httpStatus) return String(entry.httpStatus);
+  if (entry.error === "timeout") return "超时";
+  return "失效";
+};
+const openDeadLinkPage = () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/deadlinks"), active: true });
+};
 const bookmarkTotal = computed(() => groups.value.reduce((total, group) => total + group.items.filter(item => item.url).length, 0));
 
 const persistGroupOrder = () => {
@@ -298,6 +317,9 @@ onUnmounted(() => {
         <span class="organizer-hint">{{ $t("organizerHint") }}</span>
       </div>
       <div class="organizer-actions">
+        <button class="organizer-reset" type="button" @click="openDeadLinkPage">
+          {{ $t("deadLinkEntry") }}
+        </button>
         <button class="organizer-reset fullpage-btn" type="button" @click="openFullPage">
           {{ $t("organizerOpenFullPage") }}
         </button>
@@ -354,6 +376,7 @@ onUnmounted(() => {
                   </span>
                   <span class="bookmark-main">
                     <span class="bookmark-title">{{ item.title }}</span>
+                      <span v-if="deadMarkOf(item)" class="dead-mark" :class="'dm-' + deadMarkOf(item)!.status">{{ deadMarkText(deadMarkOf(item)!) }}</span>
                     <span class="bookmark-host">{{ hostName(item.url) }}</span>
                   </span>
                   <span v-if="selectStatus()" class="row-check" :class="{ checked: isInSelectNode(item) }">{{ isInSelectNode(item) ? "✓" : "" }}</span>

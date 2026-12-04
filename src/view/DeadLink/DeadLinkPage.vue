@@ -1,0 +1,481 @@
+<script setup lang="ts">
+import DefaultLayout from "@/layout/DefaultLayout.vue";
+import { computed, inject, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
+import { PROVIDE_USE_MESSAGE_KEY } from "@/util/constants";
+import { allBookmark, updateAllBookmark } from "@/util/useAppData";
+import {
+  cancelScan,
+  deadLinkVersion,
+  dismissDeadMark,
+  ensureHostPermission,
+  getDeadLinkResults,
+  removeDeadEntries,
+  scanState,
+  startScan,
+  type DeadLinkStatus
+} from "@/util/deadLinkScan";
+import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialog";
+
+const { t } = useI18n();
+const router = useRouter();
+const message = inject(PROVIDE_USE_MESSAGE_KEY) as (msg: string) => void;
+const dialog = useConfirmDialog();
+
+// ==================== 数据 ====================
+// deadLinkVersion 触发重算：扫描进度实时反映在列表里
+const results = computed(() => {
+  deadLinkVersion.value;
+  return getDeadLinkResults();
+});
+
+const entries = computed(() => Object.entries(results.value).map(([id, entry]) => ({ id, ...entry })));
+
+const filter = ref<"all" | DeadLinkStatus>("all");
+const keyword = ref("");
+const checkedIds = ref<Set<string>>(new Set());
+
+const statusCounts = computed(() => {
+  const counts: Record<string, number> = { all: 0, dead: 0, suspect: 0, protected: 0, ok: 0 };
+  for (const e of entries.value) {
+    counts.all++;
+    counts[e.status]++;
+  }
+  return counts;
+});
+
+// 列表默认只展示问题项（ok 不展示）；dismissed 的仍可见但置灰，方便复核
+const visibleEntries = computed(() => {
+  const kw = keyword.value.trim().toLowerCase();
+  return entries.value.filter(e => {
+    if (filter.value === "all") {
+      if (e.status === "ok") return false;
+    } else if (e.status !== filter.value) {
+      return false;
+    }
+    if (kw) {
+      const haystack = `${e.title} ${e.url} ${e.httpStatus ?? ""}`.toLowerCase();
+      if (!haystack.includes(kw)) return false;
+    }
+    return true;
+  }).sort((a, b) => {
+    // 确认失效排最前，其次疑似，最后无法判断；同级按检测时间倒序
+    const order: Record<string, number> = { dead: 0, suspect: 1, protected: 2, ok: 3 };
+    return (order[a.status] - order[b.status]) || (b.checkedAt - a.checkedAt);
+  });
+});
+
+const allVisibleChecked = computed(() =>
+  visibleEntries.value.length > 0 && visibleEntries.value.every(e => checkedIds.value.has(e.id))
+);
+
+// ==================== 扫描 ====================
+const permissionDenied = ref(false);
+
+const collectTargets = () => Object.values(allBookmark)
+  .filter(node => node.url && /^https?:\/\//.test(node.url))
+  .map(node => ({ id: node.id, url: node.url!, title: node.title }));
+
+const beginScan = async (force = false) => {
+  const granted = await ensureHostPermission();
+  if (!granted) {
+    permissionDenied.value = true;
+    return;
+  }
+  permissionDenied.value = false;
+  if (!Object.keys(allBookmark).length) await updateAllBookmark();
+  startScan(collectTargets(), force);
+};
+
+const progressPercent = computed(() => scanState.total ? Math.round(scanState.done / scanState.total * 100) : 0);
+
+// ==================== 行操作 ====================
+const openEntry = (url: string) => {
+  chrome.tabs.create({ url, active: true });
+};
+
+const dismissEntry = (id: string) => {
+  dismissDeadMark(id);
+  checkedIds.value.delete(id);
+};
+
+const deleteEntries = (ids: string[]) => {
+  dialog.create({
+    type: "warning",
+    title: t("deadLinkDeleteConfirmTitle"),
+    content: () => t("deadLinkDeleteConfirm", { num: ids.length }),
+    async onOk() {
+      try {
+        for (const id of ids) {
+          await chrome.bookmarks.remove(id);
+        }
+        removeDeadEntries(ids);
+        ids.forEach(id => checkedIds.value.delete(id));
+        message(t("deletedSuccessfully"));
+      } catch (e) {
+        message(t("deleteFailed"));
+      }
+    }
+  });
+};
+
+const toggleCheck = (id: string) => {
+  if (checkedIds.value.has(id)) {
+    checkedIds.value.delete(id);
+  } else {
+    checkedIds.value.add(id);
+  }
+  checkedIds.value = new Set(checkedIds.value);
+};
+
+const toggleCheckAll = () => {
+  if (allVisibleChecked.value) {
+    checkedIds.value = new Set();
+  } else {
+    checkedIds.value = new Set(visibleEntries.value.map(e => e.id));
+  }
+};
+
+const checkedInVisible = computed(() => visibleEntries.value.filter(e => checkedIds.value.has(e.id)));
+
+// ==================== 展示辅助 ====================
+const statusChipText = (e: { status: DeadLinkStatus; httpStatus?: number; error?: string }) => {
+  if (e.httpStatus) return String(e.httpStatus);
+  if (e.error === "timeout") return t("deadLinkTimeout");
+  if (e.error === "redirect-loop") return t("deadLinkRedirectLoop");
+  return t("deadLinkUnreachable");
+};
+
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+};
+
+const faviconURL = (url: string) => {
+  const u = new URL(chrome.runtime.getURL("/_favicon/"));
+  u.searchParams.set("pageUrl", url);
+  u.searchParams.set("size", "32");
+  return u.toString();
+};
+
+const fmtTime = (ts: number) => {
+  const d = new Date(ts);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getMonth() + 1}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+const goHome = () => router.push("/");
+</script>
+
+<template>
+  <DefaultLayout>
+    <div class="deadlink-page">
+      <header class="deadlink-head">
+        <div class="deadlink-title-row">
+          <span class="deadlink-title">{{ $t("deadLinkTitle") }}</span>
+          <button class="dead-btn ghost" type="button" @click="goHome">{{ $t("deadLinkBackHome") }}</button>
+        </div>
+        <p class="deadlink-desc">{{ $t("deadLinkDesc") }}</p>
+        <div class="deadlink-actions">
+          <button v-if="!scanState.running" class="dead-btn primary" type="button" @click="beginScan(false)">
+            {{ entries.length ? $t("deadLinkContinueScan") : $t("deadLinkStartScan") }}
+          </button>
+          <button v-if="!scanState.running && entries.length" class="dead-btn" type="button" @click="beginScan(true)">
+            {{ $t("deadLinkForceRescan") }}
+          </button>
+          <button v-if="scanState.running" class="dead-btn danger" type="button" @click="cancelScan">
+            {{ $t("deadLinkCancelScan") }}
+          </button>
+        </div>
+        <p v-if="permissionDenied" class="deadlink-warning">{{ $t("deadLinkPermissionDenied") }}</p>
+        <p v-if="scanState.abortReason === 'network'" class="deadlink-warning">{{ $t("deadLinkNetworkDown") }}</p>
+
+        <div v-if="scanState.running || scanState.finished" class="deadlink-progress">
+          <div class="progress-track">
+            <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
+          </div>
+          <span class="progress-text">
+            {{ scanState.done }}/{{ scanState.total }}
+            <template v-if="scanState.skipped">（{{ $t("deadLinkSkipped", { num: scanState.skipped }) }}）</template>
+          </span>
+          <span class="progress-stats">
+            <em class="st-dead">{{ scanState.dead }}</em> / <em class="st-suspect">{{ scanState.suspect }}</em> / <em class="st-protected">{{ scanState.protected }}</em> / <em class="st-ok">{{ scanState.ok }}</em>
+          </span>
+        </div>
+      </header>
+
+      <div v-if="entries.length" class="deadlink-toolbar">
+        <div class="filter-chips">
+          <button v-for="f in (['all', 'dead', 'suspect', 'protected'] as const)" :key="f" type="button"
+            class="chip" :class="{ active: filter === f }" @click="filter = f">
+            {{ $t("deadLinkFilter_" + f) }} {{ statusCounts[f] }}
+          </button>
+        </div>
+        <input v-model="keyword" class="deadlink-search" type="text" :placeholder="$t('deadLinkSearchPlaceholder')" />
+      </div>
+
+      <div v-if="visibleEntries.length" class="deadlink-batchbar">
+        <button class="dead-btn ghost" type="button" @click="toggleCheckAll">
+          {{ allVisibleChecked ? $t("deadLinkUncheckAll") : $t("deadLinkCheckAll") }}
+        </button>
+        <button v-if="checkedInVisible.length" class="dead-btn danger" type="button"
+          @click="deleteEntries(checkedInVisible.map(e => e.id))">
+          {{ $t("deadLinkBatchDelete", { num: checkedInVisible.length }) }}
+        </button>
+      </div>
+
+      <div class="deadlink-list">
+        <div v-for="e in visibleEntries" :key="e.id" class="dead-row" :class="{ checked: checkedIds.has(e.id), dismissed: e.dismissed }">
+          <span class="row-check" :class="{ on: checkedIds.has(e.id) }" @click="toggleCheck(e.id)">{{ checkedIds.has(e.id) ? "✓" : "" }}</span>
+          <img class="row-favicon" loading="lazy" :src="faviconURL(e.url)" alt="" />
+          <div class="row-main">
+            <div class="row-title" :title="e.title">{{ e.title }}</div>
+            <div class="row-url" :title="e.url">{{ hostOf(e.url) }}</div>
+          </div>
+          <span class="status-chip" :class="'chip-' + e.status" :title="$t('deadLinkStatusTip_' + e.status)">{{ statusChipText(e) }}</span>
+          <span v-if="e.dismissed" class="dismissed-tag">{{ $t("deadLinkDismissedTag") }}</span>
+          <span class="row-time">{{ fmtTime(e.checkedAt) }}</span>
+          <div class="row-actions">
+            <button class="mini-btn" type="button" @click="openEntry(e.url)">{{ $t("deadLinkOpen") }}</button>
+            <button v-if="!e.dismissed" class="mini-btn" type="button" @click="dismissEntry(e.id)">{{ $t("deadLinkDismiss") }}</button>
+            <button class="mini-btn danger" type="button" @click="deleteEntries([e.id])">{{ $t("deadLinkDelete") }}</button>
+          </div>
+        </div>
+        <div v-if="entries.length && !visibleEntries.length" class="deadlink-empty">{{ $t("deadLinkNoMatch") }}</div>
+        <div v-if="!entries.length && scanState.finished" class="deadlink-empty">{{ $t("deadLinkAllHealthy") }}</div>
+      </div>
+    </div>
+  </DefaultLayout>
+</template>
+
+<style scoped>
+.deadlink-page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 12px 16px 40px;
+}
+.deadlink-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.deadlink-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+.deadlink-desc {
+  margin: 6px 0 10px;
+  font-size: 12px;
+  color: var(--text-secondary, #888);
+  line-height: 1.6;
+}
+.deadlink-actions {
+  display: flex;
+  gap: 8px;
+}
+.dead-btn {
+  border: 1px solid var(--border-color, #d9d9d9);
+  background: var(--bg-secondary, #fff);
+  color: inherit;
+  border-radius: 6px;
+  padding: 5px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.dead-btn.primary {
+  background: var(--primary-color, #18a058);
+  border-color: var(--primary-color, #18a058);
+  color: #fff;
+}
+.dead-btn.danger {
+  color: #d03050;
+  border-color: #d03050;
+}
+.dead-btn.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+.deadlink-warning {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #d03050;
+}
+.deadlink-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.progress-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border-color, #e5e5e5);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--primary-color, #18a058);
+  transition: width .3s;
+}
+.progress-text {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.progress-stats {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.progress-stats em {
+  font-style: normal;
+  font-weight: 700;
+}
+.st-dead { color: #d03050; }
+.st-suspect { color: #f0a020; }
+.st-protected { color: #2080f0; }
+.st-ok { color: #18a058; }
+
+.deadlink-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.filter-chips {
+  display: flex;
+  gap: 6px;
+}
+.chip {
+  border: 1px solid var(--border-color, #d9d9d9);
+  background: transparent;
+  color: inherit;
+  border-radius: 20px;
+  padding: 3px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.chip.active {
+  background: var(--primary-color, #18a058);
+  border-color: var(--primary-color, #18a058);
+  color: #fff;
+}
+.deadlink-search {
+  flex: 1;
+  min-width: 160px;
+  border: 1px solid var(--border-color, #d9d9d9);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 13px;
+  background: var(--bg-secondary, #fff);
+  color: inherit;
+}
+.deadlink-batchbar {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.deadlink-list {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dead-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color, #e5e5e5);
+  border-radius: 8px;
+  background: var(--bg-secondary, #fff);
+}
+.dead-row.checked {
+  border-color: var(--primary-color, #18a058);
+}
+.dead-row.dismissed {
+  opacity: .55;
+}
+.row-check {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--border-color, #bbb);
+  border-radius: 50%;
+  flex-shrink: 0;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 15px;
+  text-align: center;
+  color: #fff;
+}
+.row-check.on {
+  background: var(--primary-color, #18a058);
+  border-color: var(--primary-color, #18a058);
+}
+.row-favicon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.row-main {
+  flex: 1;
+  min-width: 0;
+}
+.row-title {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row-url {
+  font-size: 11px;
+  color: var(--text-secondary, #999);
+}
+.status-chip {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 2px 7px;
+}
+.chip-dead { background: rgba(208, 48, 80, .12); color: #d03050; }
+.chip-suspect { background: rgba(240, 160, 32, .15); color: #f0a020; }
+.chip-protected { background: rgba(32, 128, 240, .12); color: #2080f0; }
+.dismissed-tag {
+  font-size: 11px;
+  color: var(--text-secondary, #999);
+}
+.row-time {
+  font-size: 11px;
+  color: var(--text-secondary, #999);
+  flex-shrink: 0;
+}
+.row-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.mini-btn {
+  border: 1px solid var(--border-color, #d9d9d9);
+  background: transparent;
+  color: inherit;
+  border-radius: 5px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.mini-btn.danger {
+  color: #d03050;
+  border-color: rgba(208, 48, 80, .4);
+}
+.deadlink-empty {
+  padding: 40px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary, #999);
+}
+</style>

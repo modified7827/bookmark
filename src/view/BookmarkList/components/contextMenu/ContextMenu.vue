@@ -12,6 +12,7 @@ import {
   useAppData
 } from "@/util/useAppData";
 import { useI18n } from "vue-i18n";
+import { dismissDeadMark, getActiveDeadMark } from "@/util/deadLinkScan";
 import { updateFrequentlyUsedBookmarks } from "@/util/storage";
 import { useSettingStore } from "@/store/settingStore";
 import InputDialogContent, {
@@ -218,6 +219,15 @@ const menu: ContextMenuType[] = reactive([
           createBookmark(v.value, link.value);
         }
       })
+    },
+  },
+  {
+    // 死链标记纠正：仅当该书签带有效死链标记时出现
+    belong: props.item?.id && getActiveDeadMark(props.item.id) ? "link" : "none",
+    name: t("menuRemoveDeadMark"),
+    click() {
+      dismissDeadMark(props.item.id!);
+      message(t("deletedSuccessfully"));
     },
   },
   {
