@@ -1,4 +1,4 @@
-# Bookmark Manager
+# Bookmark Organizer
 
 [中文](./README.md) | **English**
 
@@ -10,9 +10,9 @@ This project is a fork of [X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark](https://github.co
 
 ## What's enhanced in this fork
 
-A systematic rebuild around *managing* and *instant reach*:
+A systematic rebuild around *organizing* and *instant reach*:
 
-- **Waterfall management dashboard**: the popup opens directly into a waterfall home where folders are laid out as cards — no more clicking through nested directories
+- **Waterfall organizing dashboard**: the popup opens directly into a waterfall home where folders are laid out as cards — no more clicking through nested directories
   - Cards are balanced across columns by height; headers stick while scrolling and click-to-return
   - Bookmark rows drag to reorder and move across folders, written straight back to browser bookmarks
   - Folder cards themselves are draggable, with edge auto-scroll
@@ -23,7 +23,7 @@ A systematic rebuild around *managing* and *instant reach*:
   - One scoring system governs cards, bookmarks and search results
 - **Fast search loop**: the search box is auto-focused on open; fuzzy matching across titles, folder paths, groups, URLs and domains (multi-keyword AND); `↑/↓` to navigate, `Enter` to open, `Esc` to go back
 - **Multi-select batch operations**: right-click to multi-select — checkmark circles appear at row tails, and each card header offers select-all/deselect-all
-- **Two window sizes**: standard 520px / large 800px, or manage everything in a full-page tab
+- **Two window sizes**: standard 520px / large 800px, or organize everything in a full-page tab
 - Visual refresh: consistent radius, soft borders, accent highlight system, light & dark themes
 
 ## Highly recommended: set your own shortcut
@@ -42,7 +42,7 @@ Head to `edge://extensions/shortcuts` (or `chrome://extensions/shortcuts` in Chr
 
 <img src="./screenshot/2.png" width="720" />
 
-**Folder browsing**: current-location title with a clear "manager home" exit
+**Folder browsing**: current-location title with a clear "organizer home" exit
 
 <img src="./screenshot/3.png" width="720" />
 
