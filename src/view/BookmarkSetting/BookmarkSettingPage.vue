@@ -2,7 +2,7 @@
 import DefaultLayout from "@/layout/DefaultLayout.vue";
 import {LeftOutlined} from "@ant-design/icons-vue";
 import {useRouter} from "vue-router";
-import {NButton, NInput, NInputNumber, NRadioButton, NRadioGroup, NSelect, NSlider, NSwitch} from "naive-ui";
+import {NButton, NInput, NInputNumber, NRadio, NRadioGroup, NSelect, NSlider, NSwitch} from "naive-ui";
 import {useSettingStore} from "@/store/settingStore";
 import {FREQUENTLY_USED_BOOKMARKS_KEY} from "@/util/constants";
 import {storageSet} from "@/util/storage";
@@ -392,7 +392,7 @@ const links = reactive([
         <div class="mb-1">{{ t("settingLanguage") }}</div>
         <n-radio-group size="small" v-model:value="settingStore.language"
         >
-          <n-radio-button
+          <n-radio
               size="small"
               v-for="d in language"
               :key="d.value"
@@ -434,7 +434,7 @@ const links = reactive([
       <div class="py-2">
         <div class="mb-1">{{ t("themeMode") }}</div>
         <n-radio-group size="small" v-model:value="settingStore.themeMode">
-          <n-radio-button
+          <n-radio
               size="small"
               v-for="d in themeMode"
               :key="d.value"
@@ -636,7 +636,7 @@ const links = reactive([
         <div class="mb-1">{{ t("settingDisplayMode") }}</div>
         <n-radio-group size="small"
                        v-model:value="settingStore.displayMode">
-          <n-radio-button
+          <n-radio
               size="small"
               v-for="d in displayMode"
               :key="d.value"
@@ -649,7 +649,7 @@ const links = reactive([
         <div class="mb-1">{{ t("settingLinkOpenMode") }}</div>
         <n-radio-group size="small"
                        v-model:value="settingStore.openUrlMode">
-          <n-radio-button
+          <n-radio
               size="small"
               v-for="d in openUrlMode"
               :key="d.value"
@@ -720,21 +720,11 @@ const links = reactive([
   </DefaultLayout>
 </template>
 
-<style src="./bookmarkSetting.css">/* 单选组：分段连体 → 独立胶囊，间距固定 gap-2（8px），行宽不变间距也不变 */
+<style src="./bookmarkSetting.css">/* 单选组：圆点+文字经典样式，选项间固定 gap（12px），不随行宽变化 */
 .settings-page :deep(.n-radio-group) {
   display: flex !important;
   flex-wrap: wrap;
-  gap: 8px;
-}
-.settings-page :deep(.n-radio-group .n-radio-group__spliter) {
-  display: none !important;
-}
-.settings-page :deep(.n-radio-group .n-radio-button) {
-  border-radius: 6px !important;
-  margin: 0 !important;
-}
-.settings-page :deep(.n-radio-group .n-radio-button::before) {
-  border-radius: 6px !important;
+  gap: 12px;
 }
 .ai-skill-url {
   font-size: 10px;
