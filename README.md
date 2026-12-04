@@ -40,7 +40,7 @@
 
 ## 链接
 
-Edge Extension：（待发布，上架后补充）
+Edge Extension：[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/ldlncfjmkghdkcnlgpmhhngaodkadjfo)
 
 Chrome Extension：（待发布，上架后补充）
 
