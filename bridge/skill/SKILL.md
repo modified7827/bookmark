@@ -16,7 +16,7 @@ GET /skill.zip         → this skill pack                                (no to
 
 Requests to 127.0.0.1 MUST bypass HTTP proxies — system/env proxies will hijack localhost requests into 502s. In Python use `ProxyHandler({})` (client.py already does this); in curl add `--noproxy 127.0.0.1`; in Node/fetch the global fetch does not read env proxies by default.
 
-If the bridge is unreachable, start it: `python bridge/server.py` (it lives in the extension's repo). If extension shows "offline", ask the user to enable AI 接口服务 in settings and paste the token.
+If the bridge is unreachable, start it with `python server.py --port {PORT} --token {TOKEN}` — `server.py` is included in this pack, no repo needed. If extension shows "offline", ask the user to enable AI 接口服务 in settings and paste the token.
 
 ## API (all JSON)
 

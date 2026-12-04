@@ -39,13 +39,15 @@ def load_or_create_token() -> str:
 
 
 def build_skill_zip() -> bytes:
-    # skill/ 目录整体打进内存 zip：SKILL.md 协议文档 + 客户端实现
+    # skill.zip 全自足：SKILL.md 协议文档 + 客户端实现 + server.py 本体
+    # AI 解包后连桥接都能自己拉起（python server.py），不依赖扩展仓库
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for name in sorted(os.listdir(SKILL_DIR)):
             p = os.path.join(SKILL_DIR, name)
             if os.path.isfile(p):
                 z.write(p, arcname=name)
+        z.write(os.path.abspath(__file__), arcname="server.py")
     return buf.getvalue()
 
 
