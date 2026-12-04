@@ -462,10 +462,14 @@ const links = reactive([
           </div>
           <div class="flex items-center gap-2 mb-1">
             <span>{{ t("aiServiceToken") }}</span>
-            <n-input v-model:value="settingStore.aiServiceToken" size="small" style="flex:1" type="password" show-password-on="click"
-                     :placeholder="t('aiServiceTokenPlaceholder')" @blur="syncAiService" />
+            <code class="ai-skill-url flex-1">{{ settingStore.aiServiceToken || t("aiServiceNoToken") }}</code>
             <n-button size="tiny" quaternary @click="aiRandomToken">{{ t("aiServiceRandom") }}</n-button>
             <n-button size="tiny" quaternary @click="aiCopy(settingStore.aiServiceToken)">{{ t("aiServiceCopy") }}</n-button>
+          </div>
+          <div class="flex items-center gap-2 mb-1">
+            <span>{{ t("aiServiceStartCmd") }}</span>
+            <code class="ai-skill-url flex-1">python bridge/server.py --port {{ settingStore.aiServicePort || 24680 }} --token {{ settingStore.aiServiceToken || "…" }}</code>
+            <n-button size="tiny" quaternary @click="aiCopy(`python bridge/server.py --port ${settingStore.aiServicePort || 24680} --token ${settingStore.aiServiceToken}`)">{{ t("aiServiceCopy") }}</n-button>
           </div>
           <div class="flex items-center gap-2 mb-1">
             <span>{{ t("aiServiceSkillUrl") }}</span>
