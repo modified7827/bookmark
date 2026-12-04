@@ -24,7 +24,11 @@ export let useSettingStore = defineStore("settingStore", {
             windowSizeMode: "large",
             organizerSortByFrequency: true,
             organizerSortByRecent: true,
-            version: ""
+            version: "",
+            // AI 接口服务（本地桥接）：默认关闭；令牌与桥接 .bridge-token 配对
+            aiServiceEnabled: false,
+            aiServicePort: 24680,
+            aiServiceToken: ""
         }
     }
 });

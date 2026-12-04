@@ -26,7 +26,8 @@
     "bookmarks",
     "favicon",
     "fontSettings",
-    "storage"
+    "storage",
+    "alarms"
   ],
   "optional_host_permissions": [
     "http://*/*",

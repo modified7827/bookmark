@@ -30,7 +30,7 @@ const loadBin = async () => {
 loadBin();
 
 // 来源筛选：全部 / 手动删除 / 死链删除
-const sourceFilter = ref<"all" | "manual" | "deadlink">("all");
+const sourceFilter = ref<"all" | "manual" | "deadlink" | "ai">("all");
 const visibleEntries = computed(() => {
   if (sourceFilter.value === "all") return entries.value;
   return entries.value.filter(e => (e.source ?? "manual") === sourceFilter.value);
@@ -173,6 +173,9 @@ const goHome = () => router.push("/");
           <button class="filter-chip" :class="{ active: sourceFilter === 'deadlink' }" type="button" @click="sourceFilter = 'deadlink'">
             {{ $t("recycleBinSourceDeadlink") }}（{{ entries.filter(e => e.source === 'deadlink').length }}）
           </button>
+          <button class="filter-chip" :class="{ active: sourceFilter === 'ai' }" type="button" @click="sourceFilter = 'ai'">
+            {{ $t("recycleBinSourceAI") }}（{{ entries.filter(e => e.source === 'ai').length }}）
+          </button>
         </div>
       </header>
 
@@ -183,6 +186,7 @@ const goHome = () => router.push("/");
             <div class="row-title" :title="e.title">{{ e.title }}</div>
             <div class="row-url" :title="e.url">{{ $t("deadLinkBinOrigin") }}: {{ binPathText(e) }}</div>
           </div>
+          <span v-if="e.source === 'ai'" class="source-chip ai-src">{{ $t("recycleBinSourceAI") }}</span>
           <span v-if="e.source === 'deadlink'" class="source-chip deadlink">{{ $t("recycleBinSourceDeadlink") }}<template v-if="e.reason">·{{ e.reason }}</template></span>
           <span v-else class="source-chip manual">{{ $t("recycleBinSourceManual") }}</span>
           <span class="row-time">{{ fmtTime(e.deletedAt) }} · {{ relativeTime(e.deletedAt) }}</span>
@@ -344,6 +348,10 @@ const goHome = () => router.push("/");
 .source-chip.manual {
   color: var(--muted-text-color);
   border-color: rgb(148 163 184 / 50%);
+}
+.source-chip.ai-src {
+  color: #7c3aed;
+  border-color: rgb(124 58 237 / 40%);
 }
 .source-chip.deadlink {
   color: #d03050;

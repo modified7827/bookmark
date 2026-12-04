@@ -25,7 +25,8 @@
   },
   "permissions": [
     "bookmarks",
-    "storage"
+    "storage",
+    "alarms"
   ],
   "browser_specific_settings": {
     "gecko": {

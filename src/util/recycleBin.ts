@@ -9,7 +9,7 @@ export interface RecycleBinEntry {
   binId: string;          // 回收站条目 id（与原书签 id 解耦）
   title: string;
   url: string;
-  source?: "manual" | "deadlink";  // 来源：手动删除 / 死链删除（旧数据无此字段按手动展示）
+  source?: "manual" | "deadlink" | "ai";  // 来源：手动删除 / 死链删除（旧数据无此字段按手动展示）
   reason?: string;        // 死链删除时的原因（404/超时等）
   // 原始目录路径（含根）的标题链与末端父目录 id：恢复时优先按 id 放回，
   // 父目录已被用户删除则按标题链逐级重建
@@ -55,7 +55,7 @@ const capturePath = async (node: TreeNode): Promise<{ pathTitles: string[], pare
 };
 
 // 入站：通用归档（全局回收站）。nodes 为书签节点；有 fullPath 直接用，否则向上遍历捕获
-export const addToRecycleBin = async (nodes: TreeNode[], source: "manual" | "deadlink" = "manual", reasonOf?: (n: TreeNode) => string | undefined) => {
+export const addToRecycleBin = async (nodes: TreeNode[], source: "manual" | "deadlink" | "ai" = "manual", reasonOf?: (n: TreeNode) => string | undefined) => {
   const bin = await readBin();
   const now = Date.now();
   for (const node of nodes) {

@@ -32,3 +32,5 @@ coverage
 
 # 构建产物压缩包
 *.zip
+bridge/.bridge-token
+__pycache__/

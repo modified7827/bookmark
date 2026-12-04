@@ -15,6 +15,7 @@ import {useConfirmDialog} from "@/view/BookmarkList/components/dialog/useDialog"
 import pay from "../../../screenshot/pay1.png";
 import debounce from "debounce";
 import {createTab, imageToBase64} from "@/util/appUtil";
+import {ensureHostPermission} from "@/util/deadLinkScan";
 import {
   canUpdateShortcut,
   getActionShortcutStatus,
@@ -279,6 +280,32 @@ onMounted(() => {
   })
 })
 
+// AI 接口服务：设置存两份——pinia 走 localStorage 管界面持久化，
+// chrome.storage.local["aiService"] 供 service worker 读取（SW 无法访问 localStorage）
+const syncAiService = async () => {
+  await chrome.storage.local.set({
+    aiService: {
+      enabled: settingStore.aiServiceEnabled,
+      port: settingStore.aiServicePort || 24680,
+      token: settingStore.aiServiceToken
+    }
+  });
+};
+onMounted(syncAiService);
+
+const toggleAiService = async (v: boolean) => {
+  if (v) {
+    // 服务需要向 127.0.0.1 发请求，复用可选主机权限授权（与死链检测同一次授权）
+    const granted = await ensureHostPermission();
+    if (!granted) {
+      settingStore.aiServiceEnabled = false;
+      await syncAiService();
+      return;
+    }
+  }
+  await syncAiService();
+};
+
 const changeIcon = () => {
   let fileInput = document.createElement("input");
   fileInput.setAttribute("type", "file");
@@ -390,6 +417,27 @@ const links = reactive([
         </n-radio-group>
       </div>
 
+      <div class="py-1">
+        <div class="mb-1">{{ t("aiServiceSection") }}</div>
+        <div class="flex items-center mb-1">
+          <n-switch class="mr-2" size="large" :value="settingStore.aiServiceEnabled"
+                    @update:value="(v: boolean) => { settingStore.aiServiceEnabled = v; toggleAiService(v); }">
+            <template #checked>{{ t("enable") }}</template>
+            <template #unchecked>{{ t("disable") }}</template>
+          </n-switch>
+        </div>
+        <template v-if="settingStore.aiServiceEnabled">
+          <div class="flex items-center mb-1">
+            <span class="mr-1">{{ t("aiServicePort") }}</span>
+            <n-input-number v-model:value="settingStore.aiServicePort" :min="1024" :max="65535" size="small" style="width:7rem" @blur="syncAiService" />
+          </div>
+          <div class="mb-1">
+            <n-input v-model:value="settingStore.aiServiceToken" size="small" type="password" show-password-on="click"
+                     :placeholder="t('aiServiceTokenPlaceholder')" @blur="syncAiService" />
+          </div>
+          <div class="ai-service-hint">{{ t("aiServiceHint", { port: settingStore.aiServicePort || 24680 }) }}</div>
+        </template>
+      </div>
       <div class="py-1">
         <div class="mb-1">{{ t("settingSmoothScroll") }}</div>
         <div class="flex items-center">
@@ -635,4 +683,9 @@ const links = reactive([
   </DefaultLayout>
 </template>
 
-<style src="./bookmarkSetting.css"></style>
+<style src="./bookmarkSetting.css">.ai-service-hint {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted-text-color);
+}
+</style>
