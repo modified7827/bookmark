@@ -198,6 +198,7 @@ export default {
   recycleBinTitle: "Recycle Bin ({num})",
   recycleBinDesc: "Deleted bookmarks go here first. Restore them to their original location, or purge forever. Entries are kept permanently and never auto-deleted.",
   recycleBinDataLossWarning: "Note: Recycle bin data is stored locally in your browser. It may be lost if you uninstall the extension, clear browser data, or switch devices. Do not rely on it for long-term storage — restore important bookmarks promptly.",
+  recycleBinJustNow: "just now",
   recycleBinEntry: "Recycle Bin",
   recycleBinViewEntry: "Recycle Bin ({num}) →",
   recycleBinEmpty: "Recycle bin is empty",

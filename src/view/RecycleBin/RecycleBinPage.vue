@@ -16,7 +16,7 @@ import {
   type RecycleBinEntry
 } from "@/util/recycleBin";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const message = inject(PROVIDE_USE_MESSAGE_KEY) as (msg: string) => void;
 const dialog = useConfirmDialog();
@@ -116,6 +116,24 @@ const fmtTime = (ts: number) => {
   return `${d.getMonth() + 1}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
+// 相对时间：只展示一个最大单位（分钟<60 → 小时<24 → 天<30 → 月<12 → 年），Intl 自带中英本地化
+const relativeTime = (ts: number) => {
+  const diff = Date.now() - ts;
+  if (diff < 60 * 1000) return t("recycleBinJustNow");
+  const rtf = new Intl.RelativeTimeFormat(locale.value, { numeric: "always" });
+  const units: [Intl.RelativeTimeFormatUnit, number][] = [
+    ["year", 365 * 24 * 60 * 60 * 1000],
+    ["month", 30 * 24 * 60 * 60 * 1000],
+    ["day", 24 * 60 * 60 * 1000],
+    ["hour", 60 * 60 * 1000],
+    ["minute", 60 * 1000]
+  ];
+  for (const [unit, ms] of units) {
+    if (diff >= ms) return rtf.format(-Math.floor(diff / ms), unit);
+  }
+  return t("recycleBinJustNow");
+};
+
 const goHome = () => router.push("/");
 </script>
 
@@ -167,7 +185,7 @@ const goHome = () => router.push("/");
           </div>
           <span v-if="e.source === 'deadlink'" class="source-chip deadlink">{{ $t("recycleBinSourceDeadlink") }}<template v-if="e.reason">·{{ e.reason }}</template></span>
           <span v-else class="source-chip manual">{{ $t("recycleBinSourceManual") }}</span>
-          <span class="row-time">{{ fmtTime(e.deletedAt) }}</span>
+          <span class="row-time">{{ fmtTime(e.deletedAt) }} · {{ relativeTime(e.deletedAt) }}</span>
           <div class="row-actions">
             <button class="mini-btn" type="button" @click="openEntry(e.url)">{{ $t("deadLinkOpen") }}</button>
             <button class="mini-btn restore" type="button" @click="restoreOne([e.binId])">{{ $t("deadLinkRestore") }}</button>
