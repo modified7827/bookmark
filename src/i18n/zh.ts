@@ -208,6 +208,7 @@ export default {
   aiServiceRandom: "随机",
   aiServiceCopy: "复制",
   aiServiceCopied: "已复制",
+  aiServiceCopyAll: "一键复制全部（启动命令+技能包+令牌）",
   aiServiceHint: "开启后扩展经 127.0.0.1:{port} 与本地桥接通信。先运行 bridge/server.py，AI 可通过 /skill.zip 获取技能包。书签数据不离开本机。",
   recycleBinSourceAI: "AI 操作",
   recycleBinJustNow: "刚刚",

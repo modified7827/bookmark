@@ -78,8 +78,12 @@ BRIDGE: Bridge = None  # noqa: 全局单例由 main 注入
 class Handler(BaseHTTPRequestHandler):
     server_version = "BookmarkBridge/1.0"
 
-    def log_message(self, fmt, *args):  # 静默默认日志，保留错误
-        pass
+    def log_message(self, fmt, *args):
+        # 只记扩展通道与鉴权失败，便于排查连通性；AI 正常请求不刷屏
+        line = fmt % args
+        if "/ext/" in line or "401" in line:
+            import sys
+            sys.stderr.write("[bridge] " + line + chr(10))
 
     # ---------- 工具 ----------
     def _json(self, code: int, obj):
@@ -122,13 +126,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._deny()
         if path == "/ext/next":
             # 扩展长轮询：挂起最多 POLL_TIMEOUT 秒，有命令即返回
+            BRIDGE.ext_connected_at = time.time()   # 轮询到达即算在线（不是等到有命令才算）
             try:
                 cmd = BRIDGE.cmd_queue.get(timeout=POLL_TIMEOUT)
             except queue.Empty:
                 self.send_response(204)
                 self.end_headers()
                 return
-            BRIDGE.ext_connected_at = time.time()
             self._json(200, cmd)
             return
         if path == "/api/bookmarks":
@@ -170,7 +174,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._deny()
         if path.startswith("/api/bookmarks/"):
             bid = path.rsplit("/", 1)[-1]
-            return self._json(200, BRIDGE.dispatch({"cmd": "update", "id": bid, "args": self._read_json()}))
+            args = self._read_json()
+            args["id"] = bid   # 书签 id 并入 args：顶层 id 是命令关联号，不能占用
+            return self._json(200, BRIDGE.dispatch({"cmd": "update", "args": args}))
         self._json(404, {"ok": False, "error": "not_found"})
 
     def do_DELETE(self):
@@ -180,7 +186,7 @@ class Handler(BaseHTTPRequestHandler):
         body = self._read_json()
         if path.startswith("/api/bookmarks/"):
             bid = path.rsplit("/", 1)[-1]
-            return self._json(200, BRIDGE.dispatch({"cmd": "delete", "id": bid}))
+            return self._json(200, BRIDGE.dispatch({"cmd": "delete", "args": {"id": bid}}))
         if path == "/api/recyclebin":
             return self._json(200, BRIDGE.dispatch({"cmd": "binPurge", "args": body}))
         self._json(404, {"ok": False, "error": "not_found"})

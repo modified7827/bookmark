@@ -114,19 +114,19 @@ const execCmd = async (cmd) => {
       const changes = {};
       if (args.title !== undefined) changes.title = args.title;
       if (args.url !== undefined) changes.url = args.url;
-      const node = await chrome.bookmarks.update(cmd.id, changes);
+      const node = await chrome.bookmarks.update(args.id, changes);
       return { ok: true, data: { id: node.id } };
     }
     case "move": {
       const parentId = await ensureFolderPath(args.folderPath || "");
-      const node = await chrome.bookmarks.move(cmd.id ?? args.id, { parentId });
+      const node = await chrome.bookmarks.move(args.id, { parentId });
       return { ok: true, data: { id: node.id } };
     }
     case "delete": {
-      const [sub] = await chrome.bookmarks.getSubTree(cmd.id);
+      const [sub] = await chrome.bookmarks.getSubTree(args.id);
       const nodes = sub.url ? [sub] : collectDescendants(sub);
       if (nodes.length) await archiveToBin(nodes);   // AI 删除同样进回收站（source:"ai"）
-      await chrome.bookmarks.removeTree(cmd.id);
+      await chrome.bookmarks.removeTree(args.id);
       return { ok: true, data: { removed: nodes.length } };
     }
     case "binList": return { ok: true, data: (await chrome.storage.local.get(BIN_KEY))[BIN_KEY] ?? [] };

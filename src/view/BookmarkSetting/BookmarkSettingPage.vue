@@ -318,6 +318,12 @@ const aiCopy = async (text: string) => {
     message?.(t("aiServiceCopied"));
   }
 };
+const aiCopyAll = () => {
+  const port = settingStore.aiServicePort || 24680;
+  aiCopy(`python bridge/server.py --port ${port} --token ${settingStore.aiServiceToken}
+skill pack: http://127.0.0.1:${port}/skill.zip
+token: ${settingStore.aiServiceToken}`);
+};
 const aiSkillUrl = computed(() => `http://127.0.0.1:${settingStore.aiServicePort || 24680}/skill.zip`);
 
 const toggleAiService = async (v: boolean) => {
@@ -458,23 +464,24 @@ const links = reactive([
             <span>{{ t("aiServicePort") }}</span>
             <n-input-number v-model:value="settingStore.aiServicePort" :min="1024" :max="65535" size="small" style="width:7rem" @blur="syncAiService" />
             <n-button size="tiny" quaternary @click="aiRandomPort">{{ t("aiServiceRandom") }}</n-button>
-            <n-button size="tiny" quaternary @click="aiCopy(String(settingStore.aiServicePort))">{{ t("aiServiceCopy") }}</n-button>
           </div>
           <div class="flex items-center gap-2 mb-1">
             <span>{{ t("aiServiceToken") }}</span>
             <code class="ai-skill-url flex-1">{{ settingStore.aiServiceToken || t("aiServiceNoToken") }}</code>
             <n-button size="tiny" quaternary @click="aiRandomToken">{{ t("aiServiceRandom") }}</n-button>
-            <n-button size="tiny" quaternary @click="aiCopy(settingStore.aiServiceToken)">{{ t("aiServiceCopy") }}</n-button>
           </div>
           <div class="flex items-center gap-2 mb-1">
             <span>{{ t("aiServiceStartCmd") }}</span>
             <code class="ai-skill-url flex-1">python bridge/server.py --port {{ settingStore.aiServicePort || 24680 }} --token {{ settingStore.aiServiceToken || "…" }}</code>
-            <n-button size="tiny" quaternary @click="aiCopy(`python bridge/server.py --port ${settingStore.aiServicePort || 24680} --token ${settingStore.aiServiceToken}`)">{{ t("aiServiceCopy") }}</n-button>
+
           </div>
           <div class="flex items-center gap-2 mb-1">
             <span>{{ t("aiServiceSkillUrl") }}</span>
             <code class="ai-skill-url">{{ aiSkillUrl }}</code>
-            <n-button size="tiny" quaternary @click="aiCopy(aiSkillUrl)">{{ t("aiServiceCopy") }}</n-button>
+
+          </div>
+          <div class="mb-1">
+            <n-button size="small" type="primary" ghost @click="aiCopyAll">{{ t("aiServiceCopyAll") }}</n-button>
           </div>
           <div class="ai-service-hint">{{ t("aiServiceHint", { port: settingStore.aiServicePort || 24680 }) }}</div>
         </template>
