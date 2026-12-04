@@ -140,3 +140,29 @@
   gap: 6px;
   font-size: 12px;
 }
+
+/* 版本更新记录 */
+.changelog-entry {
+  padding: 8px 10px;
+  border: 1px solid rgb(226 232 240);
+  border-radius: 8px;
+}
+.dark .changelog-entry {
+  border-color: #444;
+}
+.changelog-version {
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--accent-color);
+  margin-bottom: 4px;
+}
+.changelog-body h4 {
+  margin: 4px 0;
+  font-size: 12px;
+}
+.changelog-body li {
+  margin-left: 16px;
+  font-size: 12px;
+  line-height: 1.6;
+  list-style: disc;
+}

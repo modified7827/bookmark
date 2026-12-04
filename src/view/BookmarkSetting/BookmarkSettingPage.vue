@@ -40,6 +40,28 @@ const largeWindowMode = computed({
 })
 const layout = ref();
 const currentVersion = chrome.runtime.getManifest().version;
+// 更新记录：仅展示当前版本，读取包内打包的 changelog（离线可用，无网络权限）
+const changelogHtml = ref("");
+const renderChangelogMd = (md: string) => {
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  return md.split("\n").map(line => {
+    const t2 = line.trim();
+    if (!t2) return "";
+    if (t2.startsWith("## ")) return `<h4>${esc(t2.slice(3))}</h4>`;
+    if (t2.startsWith("- ")) return `<li>${esc(t2.slice(2))}</li>`;
+    return `<p>${esc(t2)}</p>`;
+  }).join("");
+};
+onMounted(async () => {
+  try {
+    const res = await fetch(`changelogs/${currentVersion}.md`);
+    if (res.ok) {
+      changelogHtml.value = renderChangelogMd(await res.text());
+    }
+  } catch (e) {
+    console.warn("changelog load failed", e);
+  }
+});
 
 const importSetting = () => {
   let v = ref('');
@@ -87,11 +109,15 @@ const displayMode = reactive([
 const openUrlMode = reactive([
   {
     value: "front",
-    label: computed(() => t("settingLinkOpenModeCurrentWindow"))
+    label: computed(() => t("settingLinkOpenModeFront"))
   },
   {
     value: 'back',
     label: computed(() => t("settingLinkOpenModeBackgroundWindow"))
+  },
+  {
+    value: 'current',
+    label: computed(() => t("settingLinkOpenModeCurrentPage"))
   }
 ])
 
@@ -577,6 +603,13 @@ const links = reactive([
       <div class="py-1">
         <div class="mb-1">{{ t("donate") }}</div>
         <img :src="pay" alt="" class="max-w-[200px] w-full">
+      </div>
+      <div class="py-1 changelog-section" v-if="changelogHtml">
+        <div class="mb-1">{{ t("settingChangelog") }}</div>
+        <div class="changelog-entry">
+          <div class="changelog-version">v{{ currentVersion }}</div>
+          <div class="changelog-body" v-html="changelogHtml"></div>
+        </div>
       </div>
       <div class="py-1 text-gray-500 text-center text-xs">
         version {{ currentVersion }}

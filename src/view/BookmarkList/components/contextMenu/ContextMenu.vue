@@ -154,6 +154,31 @@ const menu: ContextMenuType[] = reactive([
     }
   },
   {
+    name: t("currentPageOpen"),
+    belong: !selectStatus() ? specialType ?? "link" : "none",
+    click: async () => {
+      let [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      await chrome.tabs.update(tab.id!, {
+        active: true,
+        url: props.item.url
+      })
+    }
+  },
+  {
+    name: t("menuFrontDeskOpen"),
+    belong: data.selectNodes.every(v => v.url) ? specialType ?? "link" : "none",
+    click: () => {
+      openUrl(true);
+    }
+  },
+  {
+    name: t("menuBackgroundOpen"),
+    belong: data.selectNodes.every(v => v.url) ? specialType ?? "link" : "none",
+    click: () => {
+      openUrl(false);
+    }
+  },
+  {
     belong: isBlank ? "blank" : isTop ? "none" : "both",
     name: t("menuNewFolder"),
     click() {
@@ -202,31 +227,6 @@ const menu: ContextMenuType[] = reactive([
     async click() {
       createBookmark(SEPARATOR);
     },
-  },
-  {
-    name: t("currentPageOpen"),
-    belong: !selectStatus() ? specialType ?? "link" : "none",
-    click: async () => {
-      let [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      await chrome.tabs.update(tab.id!, {
-        active: true,
-        url: props.item.url
-      })
-    }
-  },
-  {
-    name: t("menuFrontDeskOpen"),
-    belong: data.selectNodes.every(v => v.url) ? specialType ?? "link" : "none",
-    click: () => {
-      openUrl(true);
-    }
-  },
-  {
-    name: t("menuBackgroundOpen"),
-    belong: data.selectNodes.every(v => v.url) ? specialType ?? "link" : "none",
-    click: () => {
-      openUrl(false);
-    }
   },
   {
     name: t("menuCopyLink"),

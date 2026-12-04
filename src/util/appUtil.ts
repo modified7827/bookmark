@@ -141,8 +141,16 @@ export const resizeMinHeight = (h: number) => {
 
 export const createTab = async (url: string, active?: boolean) => {
   let settingStore = useSettingStore();
+  // 未显式指定时按用户配置的默认打开方式：current=当前页，front/back=新标签页前台/后台
+  if (active === undefined && settingStore.openUrlMode === "current") {
+    let [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab?.id) {
+      await chrome.tabs.update(tab.id, { active: true, url });
+      return;
+    }
+  }
   await chrome.tabs.create({
-    active: active ?? settingStore.openUrlMode === "front",
+    active: active ?? settingStore.openUrlMode !== "back",
     url,
   })
 }
