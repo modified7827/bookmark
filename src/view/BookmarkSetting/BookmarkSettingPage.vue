@@ -720,7 +720,23 @@ const links = reactive([
   </DefaultLayout>
 </template>
 
-<style src="./bookmarkSetting.css">.ai-skill-url {
+<style src="./bookmarkSetting.css">/* 单选组：分段连体 → 独立胶囊，间距固定 gap-2（8px），行宽不变间距也不变 */
+.settings-page :deep(.n-radio-group) {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.settings-page :deep(.n-radio-group .n-radio-group__spliter) {
+  display: none !important;
+}
+.settings-page :deep(.n-radio-group .n-radio-button) {
+  border-radius: 6px !important;
+  margin: 0 !important;
+}
+.settings-page :deep(.n-radio-group .n-radio-button::before) {
+  border-radius: 6px !important;
+}
+.ai-skill-url {
   font-size: 10px;
   color: var(--accent-color);
   word-break: break-all;
