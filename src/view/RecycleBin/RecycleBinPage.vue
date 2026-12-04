@@ -128,6 +128,7 @@ const goHome = () => router.push("/");
           <button class="mini-btn" type="button" @click="goHome">{{ $t("deadLinkBackHome") }}</button>
         </div>
         <p class="bin-desc">{{ $t("recycleBinDesc") }}</p>
+        <p class="bin-warning">{{ $t("recycleBinDataLossWarning") }}</p>
 
         <!-- 手动清理：预设 1/7/15/30 天 + 自定义，默认 30 天。无自动过期 -->
         <div class="bin-toolbar">
@@ -199,6 +200,20 @@ const goHome = () => router.push("/");
   margin: 6px 0 0;
   font-size: 11px;
   color: var(--muted-text-color);
+}
+.bin-warning {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #b45309;
+  background: rgb(217 119 6 / 10%);
+  border: 1px solid rgb(217 119 6 / 35%);
+  border-radius: 7px;
+}
+.dark .bin-warning {
+  color: #fbbf24;
+  background: rgb(217 119 6 / 15%);
 }
 .bin-toolbar {
   margin-top: 10px;

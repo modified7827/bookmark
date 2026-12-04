@@ -197,6 +197,7 @@ export default {
   deadLinkPurgeAllConfirm: "清空回收站全部 {num} 个书签？将无法恢复。",
   recycleBinTitle: "回收站（{num}）",
   recycleBinDesc: "删除的书签先进入回收站，可恢复到原位置或彻底清除。条目永久保留，不会自动删除。",
+  recycleBinDataLossWarning: "注意：回收站数据存储在浏览器本地，卸载扩展、清理浏览器数据或更换设备后可能丢失。请勿把回收站当作长期存储，重要书签请及时恢复或保留。",
   recycleBinEntry: "回收站",
   recycleBinViewEntry: "回收站（{num}）→",
   recycleBinEmpty: "回收站是空的",
