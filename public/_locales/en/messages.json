@@ -1,0 +1,14 @@
+{
+  "extensionName": {
+    "message": "Bookmark Organizer",
+    "description": "Extension name"
+  },
+  "extensionDescription": {
+    "message": "Waterfall bookmark organization with instant search: drag-and-drop folder cards, pinning, smart sorting and fuzzy search. Based on the original open-source project.",
+    "description": "Extension description"
+  },
+  "openCommandDesc": {
+    "message": "Open bookmark manager and focus search",
+    "description": "Shortcut command description"
+  }
+}

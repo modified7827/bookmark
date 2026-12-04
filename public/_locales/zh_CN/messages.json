@@ -1,0 +1,14 @@
+{
+  "extensionName": {
+    "message": "书签整理大师",
+    "description": "扩展名称"
+  },
+  "extensionDescription": {
+    "message": "瀑布流书签整理与快速搜索：目录平铺拖拽排序、真置顶、智能排序、全字段模糊搜索。基于原作者开源项目二次开发（已获授权）。",
+    "description": "扩展描述"
+  },
+  "openCommandDesc": {
+    "message": "打开书签管理并聚焦搜索",
+    "description": "快捷键命令描述"
+  }
+}

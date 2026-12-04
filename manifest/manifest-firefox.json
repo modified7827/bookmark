@@ -1,8 +1,8 @@
 {
-  "name": "书签整理大师",
+  "name": "__MSG_extensionName__",
   "version": "2.0.4.8",
   "manifest_version": 3,
-  "description": "瀑布流书签整理与快速搜索：目录平铺拖拽排序、真置顶、智能排序、全字段模糊搜索。基于原作者开源项目二次开发（已获授权）。",
+  "description": "__MSG_extensionDescription__",
   "action": {
     "default_popup": "index.html"
   },
@@ -20,7 +20,7 @@
         "default": "Ctrl+Shift+Y",
         "mac": "Command+Shift+Y"
       },
-      "description": "打开书签管理并聚焦搜索"
+      "description": "__MSG_openCommandDesc__"
     }
   },
   "permissions": [
@@ -39,5 +39,6 @@
         ]
       }
     }
-  }
+  },
+  "default_locale": "zh_CN"
 }
