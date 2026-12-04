@@ -15,7 +15,7 @@ import { useMessage } from "@/util/useMessage";
 import { useI18n } from "vue-i18n";
 import { useSettingStore } from "@/store/settingStore";
 import { BOOKMARK_ORGANIZER_GROUP_ORDER_KEY, BOOKMARK_ORGANIZER_PINNED_KEY } from "@/util/constants";
-import { bookmarkUsageVersion, getBookmarkUsageMap, storageGet, storageSet } from "@/util/storage";
+import { getSessionUsageMap, storageGet, storageSet } from "@/util/storage";
 import { groupUsageScore, sortByUsage, withUsage } from "@/util/bookmarkUsage";
 import { createTab, resizeWidthContainer } from "@/util/appUtil";
 import { useOrganizerDrag } from "@/view/BookmarkList/components/useOrganizerDrag";
@@ -52,16 +52,14 @@ const usageOptions = computed(() => ({
   frequency: settingStore.organizerSortByFrequency,
   recent: settingStore.organizerSortByRecent
 }));
-const usageMap = computed(() => {
-  bookmarkUsageVersion.value;
-  return getBookmarkUsageMap();
-});
+// 会话内冻结的使用数据快照：排序输入在页面生命周期内固定，卡片不会在用户操作中跳位
+const usageMap = getSessionUsageMap();
 const sortGroupItems = (items: TreeNode[]) => {
   // 两个智能排序开关都关闭时保持手动顺序（含分隔线位置），不做任何重排
   if (!usageOptions.value.frequency && !usageOptions.value.recent) {
     return items;
   }
-  const rows = items.map(item => withUsage(item, usageMap.value));
+  const rows = items.map(item => withUsage(item, usageMap));
   const sortableRows = rows.filter(item => !isSeparatorNode(item));
   const separatorRows = rows.filter(item => isSeparatorNode(item));
   return [...sortByUsage(sortableRows, usageOptions.value), ...separatorRows];
@@ -110,8 +108,8 @@ const orderedGroups = computed(() => {
   const pinned = pinnedGroupIds.value.map(id => groupMap.value.get(id)).filter((group): group is OrganizerGroup => !!group);
   const unpinned = naturalGroups.filter(group => !pinnedSet.has(group.id));
   if (usageOptions.value.frequency || usageOptions.value.recent) {
-    unpinned.sort((a, b) => groupUsageScore(b.items.map(item => withUsage(item, usageMap.value)), usageOptions.value)
-      - groupUsageScore(a.items.map(item => withUsage(item, usageMap.value)), usageOptions.value)
+    unpinned.sort((a, b) => groupUsageScore(b.items.map(item => withUsage(item, usageMap)), usageOptions.value)
+      - groupUsageScore(a.items.map(item => withUsage(item, usageMap)), usageOptions.value)
       || (naturalIndex.get(a.id) ?? 0) - (naturalIndex.get(b.id) ?? 0));
   }
   const merged = [...pinned, ...unpinned].map(group => ({ ...group, items: sortGroupItems(group.items) }));

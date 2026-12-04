@@ -45,3 +45,12 @@ export const getBookmarkUsageMap = () => {
     const list = storageGet<TreeNode[]>(FREQUENTLY_USED_BOOKMARKS_KEY) || [];
     return Object.fromEntries(list.map(node => [node.id, {count: node.count ?? 0, lastUsedAt: node.lastUsedAt}]));
 }
+// 会话级使用数据快照：页面生命周期内冻结排序输入。智能排序若实时响应使用数据，
+// 用户刚操作（打开书签）卡片就会跳位；改为加载时固定、页面不刷新位置不变，下次进入再按最新数据重排
+let sessionUsageMapCache: Record<string, { count?: number, lastUsedAt?: number }> | null = null;
+export const getSessionUsageMap = () => {
+    if (!sessionUsageMapCache) {
+        sessionUsageMapCache = getBookmarkUsageMap();
+    }
+    return sessionUsageMapCache;
+}
