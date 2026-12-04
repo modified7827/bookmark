@@ -128,7 +128,7 @@ export default {
   organizerHome: "Home",
   organizerHint: "Drag bookmarks into place; drag folder handles to reorder",
   organizerResetOrder: "Reset order",
-  organizerOpenFullPage: "Open full page",
+  organizerOpenFullPage: "Full page",
   organizerPin: "Pin",
   organizerScrollTop: "Back to top",
   organizerEnterWorkspace: "Click to open this folder",

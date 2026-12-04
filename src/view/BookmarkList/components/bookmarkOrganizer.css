@@ -388,9 +388,6 @@ html[data-window-size-mode="large"] .organizer-shell {
 }
 
 @media (min-width: 840px) {
-  .fullpage-btn {
-    display: none;
-  }
 
   .organizer-shell {
     width: calc(100vw - 16px);

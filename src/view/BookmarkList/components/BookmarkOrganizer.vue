@@ -17,7 +17,7 @@ import { BOOKMARK_ORGANIZER_GROUP_ORDER_KEY, BOOKMARK_ORGANIZER_PINNED_KEY } fro
 import { getSessionUsageMap, storageGet, storageSet } from "@/util/storage";
 import { deadLinkVersion, getDeadLinkResults, type DeadLinkEntry } from "@/util/deadLinkScan";
 import { groupUsageScore, sortByUsage, withUsage } from "@/util/bookmarkUsage";
-import { createTab, resizeWidthContainer } from "@/util/appUtil";
+import { resizeWidthContainer } from "@/util/appUtil";
 import { useOrganizerDrag } from "@/view/BookmarkList/components/useOrganizerDrag";
 
 const { clickBookmark, selectStatus, inSelectNodeIdx, isInSelectNode, cutNodes, data } = useAppData();
@@ -243,10 +243,6 @@ onMounted(() => {
   void nextTick(updateScrollButtons);
 });
 
-const openFullPage = () => {
-  createTab(chrome.runtime.getURL("index.html"), true);
-};
-
 const loadAllBookmarks = async () => {
   setAllBookmark(await getTree());
 };
@@ -319,9 +315,6 @@ onUnmounted(() => {
       <div class="organizer-actions">
         <button class="organizer-reset" type="button" @click="openDeadLinkPage">
           {{ $t("deadLinkEntry") }}
-        </button>
-        <button class="organizer-reset fullpage-btn" type="button" @click="openFullPage">
-          {{ $t("organizerOpenFullPage") }}
         </button>
         <button class="organizer-reset" type="button" @click="resetGroupOrder">
           {{ $t("organizerResetOrder") }}

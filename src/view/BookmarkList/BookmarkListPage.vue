@@ -105,6 +105,11 @@ const menu = reactive<Menu[]>([
   },
 ]);
 
+// 全屏打开：标签页中展开为宽敞工作台（原 organizer 内逻辑上移，顶栏右端）
+const openFullPage = () => {
+  createTab(chrome.runtime.getURL("index.html"), true);
+};
+
 const contextMenuShow = ref(false);
 const menuComp = ref<any>(null);
 
@@ -134,7 +139,9 @@ provide(PROVIDE_CONTEXT_MENU, {
         <div class="topbar-search">
           <BookmarkSearch />
         </div>
-        <span v-if="isOrganizerView" class="organizer-mode-pill">{{ $t("organizerMode") }}</span>
+        <button v-if="isOrganizerView" class="organizer-mode-pill fullpage-top-btn" type="button" :title="$t('organizerOpenFullPage')" @click="openFullPage">
+          {{ $t("organizerOpenFullPage") }}
+        </button>
       </div>
     </template>
     <!--确保初始化完成，否则会读取不到数据导致错误...-->
@@ -231,5 +238,14 @@ provide(PROVIDE_CONTEXT_MENU, {
   background: var(--accent-soft-color);
   font-size: 11px;
   font-weight: 650;
+}
+.fullpage-top-btn {
+  cursor: pointer;
+  border: none;
+  font: inherit;
+  flex-shrink: 0;
+}
+.fullpage-top-btn:hover {
+  filter: brightness(1.1);
 }
 </style>
