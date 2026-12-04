@@ -1,8 +1,8 @@
 {
-  "name": "Bookmarks书签管理-疯子的天空",
+  "name": "书签整理大师",
   "version": "2.0.5.3",
   "manifest_version": 3,
-  "description": "支持横向显示更多书签(收藏夹)，让书签再次变得好用！make bookmarks great again!",
+  "description": "瀑布流书签整理与快速搜索：目录平铺拖拽排序、真置顶、智能排序、全字段模糊搜索。基于原作者开源项目二次开发（已获授权）。",
   "action": {
     "default_popup": "index.html"
   },
@@ -13,8 +13,16 @@
     "service_worker": "service-worker.js",
     "type": "module"
   },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "打开书签管理并聚焦搜索"
+    }
+  },
   "permissions": [
-    "activeTab",
     "bookmarks",
     "favicon",
     "fontSettings",
