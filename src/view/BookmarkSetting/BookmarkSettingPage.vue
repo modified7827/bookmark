@@ -293,6 +293,33 @@ const syncAiService = async () => {
 };
 onMounted(syncAiService);
 
+// 随机化与一键复制（令牌/端口独立于开关状态持久化，关了再开不变）
+const aiRandomToken = async () => {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  settingStore.aiServiceToken = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  await syncAiService();
+};
+const aiRandomPort = async () => {
+  settingStore.aiServicePort = 20000 + Math.floor(Math.random() * 40000);
+  await syncAiService();
+};
+const aiCopy = async (text: string) => {
+  try {
+    await navigator.clipboard.writeText(text);
+    message?.(t("aiServiceCopied"));
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    message?.(t("aiServiceCopied"));
+  }
+};
+const aiSkillUrl = computed(() => `http://127.0.0.1:${settingStore.aiServicePort || 24680}/skill.zip`);
+
 const toggleAiService = async (v: boolean) => {
   if (v) {
     // 服务需要向 127.0.0.1 发请求，复用可选主机权限授权（与死链检测同一次授权）
@@ -430,10 +457,20 @@ const links = reactive([
           <div class="flex items-center mb-1">
             <span class="mr-1">{{ t("aiServicePort") }}</span>
             <n-input-number v-model:value="settingStore.aiServicePort" :min="1024" :max="65535" size="small" style="width:7rem" @blur="syncAiService" />
+            <n-button size="tiny" quaternary class="ml-1" @click="aiRandomPort">{{ t("aiServiceRandom") }}</n-button>
+            <n-button size="tiny" quaternary class="ml-1" @click="aiCopy(String(settingStore.aiServicePort))">{{ t("aiServiceCopy") }}</n-button>
           </div>
-          <div class="mb-1">
-            <n-input v-model:value="settingStore.aiServiceToken" size="small" type="password" show-password-on="click"
+          <div class="flex items-center mb-1">
+            <span class="mr-1">{{ t("aiServiceToken") }}</span>
+            <n-input v-model:value="settingStore.aiServiceToken" size="small" style="flex:1" type="password" show-password-on="click"
                      :placeholder="t('aiServiceTokenPlaceholder')" @blur="syncAiService" />
+            <n-button size="tiny" quaternary class="ml-1" @click="aiRandomToken">{{ t("aiServiceRandom") }}</n-button>
+            <n-button size="tiny" quaternary class="ml-1" @click="aiCopy(settingStore.aiServiceToken)">{{ t("aiServiceCopy") }}</n-button>
+          </div>
+          <div class="flex items-center mb-1">
+            <span class="mr-1">{{ t("aiServiceSkillUrl") }}</span>
+            <code class="ai-skill-url">{{ aiSkillUrl }}</code>
+            <n-button size="tiny" quaternary class="ml-1" @click="aiCopy(aiSkillUrl)">{{ t("aiServiceCopy") }}</n-button>
           </div>
           <div class="ai-service-hint">{{ t("aiServiceHint", { port: settingStore.aiServicePort || 24680 }) }}</div>
         </template>
@@ -683,7 +720,12 @@ const links = reactive([
   </DefaultLayout>
 </template>
 
-<style src="./bookmarkSetting.css">.ai-service-hint {
+<style src="./bookmarkSetting.css">.ai-skill-url {
+  font-size: 10px;
+  color: var(--accent-color);
+  word-break: break-all;
+}
+.ai-service-hint {
   font-size: 10px;
   line-height: 1.5;
   color: var(--muted-text-color);

@@ -190,9 +190,14 @@ def main():
     global BRIDGE
     ap = argparse.ArgumentParser(description="Bookmark Organizer AI bridge")
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
+    ap.add_argument("--token", type=str, default="", help="使用指定令牌（如扩展侧随机生成的），否则读 .bridge-token 或自动生成")
     args = ap.parse_args()
 
-    token = load_or_create_token()
+    # 令牌优先级：--token 参数 > .bridge-token 文件 > 自动生成
+    token = args.token.strip() or load_or_create_token()
+    if args.token.strip() and open(TOKEN_FILE, encoding="utf-8").read().strip() != token if os.path.exists(TOKEN_FILE) else args.token.strip():
+        with open(TOKEN_FILE, "w", encoding="utf-8") as f:
+            f.write(token)
     BRIDGE = Bridge(token)
     srv = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)  # 只绑回环，不暴露局域网
     print(f"[bridge] listening on http://127.0.0.1:{args.port}")
