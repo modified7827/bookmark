@@ -30,12 +30,13 @@ Effective date: 2026-12-04
 
 ### 可选网络功能（需你主动配置或触发，默认关闭）
 
-#### AI 自动分类（需自行配置 AI 服务地址）
+#### AI 接口服务（本地桥接，需你主动开启）
 
-- 该功能**只有在你主动填写 AI 服务地址并启用后**才会工作，未配置时不会产生任何网络请求
-- 启用后，书签的**标题和网址**会发送到**你自己填写的那个 AI 服务端点**，仅用于生成分类建议
-- 该端点由你自行选择和控制：数据**不经过扩展开发者的任何服务器**；该服务的安全性与隐私实践由其提供商的隐私政策约束，请选择你信任的服务
-- 你可以随时清空配置或关闭开关，关闭后立即不再产生任何相关请求
+- 该功能**只有在你于设置中主动开启"AI 接口服务"后**才会工作，未开启时不会产生任何网络请求
+- 开启后，扩展仅与 **127.0.0.1 回环地址**上由你自行启动的本地桥接进程通信（配对令牌由扩展生成，桥接需持同一令牌才能接入）
+- 本地 AI 助手可经桥接查看、搜索、新建、编辑、移动、删除你的书签；删除一律进入扩展内回收站（标记"AI 操作"来源），可一键恢复
+- 桥接进程与 AI 助手之间的通信也发生在本机回环地址；**书签数据不离开你的设备**，不经过扩展开发者的任何服务器
+- 你可以随时关闭开关，关闭后扩展立即停止与桥接的一切通信
 
 #### 死链接检测（需你主动触发）
 
@@ -81,12 +82,13 @@ Effective date: 2026-12-04
 
 ### Optional network features (require your explicit setup or action; off by default)
 
-#### AI-powered auto-categorization (requires your own AI endpoint)
+#### AI interface service (local bridge, requires your explicit opt-in)
 
-- This feature **only works after you manually enter an AI service endpoint and enable it**; no network requests are made otherwise
-- When enabled, bookmark **titles and URLs** are sent to **the endpoint you configured**, solely for generating category suggestions
-- The endpoint is chosen and controlled by you: data **never passes through any server of the extension developer**; the service's security and privacy practices are governed by its own provider's privacy policy, so choose a service you trust
-- You can clear the configuration or turn the feature off at any time, after which no further requests are made
+- This feature **only works after you enable "AI interface service" in Settings**; no network requests are made while it is off
+- When enabled, the extension communicates only with a local bridge process on the **127.0.0.1 loopback address** that you launch yourself (the extension generates a pairing token; the bridge must present the same token to connect)
+- A local AI agent can view, search, create, edit, move and delete bookmarks through the bridge; every deletion lands in the extension's recycle bin (badged as "AI") and can be restored with one click
+- Communication between the bridge and the AI agent also happens on the loopback address; **bookmark data never leaves your device** and never passes through any server of the extension developer
+- You can turn the switch off at any time, after which the extension immediately stops all communication with the bridge
 
 #### Dead link detection (requires your explicit action)
 
