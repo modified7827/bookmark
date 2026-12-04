@@ -196,4 +196,6 @@ export default {
   deadLinkPurgeConfirmTitle: "Purge permanently",
   deadLinkPurgeConfirm: "Permanently purge {num} bookmark(s)? This cannot be undone.",
   deadLinkPurgeAllConfirm: "Empty the entire recycle bin ({num} items)? This cannot be undone.",
+  deadLinkBinAutoPurge: "Auto-purge after",
+  deadLinkBinPurgeDaysUnit: "days",
 }

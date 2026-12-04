@@ -196,5 +196,7 @@ export default {
   deadLinkPurgeConfirmTitle: "彻底删除",
   deadLinkPurgeConfirm: "彻底删除这 {num} 个书签？将无法恢复。",
   deadLinkPurgeAllConfirm: "清空回收站全部 {num} 个书签？将无法恢复。",
+  deadLinkBinAutoPurge: "过期自动删除",
+  deadLinkBinPurgeDaysUnit: "天",
 }
 

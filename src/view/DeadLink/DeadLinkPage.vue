@@ -17,7 +17,8 @@ import {
   type DeadLinkStatus
 } from "@/util/deadLinkScan";
 import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialog";
-import { addToRecycleBin, clearRecycleBin, listRecycleBin, recycleBinVersion, removeFromRecycleBin, restoreFromRecycleBin, type RecycleBinEntry } from "@/util/recycleBin";
+import { addToRecycleBin, clearRecycleBin, listRecycleBin, purgeExpiredRecycleBin, recycleBinVersion, removeFromRecycleBin, restoreFromRecycleBin, type RecycleBinEntry } from "@/util/recycleBin";
+import { useSettingStore } from "@/store/settingStore";
 
 const { t } = useI18n();
 const router = useRouter();
@@ -187,7 +188,11 @@ const fmtTime = (ts: number) => {
 // ==================== 回收站 ====================
 const binEntries = ref<RecycleBinEntry[]>([]);
 const binExpanded = ref(true);
+const settingStore = useSettingStore();
 const loadBin = async () => {
+  if (settingStore.recycleBinAutoPurge) {
+    await purgeExpiredRecycleBin(settingStore.recycleBinPurgeDays || 30);
+  }
   binEntries.value = await listRecycleBin();
 };
 // 扫描操作影响回收站展示（删除后即时刷新），初始也加载
@@ -318,6 +323,14 @@ const goHome = () => router.push("/");
         <header class="bin-head" @click="binExpanded = !binExpanded">
           <span class="bin-title">{{ $t("deadLinkBinTitle", { num: binEntries.length }) }}</span>
           <span class="bin-actions" @click.stop>
+            <label class="bin-auto-purge">
+              <input type="checkbox" v-model="settingStore.recycleBinAutoPurge" @change="loadBin" />
+              {{ $t("deadLinkBinAutoPurge") }}
+              <template v-if="settingStore.recycleBinAutoPurge">
+                <input class="bin-days-input" type="number" min="1" max="365" v-model.number="settingStore.recycleBinPurgeDays" @change="loadBin" />
+                {{ $t("deadLinkBinPurgeDaysUnit") }}
+              </template>
+            </label>
             <button class="mini-btn danger" type="button" @click="purgeAllBin">{{ $t("deadLinkBinPurgeAll") }}</button>
           </span>
           <span class="bin-fold">{{ binExpanded ? "▾" : "▸" }}</span>
@@ -658,5 +671,26 @@ const goHome = () => router.push("/");
 .mini-btn.restore {
   color: var(--accent-color);
   border-color: var(--accent-color);
+}
+.bin-auto-purge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted-text-color);
+  cursor: pointer;
+  margin-right: 4px;
+}
+.bin-days-input {
+  width: 44px;
+  border: 1px solid rgb(203 213 225);
+  border-radius: 5px;
+  padding: 1px 4px;
+  font-size: 11px;
+  background: transparent;
+  color: inherit;
+}
+.dark .bin-days-input {
+  border-color: #555;
 }
 </style>

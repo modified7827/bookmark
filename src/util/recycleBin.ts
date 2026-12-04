@@ -56,6 +56,17 @@ export const removeFromRecycleBin = async (binIds: string[]) => {
   await writeBin(bin.filter(e => !binIds.includes(e.binId)));
 };
 
+// 过期清理：超过指定天数的条目自动移除。挂在读取路径上自执行——
+// 用户打开检测页即触发，无需后台定时器（service worker 也不可靠）
+export const purgeExpiredRecycleBin = async (days: number) => {
+  const bin = await readBin();
+  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+  const kept = bin.filter(e => e.deletedAt > cutoff);
+  if (kept.length !== bin.length) {
+    await writeBin(kept);
+  }
+};
+
 export const clearRecycleBin = async () => {
   await writeBin([]);
 };
