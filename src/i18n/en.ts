@@ -210,6 +210,7 @@ export default {
   aiServiceCopied: "Copied",
   aiServiceCopyAll: "Copy all (start cmd + skill pack + token)",
   aiServiceDownloadPack: "Download pack",
+  aiServicePackFail: "Failed to build skill pack",
   aiServiceHint: "When enabled, the extension talks to a local bridge at 127.0.0.1:{port}. Download and unzip the skill pack, then run python server.py with the port/token above to start the bridge; AI clients can also fetch the pack at /skill.zip once running. Bookmark data never leaves this machine.",
   recycleBinSourceAI: "AI",
   recycleBinJustNow: "just now",

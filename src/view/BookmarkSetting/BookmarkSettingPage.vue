@@ -16,6 +16,7 @@ import pay from "../../../screenshot/pay1.png";
 import debounce from "debounce";
 import {createTab, imageToBase64} from "@/util/appUtil";
 import {ensureHostPermission} from "@/util/deadLinkScan";
+import {downloadSkillPack} from "@/util/skillPack";
 import {
   canUpdateShortcut,
   getActionShortcutStatus,
@@ -325,8 +326,14 @@ skill pack: http://127.0.0.1:${port}/skill.zip
 token: ${settingStore.aiServiceToken}`);
 };
 const aiSkillUrl = computed(() => `http://127.0.0.1:${settingStore.aiServicePort || 24680}/skill.zip`);
-// 扩展包内置同款技能包（public/skill.zip），商店用户无需仓库即可拿到桥接本体
-const aiPackAssetUrl = chrome.runtime.getURL("skill.zip");
+// 包内嵌 zip 过不了商店审核：散装文件在 public/skill/，点击时前端现场拼 zip
+const aiDownloadPack = async () => {
+  try {
+    await downloadSkillPack();
+  } catch {
+    message?.(t("aiServicePackFail"));
+  }
+};
 
 const toggleAiService = async (v: boolean) => {
   if (v) {
@@ -484,7 +491,7 @@ const links = reactive([
           </div>
           <div class="flex items-center gap-2 mb-1">
             <n-button size="small" type="primary" ghost @click="aiCopyAll">{{ t("aiServiceCopyAll") }}</n-button>
-            <n-button size="small" ghost tag="a" :href="aiPackAssetUrl" download="skill.zip">{{ t("aiServiceDownloadPack") }}</n-button>
+            <n-button size="small" ghost @click="aiDownloadPack">{{ t("aiServiceDownloadPack") }}</n-button>
           </div>
           <div class="ai-service-hint">{{ t("aiServiceHint", { port: settingStore.aiServicePort || 24680 }) }}</div>
         </template>
