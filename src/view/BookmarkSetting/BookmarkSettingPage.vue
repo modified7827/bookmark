@@ -320,11 +320,13 @@ const aiCopy = async (text: string) => {
 };
 const aiCopyAll = () => {
   const port = settingStore.aiServicePort || 24680;
-  aiCopy(`python bridge/server.py --port ${port} --token ${settingStore.aiServiceToken}
+  aiCopy(`python server.py --port ${port} --token ${settingStore.aiServiceToken}
 skill pack: http://127.0.0.1:${port}/skill.zip
 token: ${settingStore.aiServiceToken}`);
 };
 const aiSkillUrl = computed(() => `http://127.0.0.1:${settingStore.aiServicePort || 24680}/skill.zip`);
+// 扩展包内置同款技能包（public/skill.zip），商店用户无需仓库即可拿到桥接本体
+const aiPackAssetUrl = chrome.runtime.getURL("skill.zip");
 
 const toggleAiService = async (v: boolean) => {
   if (v) {
@@ -472,16 +474,17 @@ const links = reactive([
           </div>
           <div class="flex items-center gap-2 mb-1">
             <span>{{ t("aiServiceStartCmd") }}</span>
-            <code class="ai-skill-url flex-1">python bridge/server.py --port {{ settingStore.aiServicePort || 24680 }} --token {{ settingStore.aiServiceToken || "…" }}</code>
+            <code class="ai-skill-url flex-1">python server.py --port {{ settingStore.aiServicePort || 24680 }} --token {{ settingStore.aiServiceToken || "…" }}</code>
 
           </div>
           <div class="flex items-center gap-2 mb-1">
             <span>{{ t("aiServiceSkillUrl") }}</span>
             <code class="ai-skill-url">{{ aiSkillUrl }}</code>
-
+            <n-button size="tiny" quaternary @click="aiCopy(aiSkillUrl)">{{ t("aiServiceCopy") }}</n-button>
           </div>
-          <div class="mb-1">
+          <div class="flex items-center gap-2 mb-1">
             <n-button size="small" type="primary" ghost @click="aiCopyAll">{{ t("aiServiceCopyAll") }}</n-button>
+            <n-button size="small" ghost tag="a" :href="aiPackAssetUrl" download="skill.zip">{{ t("aiServiceDownloadPack") }}</n-button>
           </div>
           <div class="ai-service-hint">{{ t("aiServiceHint", { port: settingStore.aiServicePort || 24680 }) }}</div>
         </template>
