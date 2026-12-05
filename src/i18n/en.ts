@@ -39,6 +39,8 @@ export default {
   settingOrganizerSortFrequency: "Prioritize frequently used bookmarks",
   settingOrganizerSortRecent: "Prioritize recently used bookmarks",
   settingShowWorkspace: "Show workspace folders",
+  feedback: "Feedback",
+  feedbackCopied: "Email copied",
   changelogViewAll: "View all release notes",
   settingChangelog: "Release notes",
   settingShortcut: "Open Bookmark Organizer shortcut",

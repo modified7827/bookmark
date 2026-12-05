@@ -59,10 +59,13 @@ const isGlanceView = computed(() => {
   const id = getLastNode()?.id;
   return id === specialTreeNode.recently.id || id === specialTreeNode.frequently.id;
 });
-const glanceCols = computed(() => {
-  if (!containerWidth.value) return 2;
-  const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  return Math.min(4, Math.max(1, Math.floor(containerWidth.value / (14 * remPx))));
+// 列数标准：标准窗(520) 2 列 / 大窗(800) 3 列 / 全屏(≥840) 4 列——用户钦定
+const listCols = computed(() => {
+  const w = containerWidth.value;
+  if (!w) return 2;
+  if (w >= 840) return 4;
+  if (w >= 640) return 3;
+  return 2;
 });
 // 行数预算用视口推算而非容器实测：容器是 max-height 随内容塌缩，
 // 实测高度会形成"量少→矮→容量更小"的循环依赖（数量随机跳变的根因）。
@@ -72,11 +75,12 @@ const glanceCap = computed(() => {
   const rowH = showPathMeta.value ? 50 : 34;
   const budget = Math.min(windowHeight.value, 600) - 76;
   const rows = Math.max(1, Math.floor(budget / rowH));
-  return glanceCols.value * rows;
+  return listCols.value * rows;
 });
-// 内联列数覆盖 scoped CSS 的 auto-fill：扫一眼视图网格最多 4 列且列拉伸填满
-const glanceGridStyle = computed(() =>
-  isGlanceView.value ? `grid-template-columns: repeat(${glanceCols.value}, 1fr)` : ""
+// 内联列数覆盖 scoped CSS 的 auto-fill：minmax(0,1fr) 是关键——grid 项目默认
+// min-width:auto 不小于内容最小宽，nowrap 长标题会把轨道撑破窗口（两列溢出根因）
+const listGridStyle = computed(() =>
+  isSearchResultMode.value ? "" : `grid-template-columns: repeat(${listCols.value}, minmax(0, 1fr))`
 );
 const displayItems = computed(() =>
   isGlanceView.value ? data.bookmarkTree.slice(0, glanceCap.value) : data.bookmarkTree
@@ -285,7 +289,7 @@ onUnmounted(() => {
   </div>
   <div id="sortList" class="h-full"
     :class="['overflow-x-hidden overflow-y-auto', isSearchResultMode ? 'search-result-mode vertical-scroll-container' : '']"
-    :style="[contentMaxHeightAndWidth, glanceGridStyle]"
+    :style="[contentMaxHeightAndWidth, listGridStyle]"
     @contextmenu="contextMenu.createContextMenu($event, getLastNode(), true)">
     <div class="flex items-center border h-8 px-2 cursor-pointer whitespace-nowrap"
       @mouseenter="hoverEnterEvent(item)" @mouseleave="hoverLeaveEvent" @mousedown="backOpen($event, item)"

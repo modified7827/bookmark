@@ -57,6 +57,10 @@ Release notes for every version are archived by version number in [public/change
 
 <img src="./screenshot/4.png" width="720" />
 
+## Feedback
+
+Suggestions and feedback are welcome — help make this extension better: `bookmarkdev#outlook.com` (replace `#` with `@`)
+
 ## Links
 
 Edge Extension: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/ldlncfjmkghdkcnlgpmhhngaodkadjfo)

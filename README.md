@@ -57,6 +57,10 @@
 
 <img src="./screenshot/4.png" width="720" />
 
+## 反馈与建议
+
+欢迎通过邮件提出意见和建议，让这个插件更好用：`bookmarkdev#outlook.com`（将 `#` 替换为 `@`）
+
 ## 链接
 
 Edge Extension：[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/ldlncfjmkghdkcnlgpmhhngaodkadjfo)

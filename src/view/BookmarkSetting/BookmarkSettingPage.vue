@@ -711,6 +711,13 @@ const links = reactive([
         </div>
       </div>
       <div class="py-2">
+        <div class="mb-1">{{ t("feedback") }}</div>
+        <div class="flex items-center gap-2">
+          <a class="changelog-all-link" href="mailto:bookmarkdev@outlook.com" style="font-size:13px">bookmarkdev@outlook.com</a>
+          <n-button size="tiny" quaternary @click="aiCopy('bookmarkdev@outlook.com')">{{ t("aiServiceCopy") }}</n-button>
+        </div>
+      </div>
+      <div class="py-2">
         <div class="mb-1">{{ t("donate") }}</div>
         <img :src="pay" alt="" class="max-w-[200px] w-full">
       </div>
