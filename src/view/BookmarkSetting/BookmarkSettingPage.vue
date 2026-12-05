@@ -424,13 +424,25 @@ const links = reactive([
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingHoverEnter") }}</div>
-        <n-slider :min="0" :max="5000" :format-tooltip="value => value + 'ms'"
-                  v-model:value="settingStore.hoverEnterFolderMs"></n-slider>
+        <div class="flex items-center gap-2">
+          <n-slider class="flex-1" :min="0" :max="5000" :format-tooltip="value => value + 'ms'"
+                    v-model:value="settingStore.hoverEnterFolderMs"></n-slider>
+          <n-input-number v-model:value="settingStore.hoverEnterFolderMs" :min="0" :max="5000"
+                          size="small" style="width:7rem" :show-button="false">
+            <template #suffix>ms</template>
+          </n-input-number>
+        </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("delaySearch") }}</div>
-        <n-slider :min="0" :max="2000" :format-tooltip="value => value + 'ms'"
-                  v-model:value="settingStore.delaySearch"></n-slider>
+        <div class="flex items-center gap-2">
+          <n-slider class="flex-1" :min="0" :max="2000" :format-tooltip="value => value + 'ms'"
+                    v-model:value="settingStore.delaySearch"></n-slider>
+          <n-input-number v-model:value="settingStore.delaySearch" :min="0" :max="2000"
+                          size="small" style="width:7rem" :show-button="false">
+            <template #suffix>ms</template>
+          </n-input-number>
+        </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingLayoutGap") }}</div>
