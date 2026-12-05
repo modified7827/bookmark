@@ -4,7 +4,6 @@ export let useSettingStore = defineStore("settingStore", {
     state() {
         return {
             columnWidth: 13,
-            displayMode: "h",
             openUrlMode: "front",
             hoverEnterFolderMs: 0,
             language: "zh",

@@ -105,17 +105,6 @@ const importSetting = () => {
   })
 }
 
-const displayMode = reactive([
-  {
-    value: "h",
-    label: computed(() => t("settingDisplayModeH"))
-  },
-  {
-    value: 'v',
-    label: computed(() => t("settingDisplayModeV"))
-  }
-])
-
 const openUrlMode = reactive([
   {
     value: "front",
@@ -664,19 +653,6 @@ const links = reactive([
             </template>
           </n-switch>
         </div>
-      </div>
-      <div class="py-2">
-        <div class="mb-1">{{ t("settingDisplayMode") }}</div>
-        <n-radio-group size="small"
-                       v-model:value="settingStore.displayMode">
-          <n-radio
-              size="small"
-              v-for="d in displayMode"
-              :key="d.value"
-              :value="d.value"
-              :label="d.label"
-          />
-        </n-radio-group>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingLinkOpenMode") }}</div>

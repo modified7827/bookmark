@@ -300,11 +300,7 @@ const menu: ContextMenuType[] = reactive([
         targetEl.addEventListener("animationend", ev => {
           targetEl.classList.remove("positionHighlight");
         })
-        if (store.displayMode === "h") {
-          myScrollTo(targetEl.offsetLeft);
-        } else {
-          myScrollTo(0, targetEl.offsetTop);
-        }
+        myScrollTo(0, targetEl.offsetTop);
       })
     }
   },

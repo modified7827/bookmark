@@ -41,7 +41,6 @@ let {
   hoverLeaveEvent
 } = useTreeNodeHover();
 
-const minWidthStyle = computed(() => `min-width: ${settingStore.columnWidth}rem`);
 const widthStyle = computed(() => `width: ${settingStore.columnWidth}rem`);
 const rowWidthStyle = computed(() => `width: calc(${settingStore.columnWidth}rem - 8px)`);
 const isSearchResultMode = computed(() => getLastNode()?.id === specialTreeNode.search.id);
@@ -234,13 +233,13 @@ const itemTitle = (item: TreeNode) => {
 </script>
 <template>
   <div v-if="data.bookmarkTree.length === 0" class="legacy-empty font-bold flex justify-center items-center"
-    :class="[settingStore.fixedHeight ? 'top-1/2 -translate-y-1/2 absolute' : 'h-16', isSearchResultMode ? 'search-result-empty' : '']" :style="minWidthStyle"
+    :class="[settingStore.fixedHeight ? 'top-1/2 -translate-y-1/2 absolute' : 'h-16', isSearchResultMode ? 'search-result-empty' : '']" :style="widthStyle"
     @contextmenu="contextMenu.createContextMenu($event, getLastNode(), true)">
     {{ isSearchResultMode ? $t("searchEmptyMessage") : $t("emptyMessage") }}
   </div>
   <div id="sortList" class="flex-col flex-wrap h-full w-max content-start"
-    :class="[settingStore.displayMode === 'h' ? 'flex' : 'overflow-x-hidden overflow-y-auto', isSearchResultMode ? 'search-result-mode vertical-scroll-container' : '']"
-    :style="[settingStore.displayMode === 'h' ? minWidthStyle : widthStyle, contentMaxHeightAndWidth]"
+    :class="['overflow-x-hidden overflow-y-auto', isSearchResultMode ? 'search-result-mode vertical-scroll-container' : '']"
+    :style="[widthStyle, contentMaxHeightAndWidth]"
     @contextmenu="contextMenu.createContextMenu($event, getLastNode(), true)">
     <div class="w-full flex items-center border h-8 px-2 cursor-pointer whitespace-nowrap"
       @mouseenter="hoverEnterEvent(item)" @mouseleave="hoverLeaveEvent" @mousedown="backOpen($event, item)"
