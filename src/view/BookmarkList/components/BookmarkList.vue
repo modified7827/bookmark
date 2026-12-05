@@ -58,7 +58,8 @@ const isGlanceView = computed(() => {
 const glanceCap = computed(() => {
   if (!containerWidth.value || !containerHeight.value) return 30;
   const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const cols = Math.max(1, Math.floor(containerWidth.value / (14 * remPx)));
+  // 列数与首页瀑布同节奏封顶 4 列：全屏不再铺出 6-7 列几十条，回归"扫一眼"密度
+  const cols = Math.min(4, Math.max(1, Math.floor(containerWidth.value / (14 * remPx))));
   const rowH = showPathMeta.value ? 50 : 34;
   const rows = Math.max(1, Math.floor(containerHeight.value / rowH));
   return cols * rows;
