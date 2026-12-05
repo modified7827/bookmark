@@ -2,7 +2,7 @@
 import folderImg from "@/assets/folder.png";
 import { allBookmark, useAppData } from "@/util/useAppData";
 import { useSettingStore } from "@/store/settingStore";
-import { computed, inject, onMounted, reactive } from "vue";
+import { computed, inject, onMounted, onUnmounted, reactive, ref } from "vue";
 import { contentMaxHeightAndWidth } from "@/util/style";
 import Sortable, { type SortableEvent } from "sortablejs";
 import { useTreeNodeHover } from "@/util/useTreeNodeHover";
@@ -42,9 +42,12 @@ let {
 } = useTreeNodeHover();
 
 const widthStyle = computed(() => `width: ${settingStore.columnWidth}rem`);
-// 行内容自适应宽度，columnWidth 作为单行上限：短标题不再占整条固定宽
-const rowWidthStyle = computed(() => `max-width: calc(${settingStore.columnWidth}rem - 8px)`);
 const isSearchResultMode = computed(() => getLastNode()?.id === specialTreeNode.search.id);
+
+// 宽窗口（与全屏 840 断点一致）行内展示所在路径——混源视图（最近/常用）尤其需要位置上下文
+const containerWidth = ref(0);
+const showPathMeta = computed(() => containerWidth.value >= 840);
+let resizeObserver: ResizeObserver | undefined;
 
 // 访问次数勋章分档：金/银/铜/普通，高频用户一眼识别
 const usageBadgeTier = (count?: number) => {
@@ -117,6 +120,11 @@ const dragEnterAndLeave = (e: DragEvent, item: TreeNode, type: "enter" | "leave"
 
 onMounted(() => {
   let sortList = getSortList();
+  containerWidth.value = sortList?.clientWidth ?? 0;
+  resizeObserver = new ResizeObserver(entries => {
+    containerWidth.value = entries[0]?.contentRect.width ?? 0;
+  });
+  if (sortList) resizeObserver.observe(sortList);
   let tempHoverTime = 0;
   Sortable.create(sortList!, {
     // animation: 50,
@@ -230,6 +238,9 @@ const itemTitle = (item: TreeNode) => {
   }).join('-')!);
   return title.join("\n");
 }
+onUnmounted(() => {
+  resizeObserver?.disconnect();
+});
 </script>
 <template>
   <div v-if="data.bookmarkTree.length === 0" class="list-empty font-bold flex justify-center items-center"
@@ -237,7 +248,7 @@ const itemTitle = (item: TreeNode) => {
     @contextmenu="contextMenu.createContextMenu($event, getLastNode(), true)">
     {{ isSearchResultMode ? $t("searchEmptyMessage") : $t("emptyMessage") }}
   </div>
-  <div id="sortList" class="flex flex-wrap h-full content-start"
+  <div id="sortList" class="h-full"
     :class="['overflow-x-hidden overflow-y-auto', isSearchResultMode ? 'search-result-mode vertical-scroll-container' : '']"
     :style="[contentMaxHeightAndWidth]"
     @contextmenu="contextMenu.createContextMenu($event, getLastNode(), true)">
@@ -261,7 +272,7 @@ const itemTitle = (item: TreeNode) => {
         dropFolderData.inDrag ? 'drag-cover' : 'hover-color',
         item.canDrop ? '!can-drop' : '',
         isSearchResultMode && index === data.searchActiveIndex ? 'search-keyboard-active' : ''
-      ]" :style="isSearchResultMode ? '' : rowWidthStyle" :title="itemTitle(item)" @dragenter="dragEnterAndLeave($event, item, 'enter')"
+      ]" :title="itemTitle(item)" @dragenter="dragEnterAndLeave($event, item, 'enter')"
       @dragleave="dragEnterAndLeave($event, item, 'leave')" v-for="(item, index) in data.bookmarkTree"
       @click="itemClick(item), hoverLeaveEvent()" :key="item.id + item.type">
         <div class="legacy-icon w-4 h-4 flex items-center mr-1">
@@ -278,7 +289,7 @@ const itemTitle = (item: TreeNode) => {
             <LinkOutlined v-else />
           </template>
         </div>
-        <div class="row-text overflow-hidden min-w-0 leading-none py-1">
+        <div class="row-text overflow-hidden flex-1 min-w-0 leading-none py-1">
           <div class="row-title overflow-hidden overflow-ellipsis">
             <span class="usage-badge" :class="usageBadgeTier(item.count)" v-if="item.count !== undefined"
                   :title="`${item.count}`">
@@ -288,6 +299,9 @@ const itemTitle = (item: TreeNode) => {
           </div>
           <div v-if="isSearchResultMode" class="row-meta overflow-hidden overflow-ellipsis">
             {{ searchMeta(item) }}
+          </div>
+          <div v-else-if="showPathMeta && itemPathText(item)" class="row-meta overflow-hidden overflow-ellipsis">
+            {{ itemPathText(item) }}
           </div>
         </div>
     </div>
@@ -302,6 +316,12 @@ const itemTitle = (item: TreeNode) => {
   color: var(--muted-text-color);
   background: var(--panel-soft-color);
   font-size: 12px;
+}
+
+#sortList:not(.search-result-mode) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  align-content: start;
 }
 
 .bookmark-list-row {
