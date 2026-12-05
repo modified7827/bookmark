@@ -41,7 +41,7 @@ Release notes for every version are archived by version number in [public/change
 
 ## Screenshots
 
-**Waterfall home**: folder cards laid out, pinned card highlighted, smart sorting active, everything draggable
+**Waterfall home**: Most-used / Recently-added Top10 special cards fixed at the front (gold/silver/bronze count badges), folder cards laid out, pinned card highlighted, smart sorting active, everything draggable
 
 <img src="./screenshot/1.png" width="720" />
 
@@ -49,11 +49,11 @@ Release notes for every version are archived by version number in [public/change
 
 <img src="./screenshot/2.png" width="720" />
 
-**Folder browsing**: current-location title with a clear "organizer home" exit
+**Folder browsing**: responsive grid columns (2 standard / 3 large / 4 fullscreen), rows show folder paths in wide windows
 
 <img src="./screenshot/3.png" width="720" />
 
-**Settings**: window-size tiers and smart-sorting toggles (on by default)
+**Settings**: one-click feedback email on top, sliders accept manual input, dialog button layout follows your platform (Windows/macOS)
 
 <img src="./screenshot/4.png" width="720" />
 
