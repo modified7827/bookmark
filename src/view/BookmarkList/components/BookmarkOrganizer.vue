@@ -16,7 +16,7 @@ import { useSettingStore } from "@/store/settingStore";
 import { BOOKMARK_ORGANIZER_GROUP_ORDER_KEY, BOOKMARK_ORGANIZER_PINNED_KEY } from "@/util/constants";
 import { getSessionUsageMap, storageGet, storageSet } from "@/util/storage";
 import { deadLinkVersion, getDeadLinkResults, type DeadLinkEntry } from "@/util/deadLinkScan";
-import { groupUsageScore, sortByUsage, withUsage } from "@/util/bookmarkUsage";
+import { compareUsage, groupUsageScore, sortByUsage, withUsage } from "@/util/bookmarkUsage";
 import { resizeWidthContainer } from "@/util/appUtil";
 import { useOrganizerDrag } from "@/view/BookmarkList/components/useOrganizerDrag";
 
@@ -98,6 +98,47 @@ const masonryColumns = computed(() => {
   return buckets;
 });
 
+// 特殊卡片（最近使用/最近添加 Top10）：固定占据 1、2 位，不参与卡片排序；
+// 内容为全库书签按使用数据/添加时间的实时截取，随排序信号变动
+const SPECIAL_CARD_IDS = ["special-top-used", "special-recent"];
+const isSpecialCard = (group: OrganizerGroup) => SPECIAL_CARD_IDS.includes(group.id);
+const makeSpecialNode = (id: string, title: string) => ({ id, title } as unknown as TreeNode);
+
+const specialCards = computed(() => {
+  const cards: OrganizerGroup[] = [];
+  const allItems = Object.values(allBookmark).filter(node => node.url);
+  const usageOpts = { frequency: true, recent: true };
+  if (settingStore.organizerShowTopUsedCard) {
+    const items = allItems
+      .map(item => withUsage(item, usageMap))
+      .filter(item => (item.count ?? 0) > 0)
+      .sort((a, b) => compareUsage(a, b, usageOpts))
+      .slice(0, 10);
+    cards.push({
+      id: "special-top-used",
+      node: makeSpecialNode("special-top-used", t("organizerTopUsedCard")),
+      pathParts: [t("organizerTopUsedCard")],
+      items,
+      subfolderCount: 0,
+      tone: "hsl(43 74% 49%)"
+    });
+  }
+  if (settingStore.organizerShowRecentCard) {
+    const items = [...allItems]
+      .sort((a, b) => (b.dateAdded ?? 0) - (a.dateAdded ?? 0))
+      .slice(0, 10);
+    cards.push({
+      id: "special-recent",
+      node: makeSpecialNode("special-recent", t("organizerRecentCard")),
+      pathParts: [t("organizerRecentCard")],
+      items,
+      subfolderCount: 0,
+      tone: "hsl(152 60% 42%)"
+    });
+  }
+  return cards;
+});
+
 const orderedGroups = computed(() => {
   const orderedIds = resolveGroupOrder(groups.value.map(group => group.id), groupOrder.value);
   const naturalGroups = orderedIds.map(id => groupMap.value.get(id)).filter((group): group is OrganizerGroup => !!group);
@@ -111,7 +152,8 @@ const orderedGroups = computed(() => {
       || (naturalIndex.get(a.id) ?? 0) - (naturalIndex.get(b.id) ?? 0));
   }
   const merged = [...pinned, ...unpinned].map(group => ({ ...group, items: sortGroupItems(group.items) }));
-  return settingStore.showWorkspaceGroups ? merged : merged.filter(group => !isWorkspaceGroup(group));
+  const visible = settingStore.showWorkspaceGroups ? merged : merged.filter(group => !isWorkspaceGroup(group));
+  return [...specialCards.value, ...visible];
 });
 // 死链标记：响应式读取（扫描/移除标记时实时刷新）。纯视觉徽标不影响排序，无需会话冻结
 const deadMarkMap = computed(() => {
@@ -149,6 +191,15 @@ const faviconURL = (url: string) => {
   faviconUrl.searchParams.set("pageUrl", url);
   faviconUrl.searchParams.set("size", "32");
   return faviconUrl.toString();
+};
+
+// 访问次数勋章分档：金/银/铜，与列表视图同规则
+const usageBadgeTier = (count?: number) => {
+  if (count === undefined) return "";
+  if (count >= 20) return "tier-gold";
+  if (count >= 10) return "tier-silver";
+  if (count >= 5) return "tier-bronze";
+  return "";
 };
 
 const hostName = (url?: string) => {
@@ -311,7 +362,7 @@ onUnmounted(() => {
   <section class="organizer-shell">
     <div class="organizer-status">
       <div class="organizer-stats">
-        <span>{{ $t("organizerStatsFolders", { num: orderedGroups.length }) }}</span>
+        <span>{{ $t("organizerStatsFolders", { num: orderedGroups.length - specialCards.length }) }}</span>
         <span>{{ $t("organizerStatsBookmarks", { num: bookmarkTotal }) }}</span>
         <span class="organizer-hint">{{ $t("organizerHint") }}</span>
       </div>
@@ -339,8 +390,8 @@ onUnmounted(() => {
           :class="[groupDropClass(group), isPinnedGroup(group) ? 'pinned-card' : '']" :style="{ '--tone': group.tone }" :data-group-card="group.id">
           <header class="card-head" :class="{ 'workspace-head': isWorkspaceGroup(group) }" :title="isWorkspaceGroup(group) ? group.pathParts.join(' / ') + '\n' + $t('organizerEnterWorkspace') : group.pathParts.join(' / ')"
             @click="isWorkspaceGroup(group) ? clickBookmark(group.node) : scrollToCardStart($event)"
-            @contextmenu="contextMenu.createContextMenu($event, group.node)">
-            <span class="card-handle" draggable="true" :title="$t('organizerDragGroup')" @dragstart.stop="startGroupDrag($event, group)">
+            @contextmenu="!isSpecialCard(group) && contextMenu.createContextMenu($event, group.node)">
+            <span v-if="!isSpecialCard(group)" class="card-handle" draggable="true" :title="$t('organizerDragGroup')" @dragstart.stop="startGroupDrag($event, group)">
               ⋮⋮
             </span>
             <div class="path-wrap">
@@ -353,7 +404,7 @@ onUnmounted(() => {
             <button v-if="selectStatus()" class="pin-btn select-all-btn" type="button" @click.stop="toggleGroupSelect(group)">
               {{ isGroupFullySelected(group) ? $t("organizerDeselectAll") : $t("organizerSelectAll") }}
             </button>
-            <button v-else class="pin-btn" :class="{ pinned: isPinnedGroup(group) }" type="button" @click.stop="pinGroup(group)">
+            <button v-else-if="!isSpecialCard(group)" class="pin-btn" :class="{ pinned: isPinnedGroup(group) }" type="button" @click.stop="pinGroup(group)">
               {{ isPinnedGroup(group) ? $t("organizerUnpin") : $t("organizerPin") }}
             </button>
           </header>
@@ -374,6 +425,10 @@ onUnmounted(() => {
                     <LinkOutlined v-else />
                   </span>
                   <span class="bookmark-main">
+                    <span class="usage-badge" :class="usageBadgeTier(item.count)" v-if="group.id === 'special-top-used' && item.count !== undefined"
+                          :title="`${item.count}`">
+                      {{ item.count > 99 ? "99+" : item.count }}
+                    </span>
                     <span class="bookmark-title">{{ item.title }}</span>
                       <span v-if="deadMarkOf(item)" class="dead-mark" :class="'dm-' + deadMarkOf(item)!.status">{{ deadMarkText(deadMarkOf(item)!) }}</span>
                     <span class="bookmark-host">{{ hostName(item.url) }}</span>

@@ -565,6 +565,20 @@ const links = reactive([
         <div v-else-if="capturedShortcut && !supportDirectUpdate" class="shortcut-hint">{{ t("shortcutManualHint") }}</div>
       </div>
       <div class="py-2">
+        <div class="mb-1">{{ t("settingShowTopUsedCard") }}</div>
+        <n-switch size="large" v-model:value="settingStore.organizerShowTopUsedCard">
+          <template #checked>{{ t("enable") }}</template>
+          <template #unchecked>{{ t("disable") }}</template>
+        </n-switch>
+      </div>
+      <div class="py-2">
+        <div class="mb-1">{{ t("settingShowRecentCard") }}</div>
+        <n-switch size="large" v-model:value="settingStore.organizerShowRecentCard">
+          <template #checked>{{ t("enable") }}</template>
+          <template #unchecked>{{ t("disable") }}</template>
+        </n-switch>
+      </div>
+      <div class="py-2">
         <div class="mb-1">{{ t("settingOrganizerSortFrequency") }}</div>
         <n-switch size="large" v-model:value="settingStore.organizerSortByFrequency">
           <template #checked>{{ t("enable") }}</template>

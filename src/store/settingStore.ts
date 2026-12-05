@@ -20,6 +20,8 @@ export let useSettingStore = defineStore("settingStore", {
             delaySearch: 700,
             themeMode: "auto",
             windowSizeMode: "large",
+            organizerShowTopUsedCard: true,
+            organizerShowRecentCard: true,
             organizerSortByFrequency: true,
             organizerSortByRecent: true,
             version: "",

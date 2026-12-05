@@ -261,6 +261,40 @@ html[data-window-size-mode="large"] .organizer-shell {
   background: rgb(16 163 127 / 10%);
 }
 
+.usage-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 15px;
+  padding: 0 4px;
+  margin-right: 4px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: 1px;
+  background: var(--panel-color);
+  color: var(--muted-text-color);
+  box-shadow: inset 0 0 0 1px var(--border-color);
+}
+
+.usage-badge.tier-bronze {
+  background: linear-gradient(135deg, #d4956a, #b06a3c);
+  color: #fff;
+}
+
+.usage-badge.tier-silver {
+  background: linear-gradient(135deg, #b8c4d4, #8595ab);
+  color: #fff;
+}
+
+.usage-badge.tier-gold {
+  background: linear-gradient(135deg, #f5c84c, #e09b18);
+  color: #fff;
+}
+
 .bookmark-row {
   min-height: 28px;
   padding: 0 6px 0 4px;
