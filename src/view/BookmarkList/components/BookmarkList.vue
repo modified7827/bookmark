@@ -50,20 +50,27 @@ const containerHeight = ref(0);
 const showPathMeta = computed(() => containerWidth.value >= 840);
 let resizeObserver: ResizeObserver | undefined;
 
-// 最近添加/常用书签 = 扫一眼视图：截断到刚好铺满一屏，不滚动
+// 最近添加/常用书签 = 扫一眼视图：截断到刚好铺满一屏，不滚动；
+// 列数与首页瀑布同节奏封顶 4 列（数量与布局双重封顶），全屏回归克制密度
 const isGlanceView = computed(() => {
   const id = getLastNode()?.id;
   return id === specialTreeNode.recently.id || id === specialTreeNode.frequently.id;
 });
+const glanceCols = computed(() => {
+  if (!containerWidth.value) return 2;
+  const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return Math.min(4, Math.max(1, Math.floor(containerWidth.value / (14 * remPx))));
+});
 const glanceCap = computed(() => {
   if (!containerWidth.value || !containerHeight.value) return 30;
-  const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  // 列数与首页瀑布同节奏封顶 4 列：全屏不再铺出 6-7 列几十条，回归"扫一眼"密度
-  const cols = Math.min(4, Math.max(1, Math.floor(containerWidth.value / (14 * remPx))));
   const rowH = showPathMeta.value ? 50 : 34;
   const rows = Math.max(1, Math.floor(containerHeight.value / rowH));
-  return cols * rows;
+  return glanceCols.value * rows;
 });
+// 内联列数覆盖 scoped CSS 的 auto-fill：扫一眼视图网格最多 4 列且列拉伸填满
+const glanceGridStyle = computed(() =>
+  isGlanceView.value ? `grid-template-columns: repeat(${glanceCols.value}, 1fr)` : ""
+);
 const displayItems = computed(() =>
   isGlanceView.value ? data.bookmarkTree.slice(0, glanceCap.value) : data.bookmarkTree
 );
@@ -271,7 +278,7 @@ onUnmounted(() => {
   </div>
   <div id="sortList" class="h-full"
     :class="['overflow-x-hidden overflow-y-auto', isSearchResultMode ? 'search-result-mode vertical-scroll-container' : '']"
-    :style="[contentMaxHeightAndWidth]"
+    :style="[contentMaxHeightAndWidth, glanceGridStyle]"
     @contextmenu="contextMenu.createContextMenu($event, getLastNode(), true)">
     <div class="flex items-center border h-8 px-2 cursor-pointer whitespace-nowrap"
       @mouseenter="hoverEnterEvent(item)" @mouseleave="hoverLeaveEvent" @mousedown="backOpen($event, item)"
