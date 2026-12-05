@@ -46,8 +46,26 @@ const isSearchResultMode = computed(() => getLastNode()?.id === specialTreeNode.
 
 // 宽窗口（与全屏 840 断点一致）行内展示所在路径——混源视图（最近/常用）尤其需要位置上下文
 const containerWidth = ref(0);
+const containerHeight = ref(0);
 const showPathMeta = computed(() => containerWidth.value >= 840);
 let resizeObserver: ResizeObserver | undefined;
+
+// 最近添加/常用书签 = 扫一眼视图：截断到刚好铺满一屏，不滚动
+const isGlanceView = computed(() => {
+  const id = getLastNode()?.id;
+  return id === specialTreeNode.recently.id || id === specialTreeNode.frequently.id;
+});
+const glanceCap = computed(() => {
+  if (!containerWidth.value || !containerHeight.value) return 30;
+  const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const cols = Math.max(1, Math.floor(containerWidth.value / (14 * remPx)));
+  const rowH = showPathMeta.value ? 50 : 34;
+  const rows = Math.max(1, Math.floor(containerHeight.value / rowH));
+  return cols * rows;
+});
+const displayItems = computed(() =>
+  isGlanceView.value ? data.bookmarkTree.slice(0, glanceCap.value) : data.bookmarkTree
+);
 
 // 访问次数勋章分档：金/银/铜/普通，高频用户一眼识别
 const usageBadgeTier = (count?: number) => {
@@ -121,8 +139,10 @@ const dragEnterAndLeave = (e: DragEvent, item: TreeNode, type: "enter" | "leave"
 onMounted(() => {
   let sortList = getSortList();
   containerWidth.value = sortList?.clientWidth ?? 0;
+  containerHeight.value = sortList?.clientHeight ?? 0;
   resizeObserver = new ResizeObserver(entries => {
     containerWidth.value = entries[0]?.contentRect.width ?? 0;
+    containerHeight.value = entries[0]?.contentRect.height ?? 0;
   });
   if (sortList) resizeObserver.observe(sortList);
   let tempHoverTime = 0;
@@ -273,7 +293,7 @@ onUnmounted(() => {
         item.canDrop ? '!can-drop' : '',
         isSearchResultMode && index === data.searchActiveIndex ? 'search-keyboard-active' : ''
       ]" :title="itemTitle(item)" @dragenter="dragEnterAndLeave($event, item, 'enter')"
-      @dragleave="dragEnterAndLeave($event, item, 'leave')" v-for="(item, index) in data.bookmarkTree"
+      @dragleave="dragEnterAndLeave($event, item, 'leave')" v-for="(item, index) in displayItems"
       @click="itemClick(item), hoverLeaveEvent()" :key="item.id + item.type">
         <div class="legacy-icon w-4 h-4 flex items-center mr-1">
           <template v-if="!item.url">
