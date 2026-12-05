@@ -715,7 +715,11 @@ const links = reactive([
         <img :src="pay" alt="" class="max-w-[200px] w-full">
       </div>
       <div class="py-1 changelog-section" v-if="changelogHtml">
-        <div class="mb-1">{{ t("settingChangelog") }}</div>
+        <div class="mb-1 flex items-center gap-2">
+          <span>{{ t("settingChangelog") }}</span>
+          <a class="changelog-all-link" href="https://github.com/modified7827/bookmark/tree/main/public/changelogs"
+             target="_blank" rel="noreferrer">{{ t("changelogViewAll") }} →</a>
+        </div>
         <div class="changelog-entry">
           <div class="changelog-version">v{{ currentVersion }}</div>
           <div class="changelog-body" v-html="changelogHtml"></div>
@@ -743,6 +747,16 @@ const links = reactive([
   flex-wrap: wrap;
   gap: 12px;
 }
+.changelog-all-link {
+  font-size: 11px;
+  color: var(--accent-color);
+  text-decoration: none;
+}
+
+.changelog-all-link:hover {
+  text-decoration: underline;
+}
+
 .ai-skill-url {
   font-size: 10px;
   color: var(--accent-color);

@@ -35,6 +35,10 @@ The default shortcut `Ctrl+Shift+Y` (`Command+Shift+Y` on Mac) opens the popup w
 
 Head to `edge://extensions/shortcuts` (or `chrome://extensions/shortcuts` in Chrome) and bind it to whatever feels natural. Once it becomes muscle memory, reaching any bookmark takes two seconds without touching the mouse: shortcut → type → Enter.
 
+## Changelog
+
+Release notes for every version are archived by version number in [public/changelogs](https://github.com/modified7827/bookmark/tree/main/public/changelogs) (bilingual, zh/en). The in-extension Settings page shows the current version's notes at the bottom, with a direct link to the full archive.
+
 ## Screenshots
 
 **Waterfall home**: folder cards laid out, pinned card highlighted, smart sorting active, everything draggable

@@ -35,6 +35,10 @@
 
 建议前往 `edge://extensions/shortcuts`（Chrome 为 `chrome://extensions/shortcuts`）把快捷键改成你最顺手的组合。肌肉记忆形成后，找书签全程无需鼠标：快捷键唤起 → 输入关键词 → 回车打开，两秒完成。
 
+## 更新记录
+
+每个版本的更新内容都在 [public/changelogs](https://github.com/modified7827/bookmark/tree/main/public/changelogs) 目录下按版本号存档（中英双语）。扩展内「设置」底部展示当前版本更新记录，并附全部历史记录的直达链接。
+
 ## 截图
 
 **瀑布流整理首页**：目录卡片平铺、置顶卡高亮、智能排序生效，书签/卡片均可拖拽

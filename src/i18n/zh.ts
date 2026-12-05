@@ -39,6 +39,7 @@ export default {
   settingOrganizerSortFrequency: "按访问次数优先",
   settingOrganizerSortRecent: "按最近访问优先",
   settingShowWorkspace: "显示工作区目录",
+  changelogViewAll: "查看全部历史更新记录",
   settingChangelog: "版本更新记录",
   settingShortcut: "打开书签管理快捷键",
   shortcutCurrent: "当前生效：",
