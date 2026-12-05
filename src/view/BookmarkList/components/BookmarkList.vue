@@ -46,9 +46,12 @@ const isSearchResultMode = computed(() => getLastNode()?.id === specialTreeNode.
 
 // 宽窗口（与全屏 840 断点一致）行内展示所在路径——混源视图（最近/常用）尤其需要位置上下文
 const containerWidth = ref(0);
-const containerHeight = ref(0);
+const windowHeight = ref(window.innerHeight);
 const showPathMeta = computed(() => containerWidth.value >= 840);
 let resizeObserver: ResizeObserver | undefined;
+const updateWindowHeight = () => {
+  windowHeight.value = window.innerHeight;
+};
 
 // 最近添加/常用书签 = 扫一眼视图：截断到刚好铺满一屏，不滚动；
 // 列数与首页瀑布同节奏封顶 4 列（数量与布局双重封顶），全屏回归克制密度
@@ -61,10 +64,14 @@ const glanceCols = computed(() => {
   const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   return Math.min(4, Math.max(1, Math.floor(containerWidth.value / (14 * remPx))));
 });
+// 行数预算用视口推算而非容器实测：容器是 max-height 随内容塌缩，
+// 实测高度会形成"量少→矮→容量更小"的循环依赖（数量随机跳变的根因）。
+// 600px-4rem 是容器设计上限（contentMaxHeightAndWidth），76 = 4rem + 安全余量
 const glanceCap = computed(() => {
-  if (!containerWidth.value || !containerHeight.value) return 30;
+  if (!containerWidth.value) return 30;
   const rowH = showPathMeta.value ? 50 : 34;
-  const rows = Math.max(1, Math.floor(containerHeight.value / rowH));
+  const budget = Math.min(windowHeight.value, 600) - 76;
+  const rows = Math.max(1, Math.floor(budget / rowH));
   return glanceCols.value * rows;
 });
 // 内联列数覆盖 scoped CSS 的 auto-fill：扫一眼视图网格最多 4 列且列拉伸填满
@@ -147,12 +154,11 @@ const dragEnterAndLeave = (e: DragEvent, item: TreeNode, type: "enter" | "leave"
 onMounted(() => {
   let sortList = getSortList();
   containerWidth.value = sortList?.clientWidth ?? 0;
-  containerHeight.value = sortList?.clientHeight ?? 0;
   resizeObserver = new ResizeObserver(entries => {
     containerWidth.value = entries[0]?.contentRect.width ?? 0;
-    containerHeight.value = entries[0]?.contentRect.height ?? 0;
   });
   if (sortList) resizeObserver.observe(sortList);
+  window.addEventListener("resize", updateWindowHeight);
   let tempHoverTime = 0;
   Sortable.create(sortList!, {
     // animation: 50,
@@ -268,6 +274,7 @@ const itemTitle = (item: TreeNode) => {
 }
 onUnmounted(() => {
   resizeObserver?.disconnect();
+  window.removeEventListener("resize", updateWindowHeight);
 });
 </script>
 <template>
