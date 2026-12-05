@@ -42,7 +42,8 @@ let {
 } = useTreeNodeHover();
 
 const widthStyle = computed(() => `width: ${settingStore.columnWidth}rem`);
-const rowWidthStyle = computed(() => `width: calc(${settingStore.columnWidth}rem - 8px)`);
+// 行内容自适应宽度，columnWidth 作为单行上限：短标题不再占整条固定宽
+const rowWidthStyle = computed(() => `max-width: calc(${settingStore.columnWidth}rem - 8px)`);
 const isSearchResultMode = computed(() => getLastNode()?.id === specialTreeNode.search.id);
 
 // 访问次数勋章分档：金/银/铜/普通，高频用户一眼识别
@@ -260,7 +261,7 @@ const itemTitle = (item: TreeNode) => {
         dropFolderData.inDrag ? 'drag-cover' : 'hover-color',
         item.canDrop ? '!can-drop' : '',
         isSearchResultMode && index === data.searchActiveIndex ? 'search-keyboard-active' : ''
-      ]" :style="rowWidthStyle" :title="itemTitle(item)" @dragenter="dragEnterAndLeave($event, item, 'enter')"
+      ]" :style="isSearchResultMode ? '' : rowWidthStyle" :title="itemTitle(item)" @dragenter="dragEnterAndLeave($event, item, 'enter')"
       @dragleave="dragEnterAndLeave($event, item, 'leave')" v-for="(item, index) in data.bookmarkTree"
       @click="itemClick(item), hoverLeaveEvent()" :key="item.id + item.type">
         <div class="legacy-icon w-4 h-4 flex items-center mr-1">
@@ -277,7 +278,7 @@ const itemTitle = (item: TreeNode) => {
             <LinkOutlined v-else />
           </template>
         </div>
-        <div class="row-text overflow-hidden w-full leading-none py-1">
+        <div class="row-text overflow-hidden min-w-0 leading-none py-1">
           <div class="row-title overflow-hidden overflow-ellipsis">
             <span class="usage-badge" :class="usageBadgeTier(item.count)" v-if="item.count !== undefined"
                   :title="`${item.count}`">
