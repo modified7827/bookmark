@@ -9,7 +9,7 @@ import { useTreeNodeHover } from "@/util/useTreeNodeHover";
 import { useContextMenu } from "@/view/BookmarkList/components/contextMenu/useContextMenu";
 import { every } from "@/util/appUtil";
 import type { TreeNode } from "../../../../types";
-import { PROVIDE_LAYOUT_CONTEXT_MENU_FUNCTION_SET, SEPARATOR } from "@/util/constants";
+import { PROVIDE_LAYOUT_CONTEXT_MENU_FUNCTION_SET } from "@/util/constants";
 import { useI18n } from "vue-i18n";
 import debounce from "debounce";
 import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialog";
@@ -87,9 +87,8 @@ let dropFolderData = reactive({
 
 const setDropTimer = debounce(() => {
   if (!dropFolderData.inDrag) return;
-  if (dropFolderData.srcDragItem?.title === SEPARATOR) return;
   if (dropFolderData.srcDragItem?.id === dropFolderData.dragEnterItem?.id) return;
-  if (dropFolderData.dragEnterItem && !dropFolderData.dragEnterItem.url && dropFolderData.dragEnterItem.title !== SEPARATOR) {
+  if (dropFolderData.dragEnterItem && !dropFolderData.dragEnterItem.url) {
     dropFolderData.dragEnterItem.canDrop = true;
     dropFolderData.canDrop = true;
   }
@@ -232,7 +231,7 @@ const itemTitle = (item: TreeNode) => {
 }
 </script>
 <template>
-  <div v-if="data.bookmarkTree.length === 0" class="legacy-empty font-bold flex justify-center items-center"
+  <div v-if="data.bookmarkTree.length === 0" class="list-empty font-bold flex justify-center items-center"
     :class="[settingStore.fixedHeight ? 'top-1/2 -translate-y-1/2 absolute' : 'h-16', isSearchResultMode ? 'search-result-empty' : '']" :style="widthStyle"
     @contextmenu="contextMenu.createContextMenu($event, getLastNode(), true)">
     {{ isSearchResultMode ? $t("searchEmptyMessage") : $t("emptyMessage") }}
@@ -257,7 +256,7 @@ const itemTitle = (item: TreeNode) => {
         (item.active || isInSelectNode(item)) ? 'hover-active' : '',
         cutNodes.find(v => v.id === item.id) ? 'border-dashed opacity-50' : '!border-transparent',
         `_bid_${item.id}`,
-        'legacy-bookmark-row',
+        'bookmark-list-row',
         dropFolderData.inDrag ? 'drag-cover' : 'hover-color',
         item.canDrop ? '!can-drop' : '',
         isSearchResultMode && index === data.searchActiveIndex ? 'search-keyboard-active' : ''
@@ -295,7 +294,7 @@ const itemTitle = (item: TreeNode) => {
 </template>
 
 <style scoped>
-.legacy-empty {
+.list-empty {
   min-height: 64px;
   border: 1px dashed var(--border-color);
   border-radius: 14px;
@@ -304,7 +303,7 @@ const itemTitle = (item: TreeNode) => {
   font-size: 12px;
 }
 
-.legacy-bookmark-row {
+.bookmark-list-row {
   height: 30px !important;
   margin: 2px 4px;
   box-sizing: border-box;
@@ -315,12 +314,12 @@ const itemTitle = (item: TreeNode) => {
   transition: background-color .16s ease, border-color .16s ease, color .16s ease;
 }
 
-.legacy-bookmark-row.hover-color:hover {
+.bookmark-list-row.hover-color:hover {
   border-color: var(--accent-soft-color);
   background: var(--accent-soft-color);
 }
 
-.legacy-bookmark-row.search-keyboard-active {
+.bookmark-list-row.search-keyboard-active {
   border-color: var(--accent-color) !important;
   background: var(--accent-soft-color);
   box-shadow: inset 0 0 0 1px var(--accent-color);
@@ -400,7 +399,7 @@ html[data-window-size-mode="large"] .search-result-empty {
   width: 760px !important;
 }
 
-.search-result-mode .legacy-bookmark-row {
+.search-result-mode .bookmark-list-row {
   width: calc(100% - 8px) !important;
   height: 38px !important;
   margin: 3px 4px;

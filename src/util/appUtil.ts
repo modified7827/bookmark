@@ -29,6 +29,7 @@ export const initStore = () => {
     }
     delete (settingStore.$state as any).fixedWidth;
     delete (settingStore.$state as any).displayMode;
+    delete (settingStore.$state as any).enableSmoothScroll;
   }
   //如果状态变更，存储到LocalStorage
   settingStore.$subscribe((mutation, state) => {

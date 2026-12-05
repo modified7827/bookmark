@@ -5,8 +5,7 @@ import { fuzzySearchBookmarks } from "@/util/bookmarkSearch";
 import { bookmarkUsageScore, withUsage } from "@/util/bookmarkUsage";
 import {
   FREQUENTLY_USED_BOOKMARKS_KEY,
-  PROVIDE_APP_DATA_KEY,
-  SEPARATOR
+  PROVIDE_APP_DATA_KEY
 } from "@/util/constants";
 import { getBookmarkUsageMap, storageGet, storageSet, updateFrequentlyUsedBookmarks } from "@/util/storage";
 import { sort } from "radash";
@@ -177,8 +176,6 @@ export const useAppData = () => {
   }
 
   const clickBookmark = async (node: TreeNode, active?: boolean) => {
-    // 遗留分隔线节点（功能已移除）：无 url 不可点击，防止误当文件夹进入
-    if (!node.url && node.title === SEPARATOR) return
     if (node.url) {
       //访问统计始终记录（供智能排序使用），enableFrequentlyUsedBookmarks 只控制常用书签入口显示
       updateFrequentlyUsedBookmarks(node);

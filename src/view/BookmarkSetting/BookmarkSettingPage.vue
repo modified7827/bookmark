@@ -498,19 +498,6 @@ const links = reactive([
         </template>
       </div>
       <div class="py-2">
-        <div class="mb-1">{{ t("settingSmoothScroll") }}</div>
-        <div class="flex items-center">
-          <n-switch class="mr-2" size="large" v-model:value="settingStore.enableSmoothScroll">
-            <template #checked>
-              {{ t("enable") }}
-            </template>
-            <template #unchecked>
-              {{ t("disable") }}
-            </template>
-          </n-switch>
-        </div>
-      </div>
-      <div class="py-2">
         <div class="mb-1">{{ t("settingEnableAnimation") }}</div>
         <div class="flex items-center">
           <n-switch class="mr-2" size="large" v-model:value="settingStore.enableAnimation">

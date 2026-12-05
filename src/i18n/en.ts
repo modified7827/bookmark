@@ -25,7 +25,6 @@ export default {
   frequentlyBookmark: "Frequent",
   emptyMessage: "Here is empty~",
   searchEmptyMessage: "No matching bookmarks",
-  settingSmoothScroll: "smooth scroll",
   settingFixedHeight: "fixed height",
   settingEnableAnimation: "animation effects",
   back: "back",

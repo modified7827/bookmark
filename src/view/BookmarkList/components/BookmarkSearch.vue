@@ -26,7 +26,7 @@ const clearSearch = () => {
 
 const scrollActiveIntoView = () => {
   nextTick(() => {
-    document.querySelector(".legacy-bookmark-row.search-keyboard-active")?.scrollIntoView({ block: "nearest" });
+    document.querySelector(".bookmark-list-row.search-keyboard-active")?.scrollIntoView({ block: "nearest" });
   });
 }
 

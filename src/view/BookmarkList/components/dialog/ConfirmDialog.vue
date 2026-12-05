@@ -32,7 +32,8 @@ const settingStore = useSettingStore();
 const isDanger = computed(() => props.type === "warning");
 
 const handleKeyDown = (e: KeyboardEvent) => {
-  if (e.key === "Enter") {
+  // 危险（warning）对话框禁用回车确认：不可逆操作必须显式点击红钮
+  if (e.key === "Enter" && props.type !== "warning") {
     e.preventDefault();
     props.onOk?.();
     dialog.value?.close();

@@ -26,7 +26,6 @@ const props = defineProps<{
   item: TreeNode,
   isBlank?: boolean,
   specialType?: SpecialTreeNodeKey
-  isSeparator?: boolean
 }>()
 
 let { item, isBlank, specialType } = props;
@@ -64,13 +63,8 @@ const updatePosition = () => {
 }
 
 onMounted(async () => {
-  if (props.isSeparator) {
-    let separatorMenu = menu.filter(v => v.belong === "separator");
-    menu.length = 0;
-    menu.push(...separatorMenu);
-  }
   //特殊节点菜单
-  else if (specialType) {
+  if (specialType) {
     let specialMenu = menu.filter(v => v.belong === specialType);
     menu.length = 0;
     menu.push(...specialMenu);
@@ -289,7 +283,7 @@ const menu: ContextMenuType[] = reactive([
   },
   {
     name: t("positioningBookmarks"),
-    belong: selectStatus() ? "none" : ["frequently", "search", "recently"].includes(specialType!) ? props.isSeparator ? "separator" : specialType! : "none",
+    belong: selectStatus() ? "none" : ["frequently", "search", "recently"].includes(specialType!) ? specialType! : "none",
     click: () => {
       data.navigator.splice(1, data.navigator.length - 1,
         ...allBookmark[item.id]!.fullPath!.slice(1)
@@ -411,13 +405,13 @@ const menu: ContextMenuType[] = reactive([
   },
   {
     name: t("menuDelete"),
-    belong: some(isBlank, isTop) ? 'none' : props.isSeparator ? "separator" : "both",
+    belong: some(isBlank, isTop) ? 'none' : "both",
     style: {
       color: "#cc0000"
     },
     click() {
       let msg = t("deletePrompt", {
-        msg: props.isSeparator ? t("separator") : item.title
+        msg: item.title
       })
       if (isInSelectNode(item)) {
         let first = data.selectNodes[0];
@@ -429,10 +423,10 @@ const menu: ContextMenuType[] = reactive([
         }
       }
       dialog.create({
-        type: "warning",
         async onOk() {
           try {
-            // 全局回收站：删除前归档（含文件夹递归捕获子树书签），可随时恢复
+            // 全局回收站：删除前归档（含文件夹递归捕获子树书签），可随时恢复——
+            // 可恢复操作不用 warning 红钮，红色专属不可逆（回收站彻底清除）
             const targets = isInSelectNode(item) ? data.selectNodes : [props.item];
             for (const target of targets) {
               const nodes = target.url ? [target] : await collectBookmarkDescendants(target.id);
@@ -486,7 +480,7 @@ const removeContextMenu = () => {
     class="context-menu fixed max-h-screen break-keep whitespace-nowrap overflow-hidden z-50 text-color min-w-[150px] p-1"
     tabindex="-1" @blur="removeContextMenu">
     <div :style="m.style" v-for="m in menu" @click="m.click?.(), close()"
-      v-show="m.belong === 'both' || item.url && m.belong === 'link' || !item.url && m.belong === 'folder' || isBlank && m.belong === 'blank' || m.belong === specialType || isSeparator && m.belong === 'separator'"
+      v-show="m.belong === 'both' || item.url && m.belong === 'link' || !item.url && m.belong === 'folder' || isBlank && m.belong === 'blank' || m.belong === specialType"
       class="context-menu-item py-1.5 px-2.5">{{ m.name }}
     </div>
   </div>

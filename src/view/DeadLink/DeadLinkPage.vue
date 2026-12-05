@@ -109,7 +109,6 @@ const deleteEntries = (ids: string[]) => {
     ? t("deadLinkDeleteConfirmMixed", { num: ids.length, dead: deadCount, other: nonDead })
     : t("deadLinkDeleteConfirm", { num: ids.length });
   dialog.create({
-    type: "warning",
     title: t("deadLinkDeleteConfirmTitle"),
     content: () => contentText,
     async onOk() {

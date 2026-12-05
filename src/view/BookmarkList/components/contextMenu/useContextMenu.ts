@@ -1,5 +1,5 @@
 import { inject, h } from "vue";
-import { PROVIDE_CONTEXT_MENU, SEPARATOR } from "@/util/constants";
+import { PROVIDE_CONTEXT_MENU } from "@/util/constants";
 import type { ContextMenuInject, TreeNode } from "../../../../../types";
 import ContextMenu from "@/view/BookmarkList/components/contextMenu/ContextMenu.vue";
 import { type SpecialTreeNodeKey, useAppData } from "@/util/useAppData";
@@ -25,7 +25,6 @@ export const useContextMenu = () => {
       y: e.clientY,
       item,
       isBlank,
-      isSeparator: !item.url && item.title === SEPARATOR
     })
   }
 
@@ -41,7 +40,6 @@ export const useContextMenu = () => {
       y: e.clientY,
       item,
       specialType,
-      isSeparator: !item.url && item.title === SEPARATOR
     })
   }
 

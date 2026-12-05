@@ -9,7 +9,6 @@ export let useSettingStore = defineStore("settingStore", {
             language: "zh",
             showWorkspaceGroups: false,
             enableFrequentlyUsedBookmarks: true,
-            enableSmoothScroll: true,
             enableAnimation: true,
             layoutGap: 16,
             fontSize: 14,

@@ -25,7 +25,6 @@ export default {
   frequentlyBookmark: "常用书签",
   emptyMessage: "这里是空的~",
   searchEmptyMessage: "没有匹配的书签",
-  settingSmoothScroll: "平滑滚动",
   settingFixedHeight: "固定高度",
   settingEnableAnimation: "动画效果",
   back: "返回",

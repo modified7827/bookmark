@@ -1,4 +1,3 @@
-import { SEPARATOR } from "@/util/constants";
 import type { TreeNode } from "../../types";
 
 export type OrganizerGroup = {
@@ -10,9 +9,8 @@ export type OrganizerGroup = {
   tone: string;
 };
 
-export const isSeparatorNode = (node: TreeNode) => !node.url && node.title === SEPARATOR;
 
-export const isFolderNode = (node: TreeNode) => !node.url && !isSeparatorNode(node);
+export const isFolderNode = (node: TreeNode) => !node.url;
 
 export const isOrganizeRow = (node: TreeNode) => !isFolderNode(node);
 
