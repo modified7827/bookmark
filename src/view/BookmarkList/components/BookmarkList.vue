@@ -236,11 +236,11 @@ const itemTitle = (item: TreeNode) => {
     @contextmenu="contextMenu.createContextMenu($event, getLastNode(), true)">
     {{ isSearchResultMode ? $t("searchEmptyMessage") : $t("emptyMessage") }}
   </div>
-  <div id="sortList" class="flex-col flex-wrap h-full w-max content-start"
+  <div id="sortList" class="flex flex-wrap h-full content-start"
     :class="['overflow-x-hidden overflow-y-auto', isSearchResultMode ? 'search-result-mode vertical-scroll-container' : '']"
-    :style="[widthStyle, contentMaxHeightAndWidth]"
+    :style="[contentMaxHeightAndWidth]"
     @contextmenu="contextMenu.createContextMenu($event, getLastNode(), true)">
-    <div class="w-full flex items-center border h-8 px-2 cursor-pointer whitespace-nowrap"
+    <div class="flex items-center border h-8 px-2 cursor-pointer whitespace-nowrap"
       @mouseenter="hoverEnterEvent(item)" @mouseleave="hoverLeaveEvent" @mousedown="backOpen($event, item)"
       @contextmenu="createContextMenu($event, item)" :class="[
         /*因为所有节点公用一个SortAble，所以只能以这种动态类名形式控制*/
