@@ -655,6 +655,13 @@ const links = reactive([
         </div>
       </div>
       <div class="py-2">
+        <div class="mb-1">{{ t("settingDialogLayout") }}</div>
+        <n-radio-group size="small" v-model:value="settingStore.dialogLayout">
+          <n-radio size="small" value="win" :label="t('dialogLayoutWin')" />
+          <n-radio size="small" value="mac" :label="t('dialogLayoutMac')" />
+        </n-radio-group>
+      </div>
+      <div class="py-2">
         <div class="mb-1">{{ t("settingLinkOpenMode") }}</div>
         <n-radio-group size="small"
                        v-model:value="settingStore.openUrlMode">

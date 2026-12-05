@@ -25,6 +25,7 @@ export let useSettingStore = defineStore("settingStore", {
             organizerSortByRecent: true,
             version: "",
             // AI 接口服务（本地桥接）：默认关闭；令牌与桥接 .bridge-token 配对
+            dialogLayout: "win",
             aiServiceEnabled: false,
             aiServicePort: 24680,
             aiServiceToken: ""

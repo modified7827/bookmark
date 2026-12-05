@@ -6,6 +6,7 @@ import {InfoCircleOutlined, WarningOutlined} from "@ant-design/icons-vue";
 import {PROVIDE_CONFIRM_DIALOG} from "@/util/constants";
 import type {ConfirmDialogOptions} from "../../../../../types";
 import {useI18n} from "vue-i18n";
+import {useSettingStore} from "@/store/settingStore";
 
 let props = defineProps<ConfirmDialogOptions>();
 const dialog = ref<InstanceType<typeof Dialog>>();
@@ -26,6 +27,9 @@ provide(PROVIDE_CONFIRM_DIALOG, {
 });
 
 let {t} = useI18n();
+const settingStore = useSettingStore();
+// 危险操作（type=warning）确认键红色；Windows 惯例确定在左，macOS 确定在右
+const isDanger = computed(() => props.type === "warning");
 
 const handleKeyDown = (e: KeyboardEvent) => {
   if (e.key === "Enter") {
@@ -66,9 +70,10 @@ onUnmounted(() => {
     <div class="dialog-content pb-3 pt-2 px-3">
       <component :is="content"></component>
     </div>
-    <div class="dialog-footer border-t p-2">
-      <n-button v-if="!hiddenCancel" size="small" class="!mr-2" @click="dialog!.close">{{ t("cancel") }}</n-button>
-      <n-button size="small" @click="onOk?.(), dialog!.close()" ghost>{{ t("confirm") }}</n-button>
+    <div class="dialog-footer border-t p-2" :class="['layout-' + (settingStore.dialogLayout || 'win')]">
+      <n-button v-if="!hiddenCancel" size="small" class="btn-cancel" @click="dialog!.close">{{ t("cancel") }}</n-button>
+      <n-button size="small" class="btn-confirm" :type="isDanger ? 'error' : undefined" :ghost="!isDanger"
+                @click="onOk?.(), dialog!.close()">{{ t("confirm") }}</n-button>
     </div>
   </Dialog>
   <slot></slot>
@@ -94,8 +99,26 @@ onUnmounted(() => {
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
   border-color: var(--border-color) !important;
   background: var(--panel-soft-color);
   border-radius: 0 0 15px 15px;
+}
+
+/* Windows 惯例：确定在左取消在右；macOS 惯例相反（DOM 顺序即 mac 序） */
+.layout-win .btn-confirm {
+  order: 1;
+}
+
+.layout-win .btn-cancel {
+  order: 2;
+}
+
+.layout-mac .btn-cancel {
+  order: 1;
+}
+
+.layout-mac .btn-confirm {
+  order: 2;
 }
 </style>
