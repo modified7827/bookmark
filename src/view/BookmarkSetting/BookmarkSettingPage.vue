@@ -393,6 +393,14 @@ const links = reactive([
     <div class="settings-page min-w-[9rem] px-2 py-2 overflow-auto w-full"
          :style="[contentMaxHeightAndWidth]">
       <div class="py-2">
+        <div class="mb-1">{{ t("feedback") }}</div>
+        <div class="flex items-center gap-2">
+          <span style="font-size:13px">bookmarkdev@outlook.com</span>
+          <n-button size="tiny" type="primary" secondary tag="a" href="mailto:bookmarkdev@outlook.com">{{ t("feedbackSendMail") }}</n-button>
+          <n-button size="tiny" quaternary @click="aiCopy('bookmarkdev@outlook.com')">{{ t("aiServiceCopy") }}</n-button>
+        </div>
+      </div>
+      <div class="py-2">
         <div class="mb-1">{{ t("settingLanguage") }}</div>
         <n-radio-group size="small" v-model:value="settingStore.language"
         >
@@ -708,13 +716,6 @@ const links = reactive([
              v-for="link in links" @click="createTab(link.url, true)">{{
               link.title
             }}</a>
-        </div>
-      </div>
-      <div class="py-2">
-        <div class="mb-1">{{ t("feedback") }}</div>
-        <div class="flex items-center gap-2">
-          <a class="changelog-all-link" href="mailto:bookmarkdev@outlook.com" style="font-size:13px">bookmarkdev@outlook.com</a>
-          <n-button size="tiny" quaternary @click="aiCopy('bookmarkdev@outlook.com')">{{ t("aiServiceCopy") }}</n-button>
         </div>
       </div>
       <div class="py-2">

@@ -40,6 +40,7 @@ export default {
   settingOrganizerSortRecent: "Prioritize recently used bookmarks",
   settingShowWorkspace: "Show workspace folders",
   feedback: "Feedback",
+  feedbackSendMail: "Send email",
   feedbackCopied: "Email copied",
   changelogViewAll: "View all release notes",
   settingChangelog: "Release notes",
