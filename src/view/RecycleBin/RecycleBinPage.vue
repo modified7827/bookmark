@@ -63,6 +63,58 @@ const runCleanup = () => {
   });
 };
 
+// ==================== 多选与批量 ====================
+// 全选语义跟随当前来源筛选：选中的是"看得见的"那批，粒度直觉且有用
+const checkedIds = ref<Set<string>>(new Set());
+
+const toggleCheck = (binId: string) => {
+  if (checkedIds.value.has(binId)) {
+    checkedIds.value.delete(binId);
+  } else {
+    checkedIds.value.add(binId);
+  }
+  checkedIds.value = new Set(checkedIds.value);
+};
+
+const allVisibleChecked = computed(() =>
+  visibleEntries.value.length > 0 && visibleEntries.value.every(e => checkedIds.value.has(e.binId))
+);
+
+const toggleCheckAll = () => {
+  if (allVisibleChecked.value) {
+    checkedIds.value = new Set();
+  } else {
+    checkedIds.value = new Set(visibleEntries.value.map(e => e.binId));
+  }
+};
+
+const checkedBinIds = computed(() => visibleEntries.value.filter(e => checkedIds.value.has(e.binId)).map(e => e.binId));
+
+const restoreSelected = async () => {
+  const ids = checkedBinIds.value;
+  if (!ids.length) return;
+  const n = await restoreFromRecycleBin(ids);
+  checkedIds.value = new Set();
+  await loadBin();
+  message(t("deadLinkRestored", { num: n }));
+};
+
+const purgeSelected = () => {
+  const ids = checkedBinIds.value;
+  if (!ids.length) return;
+  dialog.create({
+    type: "warning",
+    title: t("deadLinkPurgeConfirmTitle"),
+    content: () => t("deadLinkPurgeConfirm", { num: ids.length }),
+    async onOk() {
+      await removeFromRecycleBin(ids);
+      checkedIds.value = new Set();
+      await loadBin();
+      message(t("deletedSuccessfully"));
+    }
+  });
+};
+
 // ==================== 行操作 ====================
 const restoreOne = async (binIds: string[]) => {
   const n = await restoreFromRecycleBin(binIds);
@@ -146,10 +198,10 @@ const goHome = () => router.push("/");
           <button class="mini-btn" type="button" @click="goHome">{{ $t("deadLinkBackHome") }}</button>
         </div>
         <p class="bin-desc">{{ $t("recycleBinDesc") }}</p>
-        <p class="bin-warning">{{ $t("recycleBinDataLossWarning") }}</p>
+        <p v-if="entries.length" class="bin-warning">{{ $t("recycleBinDataLossWarning") }}</p>
 
         <!-- 手动清理：预设 1/7/15/30 天 + 自定义，默认 30 天。无自动过期 -->
-        <div class="bin-toolbar">
+        <div v-if="entries.length" class="bin-toolbar">
           <span class="cleanup-label">{{ $t("recycleBinCleanupLabel") }}</span>
           <select class="cleanup-select" v-model="cleanupDays">
             <option v-for="d in cleanupPresets" :key="d" :value="d">{{ $t("recycleBinCleanupDaysOption", { num: d }) }}</option>
@@ -163,7 +215,7 @@ const goHome = () => router.push("/");
         </div>
 
         <!-- 来源筛选 -->
-        <div class="bin-filters">
+        <div v-if="entries.length" class="bin-filters">
           <button class="filter-chip" :class="{ active: sourceFilter === 'all' }" type="button" @click="sourceFilter = 'all'">
             {{ $t("recycleBinFilterAll") }}（{{ entries.length }}）
           </button>
@@ -182,8 +234,26 @@ const goHome = () => router.push("/");
         </div>
       </header>
 
+      <div v-if="entries.length" class="bin-batchbar">
+        <button class="mini-btn ghost" type="button" @click="toggleCheckAll">
+          {{ allVisibleChecked ? $t("deadLinkUncheckAll") : $t("deadLinkCheckAll") }}
+        </button>
+        <template v-if="checkedBinIds.length">
+          <button class="mini-btn restore" type="button" @click="restoreSelected">
+            {{ $t("recycleBinRestoreSelected", { num: checkedBinIds.length }) }}
+          </button>
+          <button class="mini-btn danger" type="button" @click="purgeSelected">
+            {{ $t("recycleBinPurgeSelected", { num: checkedBinIds.length }) }}
+          </button>
+        </template>
+        <span v-else class="batchbar-tip">{{ $t("recycleBinSelectTip") }}</span>
+      </div>
+
       <div class="bin-list">
-        <div v-for="e in visibleEntries" :key="e.binId" class="bin-row">
+        <div v-for="e in visibleEntries" :key="e.binId" class="bin-row" :class="{ checked: checkedIds.has(e.binId) }">
+          <label class="row-check" @click.stop>
+            <input type="checkbox" :checked="checkedIds.has(e.binId)" @change="toggleCheck(e.binId)" />
+          </label>
           <img class="row-favicon" loading="lazy" :src="faviconURL(e.url)" alt="" />
           <div class="row-main">
             <div class="row-title" :title="e.title">{{ e.title }}</div>
@@ -201,7 +271,10 @@ const goHome = () => router.push("/");
           </div>
         </div>
         <div v-if="entries.length && !visibleEntries.length" class="bin-empty">{{ $t("deadLinkNoMatch") }}</div>
-        <div v-if="!entries.length" class="bin-empty">{{ $t("recycleBinEmpty") }}</div>
+        <div v-if="!entries.length" class="bin-empty-state">
+          <div class="empty-title">{{ $t("recycleBinEmpty") }}</div>
+          <div class="empty-sub">{{ $t("recycleBinEmptySub") }}</div>
+        </div>
       </div>
     </div>
   </DefaultLayout>
@@ -404,5 +477,46 @@ const goHome = () => router.push("/");
   text-align: center;
   font-size: 12px;
   color: var(--muted-text-color);
+}
+.bin-empty-state {
+  padding: 70px 0 80px;
+  text-align: center;
+}
+.empty-title {
+  font-size: 15px;
+  font-weight: 600;
+  opacity: .55;
+}
+.empty-sub {
+  margin-top: 8px;
+  font-size: 12px;
+  opacity: .4;
+}
+.bin-batchbar {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+  border-top: 1px solid rgb(148 163 184 / 20%);
+}
+.batchbar-tip {
+  font-size: 11px;
+  color: var(--muted-text-color);
+  opacity: .7;
+}
+.row-check {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.row-check input {
+  cursor: pointer;
+  accent-color: #18a058;
+}
+.bin-row.checked {
+  background: rgb(24 160 88 / 6%);
 }
 </style>
