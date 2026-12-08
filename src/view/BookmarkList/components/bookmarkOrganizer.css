@@ -197,6 +197,9 @@
 
 .bookmark-row.drag-source {
   opacity: .34;
+  /* 拖拽中源行的 :hover 态会粘滞不消失，强制回到普通外观，避免残留绿框 */
+  border-color: transparent;
+  background: var(--panel-hover-color);
 }
 
 .bookmark-row.drop-before {
@@ -345,3 +348,4 @@
 
 /* 拖拽提示条：与瀑布流卡片左缘对齐 */
 .organizer-tipbar { margin: 10px 10px 0; }
+

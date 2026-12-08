@@ -126,6 +126,20 @@ export const useOrganizerDrag = (options: OrganizerDragOptions) => {
     event.dataTransfer.setData("text/plain", type);
   };
 
+  // 原生拖拽残影是整行快照，又大又糊会盖住经过的行。
+  // 换成自定义小药丸：单行标题、限宽，截图后下一帧即从 DOM 移除（不会真实渲染）。
+  const setCompactDragImage = (event: DragEvent, title: string) => {
+    if (!event.dataTransfer) {
+      return;
+    }
+    const chip = document.createElement("div");
+    chip.className = "drag-image-chip";
+    chip.textContent = title;
+    document.body.appendChild(chip);
+    event.dataTransfer.setDragImage(chip, -6, -6);
+    setTimeout(() => chip.remove(), 0);
+  };
+
   const startBookmarkDrag = (event: DragEvent, item: TreeNode, group: OrganizerGroup) => {
     if (selectStatus()) {
       event.preventDefault();
@@ -135,12 +149,14 @@ export const useOrganizerDrag = (options: OrganizerDragOptions) => {
     dragState.itemId = item.id;
     dragState.sourceGroupId = group.id;
     setDragData(event, `bookmark:${item.id}`);
+    setCompactDragImage(event, item.title || item.url || "");
   };
 
   const startGroupDrag = (event: DragEvent, group: OrganizerGroup) => {
     dragState.type = "group";
     dragState.groupId = group.id;
     setDragData(event, `group:${group.id}`);
+    setCompactDragImage(event, group.node.title || "");
   };
 
   const readBookmarkDropInfo = (event: DragEvent): BookmarkDropInfo | null => {
