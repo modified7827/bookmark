@@ -46,21 +46,29 @@ Release notes for every version are archived by version number in [public/change
 
 ## Screenshots
 
-**Waterfall home**: Most-used / Recently-added Top10 special cards fixed at the front (gold/silver/bronze count badges), folder cards laid out, pinned card highlighted, smart sorting active, everything draggable
+**Waterfall organizing home**: Most-used / recently-added Top10 cards pinned first (gold/silver/bronze visit badges), folder cards laid out flat, pinned cards highlighted, bookmarks and cards draggable
 
 <img src="./screenshot/1.png" width="720" />
 
-**Fast search**: fuzzy matching across all fields, path context in wide rows, `↑/↓` to highlight, `Enter` to open
+**Fast search**: Fuzzy match across all fields, wide rows show the path, `↑/↓` to highlight, `Enter` to open
 
 <img src="./screenshot/2.png" width="720" />
 
-**Folder browsing**: responsive grid columns (2 standard / 3 large / 4 fullscreen), rows show folder paths in wide windows
+**Dead link detection**: Three-way classification to avoid false positives — only 404/410 counts as confirmed dead; filter chips by status, search by status code, batch cleanup
 
 <img src="./screenshot/3.png" width="720" />
 
-**Settings**: one-click feedback email on top, sliders accept manual input, dialog button layout follows your platform (Windows/macOS)
+**Duplicate detection**: Start the scan yourself; exact and suspect duplicates are separated with full URLs, pick the keeper per group, batch-clean into the recycle bin
 
 <img src="./screenshot/4.png" width="720" />
+
+**Recycle bin**: Source tags tell manual / dead-link / duplicate / AI deletions apart, batch restore and purge, live item count on the nav button
+
+<img src="./screenshot/5.png" width="720" />
+
+**Dark theme**: Home and every management page share one page frame and one control spec, consistent in light and dark
+
+<img src="./screenshot/6.png" width="720" />
 
 ## Feedback
 
