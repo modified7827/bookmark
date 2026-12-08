@@ -411,13 +411,6 @@ const resetIcon = () => {
         <!--        <input type="range" class="ui-slider" :min="2" :max="50" v-model.number="settingStore.columnWidth" />-->
       </div>
       <div class="py-2">
-        <div class="mb-1">{{ t("settingHoverEnter") }}</div>
-        <div class="flex items-center gap-2">
-          <input type="range" class="ui-slider flex-1" :min="0" :max="5000" v-model.number="settingStore.hoverEnterFolderMs" />
-          <UiNumber v-model="settingStore.hoverEnterFolderMs" :min="0" :max="5000" style="width:7rem" /><span class="ui-numunit">ms</span>
-        </div>
-      </div>
-      <div class="py-2">
         <div class="mb-1">{{ t("delaySearch") }}</div>
         <div class="flex items-center gap-2">
           <input type="range" class="ui-slider flex-1" :min="0" :max="2000" v-model.number="settingStore.delaySearch" />

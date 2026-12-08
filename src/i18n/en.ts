@@ -2,7 +2,6 @@ export default {
   rootTitle: "ROOT",
   setting: "Setting",
   settingColumnWidth: "column width",
-  settingHoverEnter: "hover open(0 is disable)",
   settingLinkOpenMode: "link open mode",
   settingLinkOpenModeFront: "New foreground tab",
   settingLinkOpenModeBackgroundWindow: "New background tab",

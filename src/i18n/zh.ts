@@ -2,7 +2,6 @@ export default {
   rootTitle: "根",
   setting: "设置",
   settingColumnWidth: "书签列宽",
-  settingHoverEnter: "悬停进入(0为禁用)",
   settingLinkOpenMode: "链接打开模式",
   settingLinkOpenModeFront: "前台新标签页",
   settingLinkOpenModeBackgroundWindow: "后台新标签页",

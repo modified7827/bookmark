@@ -5,7 +5,6 @@ import { useSettingStore } from "@/store/settingStore";
 import { computed, inject, onMounted, onUnmounted, reactive, ref } from "vue";
 import { contentMaxHeightAndWidth } from "@/util/style";
 import Sortable, { type SortableEvent } from "sortablejs";
-import { useTreeNodeHover } from "@/util/useTreeNodeHover";
 import { useContextMenu } from "@/view/BookmarkList/components/contextMenu/useContextMenu";
 import { showMessage } from "@/util/useMessage";
 import { every } from "@/util/appUtil";
@@ -35,11 +34,6 @@ function faviconURL(u: string) {
 }
 
 let settingStore = useSettingStore();
-
-let {
-  hoverEnterEvent,
-  hoverLeaveEvent
-} = useTreeNodeHover();
 
 const widthStyle = computed(() => `width: ${settingStore.columnWidth}rem`);
 const isSearchResultMode = computed(() => getLastNode()?.id === specialTreeNode.search.id);
@@ -163,7 +157,6 @@ onMounted(() => {
   });
   if (sortList) resizeObserver.observe(sortList);
   window.addEventListener("resize", updateWindowHeight);
-  let tempHoverTime = 0;
   Sortable.create(sortList!, {
     // animation: 50,
     draggable: ".drag",
@@ -174,8 +167,6 @@ onMounted(() => {
       dropFolderData.inDrag = true;
       dropFolderData.srcDragItem = data.bookmarkTree[evt.oldIndex!]
       dropFolderData.srcDragItem.active = true;
-      tempHoverTime = settingStore.hoverEnterFolderMs;
-      settingStore.hoverEnterFolderMs = 0;
     },
     onEnd: async function (/**Event*/evt: SortableEvent) {
       if (evt.oldDraggableIndex !== undefined && evt.newDraggableIndex !== undefined && evt.newDraggableIndex !== evt.oldDraggableIndex) {
@@ -202,7 +193,6 @@ onMounted(() => {
       }
       dropFolderData.srcDragItem!.active = false;
       clearDropTimer();
-      settingStore.hoverEnterFolderMs = tempHoverTime;
       dropFolderData.inDrag = false;
     }
   });
@@ -287,7 +277,7 @@ onUnmounted(() => {
     :style="[contentMaxHeightAndWidth, listGridStyle]"
     @contextmenu="contextMenu.createContextMenu($event, getLastNode(), true)">
     <div class="flex items-center border h-8 px-2 cursor-pointer whitespace-nowrap"
-      @mouseenter="hoverEnterEvent(item)" @mouseleave="hoverLeaveEvent" @mousedown="backOpen($event, item)"
+      @mousedown="backOpen($event, item)"
       @contextmenu="createContextMenu($event, item)" :class="[
         /*因为所有节点公用一个SortAble，所以只能以这种动态类名形式控制*/
         every(
@@ -308,7 +298,7 @@ onUnmounted(() => {
         isSearchResultMode && index === data.searchActiveIndex ? 'search-keyboard-active' : ''
       ]" :title="itemTitle(item)" @dragenter="dragEnterAndLeave($event, item, 'enter')"
       @dragleave="dragEnterAndLeave($event, item, 'leave')" v-for="(item, index) in displayItems"
-      @click="itemClick(item), hoverLeaveEvent()" :key="item.id + item.type">
+      @click="itemClick(item)" :key="item.id + item.type">
         <div class="legacy-icon w-4 h-4 flex items-center mr-1">
           <template v-if="!item.url">
             <svg t="1750727008231" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg"

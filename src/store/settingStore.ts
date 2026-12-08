@@ -5,7 +5,6 @@ export let useSettingStore = defineStore("settingStore", {
         return {
             columnWidth: 13,
             openUrlMode: "front",
-            hoverEnterFolderMs: 0,
             language: "zh",
             showWorkspaceGroups: false,
             enableFrequentlyUsedBookmarks: true,
