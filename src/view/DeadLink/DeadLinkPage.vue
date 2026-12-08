@@ -193,6 +193,7 @@ const fmtTime = (ts: number) => {
       <div class="shell-page-title">
         <span class="title-dot"></span>
         <span>{{ $t("deadLinkTitle") }}</span>
+        <input v-model="keyword" class="title-search ui-input" type="text" :placeholder="$t('deadLinkSearchPlaceholder')" />
       </div>
     </template>
     <div class="deadlink-page">
@@ -237,9 +238,6 @@ const fmtTime = (ts: number) => {
         </div>
       </header>
 
-      <div v-if="entries.length" class="deadlink-toolbar">
-        <input v-model="keyword" class="deadlink-search ui-input" type="text" :placeholder="$t('deadLinkSearchPlaceholder')" />
-      </div>
 
       <div v-if="entries.length" class="deadlink-tipbar">
         {{ $t("deadLinkNewbieGuide") }}
@@ -343,31 +341,12 @@ const fmtTime = (ts: number) => {
 .st-protected { color: #2080f0; }
 .st-ok { color: var(--accent-color); }
 
-.deadlink-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 14px;
-  flex-wrap: wrap;
-}
 .filter-chips {
   display: flex;
   gap: 5px;
 }
 .dark
 .dark
-.deadlink-search {
-  flex: 1;
-  min-width: 150px;
-  
-  
-  
-  
-  
-  color: inherit;
-  height: 23px;
-  box-sizing: 
-}
 .deadlink-batchbar {
   display: flex;
   gap: 6px;
@@ -415,4 +394,13 @@ const fmtTime = (ts: number) => {
   line-height: 1.6;
 }
 
+
+/* 顶条右端搜索框：与首页 topbar-search 同语义（第一行右侧） */
+.title-search {
+  margin-left: auto;
+  width: 210px;
+  height: 22px;
+  font-weight: 400;
+  flex: none;
+}
 </style>
