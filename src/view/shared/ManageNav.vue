@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 管理家族导航按钮簇：首页两行式头部右侧的同款切换器。
-// 当前页自身按钮隐去；回收站带数量徽标；子页第四颗为"回到书签页"。
+// 全部入口常显，当前页以选中态呈现；回收站带数量徽标。
 // 子页本身只在完整标签页中打开，路由原地切换即可（不新开标签）
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -32,8 +32,9 @@ const items = computed(() => {
         : t("recycleBinEntry")
     }
   ];
-  // 当前页自身按钮隐去——身在其中的页签没有点击意义
-  return all.filter(it => it.path !== route.path);
+  // 全部展示：当前页以选中态呈现（点击本就是空操作），
+  // 用户能看到完整的导航结构而非缺一颗
+  return all;
 });
 
 const go = (path: string) => {
@@ -43,7 +44,7 @@ const go = (path: string) => {
 
 <template>
   <div class="manage-nav">
-    <button v-for="it in items" :key="it.path" class="ui-btn" type="button" @click="go(it.path)">
+    <button v-for="it in items" :key="it.path" class="ui-btn" :class="{ active: it.path === route.path }" type="button" @click="go(it.path)">
       {{ it.label }}
     </button>
   </div>

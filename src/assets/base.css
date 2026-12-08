@@ -277,6 +277,13 @@ html[data-window-size-mode="large"] #widthContainer {
   white-space: nowrap;
 }
 .ui-chip:hover { background: var(--panel-hover-color); }
+.ui-btn.active {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+  background: var(--accent-soft-color);
+  cursor: default;
+}
+
 .ui-chip.active {
   border-color: var(--accent-color);
   color: var(--accent-color);
