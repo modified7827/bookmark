@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import {provide, ref} from "vue";
+  import {nextTick, provide, ref, watch} from "vue";
   import {PROVIDE_LAYOUT_CONTEXT_MENU_FUNCTION_SET} from "@/util/constants";
   import {useSettingStore} from "@/store/settingStore";
   import {messageStatus, showMessage} from "@/util/useMessage";
@@ -20,6 +20,28 @@
   let contextMenuFun: any = ref(() => {
   });
 
+  // toast 定位策略：首页时精确覆盖搜索输入框区域（用户整理/拖拽操作与打字互斥，
+  // 输入框是标题行唯一可复用的区域）；无搜索框的子页退化为标题行右侧浮条。
+  const toastStyle = ref<Record<string, string>>({});
+  watch(() => status.messageShow, async (showing) => {
+    if (!showing) {
+      return;
+    }
+    await nextTick();
+    const searchBox = document.querySelector<HTMLElement>(".quick-search-box");
+    if (searchBox) {
+      const rect = searchBox.getBoundingClientRect();
+      toastStyle.value = {
+        left: rect.left + "px",
+        top: rect.top + "px",
+        width: rect.width + "px",
+        height: rect.height + "px"
+      };
+    } else {
+      toastStyle.value = {};
+    }
+  });
+
 </script>
 
 <template>
@@ -30,7 +52,7 @@
       <div class="app-shell-bar fixed border-b top-0 z-20 h-8 w-full">
         <div
             v-if="status.messageShow"
-            class="app-shell-message flex items-center justify-center">
+            class="app-shell-message flex items-center justify-center" :class="{ 'fallback-pos': !toastStyle.left }" :style="toastStyle">
           <div class="font-bold whitespace-normal break-all text-center">
             {{ status.message }}
           </div>
@@ -64,21 +86,31 @@
   box-shadow: 0 -1px 3px var(--shadow-color);
 }
 
-/* toast 浮在标题栏下方的内容区顶部，小药丸形态——
-   不再铺满标题栏，避免遮盖标题与搜索框（窄窗口下尤甚） */
+/* toast 复用搜索输入框区域：js 测量输入框矩形后精确覆盖（fixed 定位）；
+   无搜索框时 fallback 到标题行右侧。全程不遮标题、不遮第二行与内容区 */
 .app-shell-message {
   position: fixed;
-  top: 38px;
-  left: 50%;
-  transform: translateX(-50%);
   z-index: 30;
-  max-width: min(80%, 420px);
-  padding: 5px 14px;
-  border-radius: 8px;
-  background: var(--accent-soft-color);
+  padding: 0 10px;
+  border-radius: 7px;
+  /* 背景须接近不透明：alpha 过低时输入框占位符会透出来，显得残破 */
+  background: color-mix(in srgb, var(--accent-color) 14%, var(--panel-color));
   color: var(--accent-color);
-  box-shadow: 0 2px 10px var(--shadow-color);
+  box-shadow: 0 1px 6px var(--shadow-color);
   font-size: 12px;
   line-height: 1.5;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* fixed 定位相对视口而非标题栏：标题行固定在视口顶部 0-32px，
+   直接用视口坐标 4px+24px 对齐标题行内 */
+.app-shell-message.fallback-pos {
+  right: 8px;
+  top: 4px;
+  max-width: min(60%, 380px);
+  height: 24px;
+  line-height: 24px;
 }
 </style>
