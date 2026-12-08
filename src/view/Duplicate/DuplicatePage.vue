@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { PROVIDE_USE_MESSAGE_KEY } from "@/util/constants";
 import { allBookmark, updateAllBookmark } from "@/util/useAppData";
-import { collectDuplicateGroups, type DuplicateGroup } from "@/util/duplicateScan";
+import { collectDuplicateGroups, collectSuspectGroups, type DuplicateGroup } from "@/util/duplicateScan";
 import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialog";
 import { addToRecycleBin } from "@/util/recycleBin";
 
@@ -17,15 +17,20 @@ const dialog = useConfirmDialog();
 // ==================== 数据 ====================
 // 纯本地即时分析：进入页面即出结果，无需扫描、无网络请求、无权限要求
 const groups = ref<DuplicateGroup[]>([]);
+const suspectGroups = ref<DuplicateGroup[]>([]);
 const loading = ref(true);
 
 const analyze = async () => {
   loading.value = true;
   if (!Object.keys(allBookmark).length) await updateAllBookmark();
   groups.value = collectDuplicateGroups(Object.values(allBookmark));
+  // 疑似组：精确组已命中的规范化 key 不再重复出现在疑似区
+  const confirmedKeys = new Set(groups.value.map(g => g.key));
+  suspectGroups.value = collectSuspectGroups(Object.values(allBookmark), confirmedKeys);
   // 默认保留每组最早收藏者（items 已按 dateAdded 升序，第一个即最早）
   const keep: Record<string, string> = {};
   for (const g of groups.value) keep[g.key] = g.items[0].id;
+  for (const g of suspectGroups.value) keep[g.key] = g.items[0].id;
   keepMap.value = keep;
   loading.value = false;
 };
@@ -38,7 +43,9 @@ const dismissedKeys = ref<Set<string>>(new Set());
 // 声明完成后才调用——analyze 内部写 keepMap，提前调用触发 TDZ 引用错误
 analyze();
 
-const activeGroups = computed(() => groups.value.filter(g => !dismissedKeys.value.has(g.key)));
+const activeGroups = computed(() =>
+  [...groups.value, ...suspectGroups.value].filter(g => !dismissedKeys.value.has(g.key))
+);
 
 // 待清理 = 活跃组的非保留项
 const pendingIds = computed(() => {
@@ -51,7 +58,9 @@ const pendingIds = computed(() => {
   return ids;
 });
 
-const redundantTotal = computed(() => groups.value.reduce((sum, g) => sum + g.items.length - 1, 0));
+const redundantTotal = computed(() =>
+  [...groups.value, ...suspectGroups.value].reduce((sum, g) => sum + g.items.length - 1, 0)
+);
 
 const setKeep = (key: string, id: string) => {
   keepMap.value = { ...keepMap.value, [key]: id };
@@ -102,6 +111,8 @@ const cleanPending = () => {
           await chrome.bookmarks.remove(id);
         }
         message(t("dupMovedToBin", { num: ids.length }));
+        // 强制刷新书签树缓存再分析——否则被删条目从过期缓存里"复活"，看起来像没反应
+        await updateAllBookmark();
         await analyze();
       } catch (e) {
         message(t("deleteFailed"));
@@ -129,7 +140,7 @@ const openRecycleBinPage = () => {
         </div>
         <p class="dup-desc">{{ $t("dupDesc") }}</p>
         <div class="dup-stats" v-if="!loading && groups.length">
-          {{ $t("dupStats", { groups: groups.length, redundant: redundantTotal }) }}
+          {{ $t("dupStats", { groups: groups.length, redundant: redundantTotal }) }}<template v-if="suspectGroups.length"> · {{ $t("dupSuspectCount", { num: suspectGroups.length }) }}</template>
           <span class="dup-links">
             <a @click="openDeadLinkPage">{{ $t("deadLinkEntry") }} →</a>
             <a @click="openRecycleBinPage">{{ $t("recycleBinEntry") }} →</a>
@@ -165,11 +176,46 @@ const openRecycleBinPage = () => {
             <span class="radio-dot" :class="{ on: keepMap[g.key] === item.id }"></span>
           </button>
           <span v-if="keepMap[g.key] === item.id" class="dup-keep-chip">{{ $t("dupKeep") }}</span>
-          <span class="dup-row-title" @click="openEntry(item.url)">{{ item.title || item.url }}</span>
+          <span class="dup-row-main">
+            <span class="dup-row-title" @click="openEntry(item.url)">{{ item.title || item.url }}</span>
+            <span class="dup-row-url" :title="item.url">{{ item.url }}</span>
+          </span>
           <span class="dup-row-path">{{ item.pathText }}</span>
           <span class="dup-row-date">{{ fmtDate(item.dateAdded) }}</span>
         </div>
       </div>
+      <template v-if="!loading && suspectGroups.length">
+        <div class="dup-suspect-head">
+          <span class="dup-suspect-title">{{ $t("dupSuspectTitle") }}</span>
+          <span class="dup-suspect-desc">{{ $t("dupSuspectDesc") }}</span>
+        </div>
+        <div v-for="g in suspectGroups" :key="g.key" class="dup-group suspect" :class="{ dismissed: dismissedKeys.has(g.key) }">
+          <div class="dup-group-head">
+            <img class="dup-favicon" :src="faviconURL(g.items[0].url)" alt="" />
+            <span class="dup-group-url" :title="g.key">{{ g.key.split("/")[0] }}</span>
+            <span class="dup-group-count">{{ $t("dupGroupCount", { num: g.items.length }) }}</span>
+            <button v-if="!dismissedKeys.has(g.key)" class="dup-btn ghost small" type="button" @click="dismissGroup(g.key)">
+              {{ $t("dupDismiss") }}
+            </button>
+            <button v-else class="dup-btn ghost small" type="button" @click="restoreGroup(g.key)">
+              {{ $t("dupRestore") }}
+            </button>
+          </div>
+          <div v-for="item in g.items" :key="item.id" class="dup-row"
+               :class="{ keeper: keepMap[g.key] === item.id, redundant: keepMap[g.key] !== item.id && !dismissedKeys.has(g.key) }">
+            <button class="dup-keep-radio" type="button" :title="$t('dupKeepThis')" @click="setKeep(g.key, item.id)">
+              <span class="radio-dot" :class="{ on: keepMap[g.key] === item.id }"></span>
+            </button>
+            <span v-if="keepMap[g.key] === item.id" class="dup-keep-chip">{{ $t("dupKeep") }}</span>
+            <span class="dup-row-main">
+              <span class="dup-row-title" @click="openEntry(item.url)">{{ item.title || item.url }}</span>
+              <span class="dup-row-url" :title="item.url">{{ item.url }}</span>
+            </span>
+            <span class="dup-row-path">{{ item.pathText }}</span>
+            <span class="dup-row-date">{{ fmtDate(item.dateAdded) }}</span>
+          </div>
+        </div>
+      </template>
     </div>
   </DefaultLayout>
 </template>
@@ -284,14 +330,36 @@ const openRecycleBinPage = () => {
   padding: 0 8px;
   line-height: 18px;
 }
-.dup-row-title {
+.dup-row-main {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dup-row-title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
+  width: fit-content;
+  max-width: 100%;
 }
+.dup-row-url {
+  font-size: 11px;
+  opacity: .45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dup-suspect-head {
+  margin: 20px 0 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.dup-suspect-title { font-size: 15px; font-weight: 600; }
+.dup-suspect-desc { font-size: 12px; opacity: .6; }
+.dup-group.suspect { border-style: dashed; }
 .dup-row-title:hover { color: #18a058; }
 .dup-row-path {
   flex: none;
