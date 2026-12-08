@@ -1,0 +1,326 @@
+<script setup lang="ts">
+import DefaultLayout from "@/layout/DefaultLayout.vue";
+import { computed, inject, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
+import { PROVIDE_USE_MESSAGE_KEY } from "@/util/constants";
+import { allBookmark, updateAllBookmark } from "@/util/useAppData";
+import { collectDuplicateGroups, type DuplicateGroup } from "@/util/duplicateScan";
+import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialog";
+import { addToRecycleBin } from "@/util/recycleBin";
+
+const { t } = useI18n();
+const router = useRouter();
+const message = inject(PROVIDE_USE_MESSAGE_KEY) as (msg: string) => void;
+const dialog = useConfirmDialog();
+
+// ==================== 数据 ====================
+// 纯本地即时分析：进入页面即出结果，无需扫描、无网络请求、无权限要求
+const groups = ref<DuplicateGroup[]>([]);
+const loading = ref(true);
+
+const analyze = async () => {
+  loading.value = true;
+  if (!Object.keys(allBookmark).length) await updateAllBookmark();
+  groups.value = collectDuplicateGroups(Object.values(allBookmark));
+  // 默认保留每组最早收藏者（items 已按 dateAdded 升序，第一个即最早）
+  const keep: Record<string, string> = {};
+  for (const g of groups.value) keep[g.key] = g.items[0].id;
+  keepMap.value = keep;
+  loading.value = false;
+};
+
+// ==================== 保留选择 ====================
+// 每组选一个"正主"保留，其余进回收站；忽略组不参与清理
+const keepMap = ref<Record<string, string>>({});
+const dismissedKeys = ref<Set<string>>(new Set());
+
+// 声明完成后才调用——analyze 内部写 keepMap，提前调用触发 TDZ 引用错误
+analyze();
+
+const activeGroups = computed(() => groups.value.filter(g => !dismissedKeys.value.has(g.key)));
+
+// 待清理 = 活跃组的非保留项
+const pendingIds = computed(() => {
+  const ids: string[] = [];
+  for (const g of activeGroups.value) {
+    for (const item of g.items) {
+      if (item.id !== keepMap.value[g.key]) ids.push(item.id);
+    }
+  }
+  return ids;
+});
+
+const redundantTotal = computed(() => groups.value.reduce((sum, g) => sum + g.items.length - 1, 0));
+
+const setKeep = (key: string, id: string) => {
+  keepMap.value = { ...keepMap.value, [key]: id };
+};
+
+const dismissGroup = (key: string) => {
+  dismissedKeys.value.add(key);
+  dismissedKeys.value = new Set(dismissedKeys.value);
+};
+
+const restoreGroup = (key: string) => {
+  dismissedKeys.value.delete(key);
+  dismissedKeys.value = new Set(dismissedKeys.value);
+};
+
+// ==================== 行操作 ====================
+const openEntry = (url: string) => {
+  chrome.tabs.create({ url, active: true });
+};
+
+const faviconURL = (url: string) => {
+  const u = new URL(chrome.runtime.getURL("/_favicon/"));
+  u.searchParams.set("pageUrl", url);
+  u.searchParams.set("size", "32");
+  return u.toString();
+};
+
+const fmtDate = (ts?: number) => {
+  if (!ts) return "";
+  const d = new Date(ts);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+// ==================== 批量清理 ====================
+const cleanPending = () => {
+  const ids = pendingIds.value;
+  if (!ids.length) return;
+  dialog.create({
+    title: t("dupCleanConfirmTitle"),
+    content: () => t("dupCleanConfirm", { num: ids.length }),
+    async onOk() {
+      try {
+        if (!Object.keys(allBookmark).length) await updateAllBookmark();
+        const nodes = ids.map(id => allBookmark[id]).filter(Boolean);
+        await addToRecycleBin(nodes, "duplicate");
+        for (const id of ids) {
+          await chrome.bookmarks.remove(id);
+        }
+        message(t("dupMovedToBin", { num: ids.length }));
+        await analyze();
+      } catch (e) {
+        message(t("deleteFailed"));
+      }
+    }
+  });
+};
+
+const goHome = () => router.push("/");
+const openDeadLinkPage = () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/deadlinks"), active: true });
+};
+const openRecycleBinPage = () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/recyclebin"), active: true });
+};
+</script>
+
+<template>
+  <DefaultLayout>
+    <div class="dup-page">
+      <header class="dup-head">
+        <div class="dup-title-row">
+          <span class="dup-title">{{ $t("dupTitle") }}</span>
+          <button class="dup-btn ghost" type="button" @click="goHome">{{ $t("deadLinkBackHome") }}</button>
+        </div>
+        <p class="dup-desc">{{ $t("dupDesc") }}</p>
+        <div class="dup-stats" v-if="!loading && groups.length">
+          {{ $t("dupStats", { groups: groups.length, redundant: redundantTotal }) }}
+          <span class="dup-links">
+            <a @click="openDeadLinkPage">{{ $t("deadLinkEntry") }} →</a>
+            <a @click="openRecycleBinPage">{{ $t("recycleBinEntry") }} →</a>
+          </span>
+        </div>
+      </header>
+
+      <div v-if="!loading && groups.length" class="dup-batchbar">
+        <button class="dup-btn danger" type="button" :disabled="!pendingIds.length" @click="cleanPending">
+          {{ $t("dupCleanButton", { num: pendingIds.length }) }}
+        </button>
+        <span class="dup-tip">{{ $t("dupTip") }}</span>
+      </div>
+
+      <div v-if="loading" class="dup-empty">{{ $t("dupAnalyzing") }}</div>
+      <div v-else-if="!groups.length" class="dup-empty">{{ $t("dupEmpty") }}</div>
+
+      <div v-for="g in groups" :key="g.key" class="dup-group" :class="{ dismissed: dismissedKeys.has(g.key) }">
+        <div class="dup-group-head">
+          <img class="dup-favicon" :src="faviconURL(g.items[0].url)" alt="" />
+          <span class="dup-group-url" :title="g.key">{{ g.key.split("/")[0] }}</span>
+          <span class="dup-group-count">{{ $t("dupGroupCount", { num: g.items.length }) }}</span>
+          <button v-if="!dismissedKeys.has(g.key)" class="dup-btn ghost small" type="button" @click="dismissGroup(g.key)">
+            {{ $t("dupDismiss") }}
+          </button>
+          <button v-else class="dup-btn ghost small" type="button" @click="restoreGroup(g.key)">
+            {{ $t("dupRestore") }}
+          </button>
+        </div>
+        <div v-for="item in g.items" :key="item.id" class="dup-row"
+             :class="{ keeper: keepMap[g.key] === item.id, redundant: keepMap[g.key] !== item.id && !dismissedKeys.has(g.key) }">
+          <button class="dup-keep-radio" type="button" :title="$t('dupKeepThis')" @click="setKeep(g.key, item.id)">
+            <span class="radio-dot" :class="{ on: keepMap[g.key] === item.id }"></span>
+          </button>
+          <span v-if="keepMap[g.key] === item.id" class="dup-keep-chip">{{ $t("dupKeep") }}</span>
+          <span class="dup-row-title" @click="openEntry(item.url)">{{ item.title || item.url }}</span>
+          <span class="dup-row-path">{{ item.pathText }}</span>
+          <span class="dup-row-date">{{ fmtDate(item.dateAdded) }}</span>
+        </div>
+      </div>
+    </div>
+  </DefaultLayout>
+</template>
+
+<style scoped>
+.dup-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+.dup-head { margin-bottom: 16px; }
+.dup-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dup-title { font-size: 20px; font-weight: 600; }
+.dup-desc {
+  opacity: .8;
+  font-size: 13px;
+  margin: 8px 0;
+}
+.dup-stats {
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.dup-links { display: inline-flex; gap: 12px; }
+.dup-links a {
+  color: #18a058;
+  cursor: pointer;
+  font-size: 13px;
+}
+.dup-batchbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(128, 128, 128, .18);
+  margin-bottom: 12px;
+}
+.dup-tip { font-size: 12px; opacity: .65; }
+.dup-empty {
+  text-align: center;
+  padding: 60px 0;
+  opacity: .6;
+  font-size: 14px;
+}
+.dup-group {
+  border: 1px solid rgba(128, 128, 128, .18);
+  border-radius: 10px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.dup-group.dismissed { opacity: .45; }
+.dup-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(128, 128, 128, .07);
+}
+.dup-favicon { width: 16px; height: 16px; border-radius: 3px; }
+.dup-group-url {
+  font-weight: 600;
+  font-size: 13px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dup-group-count { font-size: 12px; opacity: .6; }
+.dup-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-top: 1px solid rgba(128, 128, 128, .1);
+  font-size: 13px;
+}
+.dup-row.redundant { background: rgba(220, 38, 38, .04); }
+.dup-row.keeper { background: rgba(24, 160, 88, .05); }
+.dup-keep-radio {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  flex: none;
+}
+.radio-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(128, 128, 128, .5);
+  vertical-align: middle;
+}
+.radio-dot.on {
+  border-color: #18a058;
+  background: #18a058;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.dup-keep-chip {
+  flex: none;
+  font-size: 11px;
+  color: #18a058;
+  border: 1px solid rgba(24, 160, 88, .4);
+  border-radius: 999px;
+  padding: 0 8px;
+  line-height: 18px;
+}
+.dup-row-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dup-row-title:hover { color: #18a058; }
+.dup-row-path {
+  flex: none;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  opacity: .55;
+}
+.dup-row-date { flex: none; font-size: 12px; opacity: .45; }
+.dup-btn {
+  border: 1px solid rgba(128, 128, 128, .3);
+  background: transparent;
+  border-radius: 6px;
+  padding: 5px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  color: inherit;
+}
+.dup-btn:hover { border-color: #18a058; color: #18a058; }
+.dup-btn.small { padding: 2px 10px; font-size: 12px; }
+.dup-btn.ghost { border-color: transparent; opacity: .7; }
+.dup-btn.ghost:hover { opacity: 1; }
+.dup-btn.danger {
+  background: #d03050;
+  border-color: #d03050;
+  color: #fff;
+}
+.dup-btn.danger:hover { background: #b62a46; color: #fff; }
+.dup-btn:disabled { opacity: .4; cursor: not-allowed; }
+</style>

@@ -30,7 +30,7 @@ const loadBin = async () => {
 loadBin();
 
 // 来源筛选：全部 / 手动删除 / 死链删除
-const sourceFilter = ref<"all" | "manual" | "deadlink" | "ai">("all");
+const sourceFilter = ref<"all" | "manual" | "deadlink" | "ai" | "duplicate">("all");
 const visibleEntries = computed(() => {
   if (sourceFilter.value === "all") return entries.value;
   return entries.value.filter(e => (e.source ?? "manual") === sourceFilter.value);
@@ -173,6 +173,9 @@ const goHome = () => router.push("/");
           <button class="filter-chip" :class="{ active: sourceFilter === 'deadlink' }" type="button" @click="sourceFilter = 'deadlink'">
             {{ $t("recycleBinSourceDeadlink") }}（{{ entries.filter(e => e.source === 'deadlink').length }}）
           </button>
+          <button class="filter-chip" :class="{ active: sourceFilter === 'duplicate' }" type="button" @click="sourceFilter = 'duplicate'">
+            {{ $t("recycleBinSourceDuplicate") }}（{{ entries.filter(e => e.source === 'duplicate').length }}）
+          </button>
           <button class="filter-chip" :class="{ active: sourceFilter === 'ai' }" type="button" @click="sourceFilter = 'ai'">
             {{ $t("recycleBinSourceAI") }}（{{ entries.filter(e => e.source === 'ai').length }}）
           </button>
@@ -188,6 +191,7 @@ const goHome = () => router.push("/");
           </div>
           <span v-if="e.source === 'ai'" class="source-chip ai-src">{{ $t("recycleBinSourceAI") }}</span>
           <span v-if="e.source === 'deadlink'" class="source-chip deadlink">{{ $t("recycleBinSourceDeadlink") }}<template v-if="e.reason">·{{ e.reason }}</template></span>
+          <span v-if="e.source === 'duplicate'" class="source-chip duplicate-src">{{ $t("recycleBinSourceDuplicate") }}</span>
           <span v-else class="source-chip manual">{{ $t("recycleBinSourceManual") }}</span>
           <span class="row-time">{{ fmtTime(e.deletedAt) }} · {{ relativeTime(e.deletedAt) }}</span>
           <div class="row-actions">
@@ -356,6 +360,10 @@ const goHome = () => router.push("/");
 .source-chip.deadlink {
   color: #d03050;
   border-color: rgb(208 48 80 / 40%);
+}
+.source-chip.duplicate-src {
+  color: #d97706;
+  border-color: rgb(217 119 6 / 40%);
 }
 .row-time {
   font-size: 10px;

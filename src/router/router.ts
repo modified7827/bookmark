@@ -19,6 +19,10 @@ export let router = createRouter({
         {
             path: "/recyclebin",
             component: () => import("@/view/RecycleBin/RecycleBinPage.vue")
+        },
+        {
+            path: "/duplicates",
+            component: () => import("@/view/Duplicate/DuplicatePage.vue")
         }
     ]
 });

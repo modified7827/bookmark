@@ -173,6 +173,9 @@ const deadMarkText = (entry: DeadLinkEntry) => {
 const openDeadLinkPage = () => {
   chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/deadlinks"), active: true });
 };
+const openDuplicatePage = () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/duplicates"), active: true });
+};
 const openRecycleBinPage = () => {
   chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/recyclebin"), active: true });
 };
@@ -369,6 +372,9 @@ onUnmounted(() => {
       <div class="organizer-actions">
         <button class="organizer-reset" type="button" @click="openDeadLinkPage">
           {{ $t("deadLinkEntry") }}
+        </button>
+        <button class="organizer-reset" type="button" @click="openDuplicatePage">
+          {{ $t("dupEntry") }}
         </button>
         <button class="organizer-reset" type="button" @click="openRecycleBinPage">
           {{ $t("recycleBinEntry") }}
