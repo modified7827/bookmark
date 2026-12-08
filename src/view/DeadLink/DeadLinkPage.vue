@@ -203,9 +203,6 @@ const openRecycleBin = () => {
   <DefaultLayout>
     <div class="deadlink-page">
       <header class="deadlink-head">
-        <div class="deadlink-title-row">
-          <span class="deadlink-title">{{ $t("deadLinkTitle") }}</span>
-        </div>
         <p class="deadlink-desc">{{ $t("deadLinkDesc") }}</p>
         <div class="deadlink-actions">
           <button v-if="!scanState.running" class="dead-btn primary" type="button" @click="beginScan(false)">

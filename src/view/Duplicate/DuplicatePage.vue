@@ -145,9 +145,6 @@ const openRecycleBinPage = () => {
   <DefaultLayout>
     <div class="dup-page">
       <header class="dup-head">
-        <div class="dup-title-row">
-          <span class="dup-title">{{ $t("dupTitle") }}</span>
-        </div>
         <p class="dup-desc">{{ $t("dupDesc") }}</p>
         <div class="dup-stats" v-if="scanned && !loading && groups.length">
           {{ $t("dupStats", { groups: groups.length, redundant: redundantTotal }) }}<template v-if="suspectGroups.length"> · {{ $t("dupSuspectCount", { num: suspectGroups.length }) }}</template>
@@ -241,9 +238,9 @@ const openRecycleBinPage = () => {
 
 <style scoped>
 .dup-idle {
-  margin-top: 40px;
+  margin-top: 24px;
   text-align: center;
-  padding: 40px 0 60px;
+  padding: 32px 0 48px;
 }
 .dup-idle-tip {
   margin: 0 0 16px;
@@ -251,15 +248,14 @@ const openRecycleBinPage = () => {
   color: var(--muted-text-color);
 }
 .dup-btn.primary.big {
-  padding: 8px 26px;
-  font-size: 13px;
+  padding: 4px 18px;
+  font-size: 12px;
   font-weight: 600;
   border: none;
-  border-radius: 8px;
+  border-radius: 7px;
   color: #fff;
   background: #18a058;
-  cursor: pointer;
-}
+  cursor: pointer;}
 .dup-btn.primary.big:hover {
   background: #15914e;
 }
@@ -270,9 +266,9 @@ const openRecycleBinPage = () => {
   margin-left: 8px;
 }
 .dup-page {
-  max-width: 960px;
+  max-width: 860px;
   margin: 0 auto;
-  padding: 24px 20px 60px;
+  padding: 12px 16px 40px;
 }
 .dup-head { margin-bottom: 16px; }
 .dup-title-row {
@@ -282,10 +278,10 @@ const openRecycleBinPage = () => {
 }
 .dup-title { font-size: 20px; font-weight: 600; }
 .dup-desc {
-  opacity: .8;
-  font-size: 13px;
-  margin: 8px 0;
-}
+  margin: 4px 0 8px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted-text-color);}
 .dup-stats {
   font-size: 13px;
   display: flex;
@@ -420,14 +416,14 @@ const openRecycleBinPage = () => {
 }
 .dup-row-date { flex: none; font-size: 12px; opacity: .45; }
 .dup-btn {
-  border: 1px solid rgba(128, 128, 128, .3);
+  border: 1px solid rgb(203 213 225);
   background: transparent;
-  border-radius: 6px;
-  padding: 5px 14px;
-  font-size: 13px;
-  cursor: pointer;
+  border-radius: 7px;
+  padding: 2px 10px;
+  font-size: 11px;
   color: inherit;
-}
+  cursor: pointer;
+  white-space: nowrap;}
 .dup-btn:hover { border-color: #18a058; color: #18a058; }
 .dup-btn.small { padding: 2px 10px; font-size: 12px; }
 .dup-btn.ghost { border-color: transparent; opacity: .7; }

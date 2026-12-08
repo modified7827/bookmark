@@ -190,9 +190,6 @@ const relativeTime = (ts: number) => {
   <DefaultLayout>
     <div class="recyclebin-page">
       <header class="bin-head-block">
-        <div class="bin-title-row">
-          <span class="bin-page-title">{{ $t("recycleBinTitle", { num: entries.length }) }}</span>
-        </div>
         <p class="bin-desc">{{ $t("recycleBinDesc") }}</p>
         <p v-if="entries.length" class="bin-warning">{{ $t("recycleBinDataLossWarning") }}</p>
 
