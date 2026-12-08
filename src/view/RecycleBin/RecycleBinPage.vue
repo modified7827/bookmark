@@ -2,7 +2,7 @@
 // 全局回收站页：所有删除（手动/死链）的归宿。恢复按原始路径重建文件夹放回
 import DefaultLayout from "@/layout/DefaultLayout.vue";
 import ManageNav from "@/view/shared/ManageNav.vue";
-import { computed, ref } from "vue";
+import { computed, ref, watch} from "vue";
 import { useI18n } from "vue-i18n";
 import { useMessage } from "@/util/useMessage";
 import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialog";
@@ -23,9 +23,11 @@ const dialog = useConfirmDialog();
 // ==================== 数据 ====================
 const entries = ref<RecycleBinEntry[]>([]);
 const loadBin = async () => {
-  recycleBinVersion.value; // 模块级 ref 依赖：其他页面删除入站后本页刷新
   entries.value = await listRecycleBin();
 };
+// 版本号监听才是真响应式——裸调用 .value 无依赖跟踪（历史 bug：
+// 重复页清理后跳转过来，写入若晚于挂载完成，列表永远停在空态）
+watch(recycleBinVersion, loadBin);
 loadBin();
 
 // 来源筛选：全部 / 手动删除 / 死链删除
