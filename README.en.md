@@ -8,7 +8,7 @@ Edge Extension: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/add
 
 ## Overview
 
-A bookmark-bar style extension that lets your browser (Edge/Chrome) surface far more bookmarks than the native bar.
+A bookmark-bar style extension that lets Microsoft Edge surface far more bookmarks than the native bar.
 
 This project is a fork of [X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark](https://github.com/X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark), developed **with the original author's permission**. Our sincere thanks for the generous open-source work.
 
@@ -37,7 +37,7 @@ A systematic rebuild around *organizing* and *instant reach*:
 
 The default shortcut `Ctrl+Shift+Y` (`Command+Shift+Y` on Mac) opens the popup with the search box **already focused** — press, type, Enter. This is the most efficient way to use the extension.
 
-Head to `edge://extensions/shortcuts` (or `chrome://extensions/shortcuts` in Chrome) and bind it to whatever feels natural. Once it becomes muscle memory, reaching any bookmark takes two seconds without touching the mouse: shortcut → type → Enter.
+Head to `edge://extensions/shortcuts` and bind it to whatever feels natural. Once it becomes muscle memory, reaching any bookmark takes two seconds without touching the mouse: shortcut → type → Enter.
 
 ## Changelog
 

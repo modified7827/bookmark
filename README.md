@@ -8,7 +8,7 @@ Edge Extension：[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/ad
 
 ## 概述
 
-模拟书签栏，让浏览器（edge/chrome）可以显示更多的书签。
+模拟书签栏，让 Edge 浏览器可以显示更多的书签。
 
 本项目基于原作者 [X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark](https://github.com/X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark) 二次开发，**已获得原作者源码授权**，在此诚挚感谢原作者的无私分享与许可。
 
@@ -37,7 +37,7 @@ Edge Extension：[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/ad
 
 扩展默认快捷键 `Ctrl+Shift+Y`（Mac：`Command+Shift+Y`）唤起弹窗并**自动聚焦搜索框**——按下即搜、回车直达，这是本扩展最高效的使用方式。
 
-建议前往 `edge://extensions/shortcuts`（Chrome 为 `chrome://extensions/shortcuts`）把快捷键改成你最顺手的组合。肌肉记忆形成后，找书签全程无需鼠标：快捷键唤起 → 输入关键词 → 回车打开，两秒完成。
+建议前往 `edge://extensions/shortcuts` 把快捷键改成你最顺手的组合。肌肉记忆形成后，找书签全程无需鼠标：快捷键唤起 → 输入关键词 → 回车打开，两秒完成。
 
 ## 更新记录
 
