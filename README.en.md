@@ -29,9 +29,10 @@ A systematic rebuild around *organizing* and *instant reach*:
 - **Fast search loop**: the search box is auto-focused on open; fuzzy matching across titles, folder paths, groups, URLs and domains (multi-keyword AND); `↑/↓` to navigate, `Enter` to open, `Esc` to go back
 - **Multi-select batch operations**: right-click to multi-select — checkmark circles appear at row tails, and each card header offers select-all/deselect-all
 - **Dead link detection**: scan every bookmark on a full-page dashboard with a three-way classification to avoid false positives — only 404/410 counts as confirmed dead and can be batch-cleaned; sites behind Cloudflare, login walls, or merely slow are marked "inconclusive" and never mislabeled; results are cached incrementally so re-scans only check stale entries; filter by status code with inline search
-- **Global recycle bin**: every deletion (context menu, dead link cleanup) goes to the bin first — completely invisible in the browser's bookmark manager; restore to the original path with one click, purge manually when sure; entries carry source badges with reasons (404 etc.), source filters, and manual clearing of entries older than N days
+- **Duplicate bookmark detection**: runs only when you press "Start scan", pure local analysis; exact and suspect duplicates are shown separately with full URLs, pick the keeper per group, batch-clean into the recycle bin with restore support
+- **Global recycle bin**: every deletion (context menu, dead link cleanup) goes to the bin first — completely invisible in the browser's bookmark manager; restore to the original path with one click, purge manually when sure; entries carry source badges with reasons (404 etc.), source filters, batch restore/purge, manual clearing of entries older than N days, and a live item count on the nav button
 - **Two window sizes**: standard 520px / large 800px, or organize everything in a full-page tab
-- Visual refresh: consistent radius, soft borders, accent highlight system, light & dark themes
+- Visual refresh: home and every management page share one page frame and one control spec (buttons/switches/sliders/tags/chips), consistent in light & dark themes; the third-party UI library was removed, roughly halving script size
 
 ## Highly recommended: set your own shortcut
 
