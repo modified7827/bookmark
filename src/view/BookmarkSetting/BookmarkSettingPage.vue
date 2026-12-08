@@ -449,7 +449,7 @@ const resetIcon = () => {
       <div class="py-2">
         <div class="mb-1">{{ t("aiServiceSection") }}</div>
         <div class="flex items-center mb-1">
-           <UiSwitch class="mr-2" :model-value="settingStore.aiServiceEnabled" @update:model-value="(v: boolean) => { settingStore.aiServiceEnabled = v; toggleAiService(v); }" :checked-text="t('enable')" :unchecked-text="t('disable')" />
+           <UiSwitch class="mr-2" :model-value="settingStore.aiServiceEnabled" @update:model-value="(v: boolean) => { settingStore.aiServiceEnabled = v; toggleAiService(v); }" :checked-text="t('swAiServiceSectionOn')" :unchecked-text="t('swAiServiceSectionOff')" />
         </div>
         <template v-if="settingStore.aiServiceEnabled">
           <div class="flex items-center gap-2 mb-1">
@@ -482,19 +482,19 @@ const resetIcon = () => {
       <div class="py-2">
         <div class="mb-1">{{ t("settingEnableAnimation") }}</div>
         <div class="flex items-center">
-          <UiSwitch class="mr-2" v-model="settingStore.enableAnimation" :checked-text="t('enable')" :unchecked-text="t('disable')" />
+          <UiSwitch class="mr-2" v-model="settingStore.enableAnimation" :checked-text="t('swSettingEnableAnimationOn')" :unchecked-text="t('swSettingEnableAnimationOff')" />
         </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingFixedHeight") }}</div>
         <div class="flex items-center">
-          <UiSwitch class="mr-2" v-model="settingStore.fixedHeight" :checked-text="t('enable')" :unchecked-text="t('disable')" />
+          <UiSwitch class="mr-2" v-model="settingStore.fixedHeight" :checked-text="t('swSettingFixedHeightOn')" :unchecked-text="t('swSettingFixedHeightOff')" />
         </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingWindowSizeMode") }}</div>
         <div class="flex items-center">
-          <UiSwitch class="mr-2" v-model="largeWindowMode" :checked-text="t('enable')" :unchecked-text="t('disable')" />
+          <UiSwitch class="mr-2" v-model="largeWindowMode" :checked-text="t('swSettingWindowSizeModeOn')" :unchecked-text="t('swSettingWindowSizeModeOff')" />
         </div>
       </div>
       <div class="py-2">
@@ -527,44 +527,44 @@ const resetIcon = () => {
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingShowTopUsedCard") }}</div>
-        <UiSwitch  v-model="settingStore.organizerShowTopUsedCard" :checked-text="t('enable')" :unchecked-text="t('disable')" />
+        <UiSwitch  v-model="settingStore.organizerShowTopUsedCard" :checked-text="t('swSettingShowTopUsedCardOn')" :unchecked-text="t('swSettingShowTopUsedCardOff')" />
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingShowRecentCard") }}</div>
-        <UiSwitch  v-model="settingStore.organizerShowRecentCard" :checked-text="t('enable')" :unchecked-text="t('disable')" />
+        <UiSwitch  v-model="settingStore.organizerShowRecentCard" :checked-text="t('swSettingShowRecentCardOn')" :unchecked-text="t('swSettingShowRecentCardOff')" />
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingOrganizerSortFrequency") }}</div>
-        <UiSwitch  v-model="settingStore.organizerSortByFrequency" :checked-text="t('enable')" :unchecked-text="t('disable')" />
+        <UiSwitch  v-model="settingStore.organizerSortByFrequency" :checked-text="t('swSettingOrganizerSortFrequencyOn')" :unchecked-text="t('swSettingOrganizerSortFrequencyOff')" />
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingOrganizerSortRecent") }}</div>
-        <UiSwitch  v-model="settingStore.organizerSortByRecent" :checked-text="t('enable')" :unchecked-text="t('disable')" />
+        <UiSwitch  v-model="settingStore.organizerSortByRecent" :checked-text="t('swSettingOrganizerSortRecentOn')" :unchecked-text="t('swSettingOrganizerSortRecentOff')" />
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingRecycleBinBadge") }}</div>
-        <UiSwitch  v-model="settingStore.showRecycleBinBadge" :checked-text="t('enable')" :unchecked-text="t('disable')" />
+        <UiSwitch  v-model="settingStore.showRecycleBinBadge" :checked-text="t('swSettingRecycleBinBadgeOn')" :unchecked-text="t('swSettingRecycleBinBadgeOff')" />
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingShowWorkspace") }}</div>
-        <UiSwitch  v-model="settingStore.showWorkspaceGroups" :checked-text="t('enable')" :unchecked-text="t('disable')" />
+        <UiSwitch  v-model="settingStore.showWorkspaceGroups" :checked-text="t('swSettingShowWorkspaceOn')" :unchecked-text="t('swSettingShowWorkspaceOff')" />
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("hiddenScrollbar") }}</div>
         <div class="flex items-center">
-          <UiSwitch class="mr-2" v-model="settingStore.hiddenScrollBar" :checked-text="t('enable')" :unchecked-text="t('disable')" />
+          <UiSwitch class="mr-2" v-model="settingStore.hiddenScrollBar" :checked-text="t('swHiddenScrollbarOn')" :unchecked-text="t('swHiddenScrollbarOff')" />
         </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("rightClickMenu") }}</div>
         <div class="flex items-center">
-          <UiSwitch class="mr-2" v-model="settingStore.rightClickMenu" :checked-text="t('enable')" :unchecked-text="t('disable')" />
+          <UiSwitch class="mr-2" v-model="settingStore.rightClickMenu" :checked-text="t('swRightClickMenuOn')" :unchecked-text="t('swRightClickMenuOff')" />
         </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingFrequently") }}</div>
         <div class="flex items-center">
-          <UiSwitch class="mr-2" v-model="settingStore.enableFrequentlyUsedBookmarks" :checked-text="t('enable')" :unchecked-text="t('disable')" />
+          <UiSwitch class="mr-2" v-model="settingStore.enableFrequentlyUsedBookmarks" :checked-text="t('swSettingFrequentlyOn')" :unchecked-text="t('swSettingFrequentlyOff')" />
           <button type="button" class="ui-btn danger" @click="resetFrequentlyBookmark">
             {{ t("settingFrequentlyEmpty") }}
           </button>
@@ -573,7 +573,7 @@ const resetIcon = () => {
       <div class="py-2">
         <div class="mb-1">{{ t("settingMiddleMouse") }}</div>
         <div class="flex items-center">
-          <UiSwitch class="mr-2" v-model="settingStore.middleMouseBackgroundOpen" :checked-text="t('enable')" :unchecked-text="t('disable')" />
+          <UiSwitch class="mr-2" v-model="settingStore.middleMouseBackgroundOpen" :checked-text="t('swSettingMiddleMouseOn')" :unchecked-text="t('swSettingMiddleMouseOff')" />
         </div>
       </div>
       <div class="py-2">

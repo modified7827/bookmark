@@ -373,8 +373,8 @@ textarea.ui-input { height: auto; padding: 6px 9px; }
   transition: left .18s;
 }
 .ui-switch.on .ui-switch-knob { left: calc(100% - 19px); }
-.ui-switch-wrap { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
-.ui-switch-label { font-size: 11px; color: var(--muted-text-color); line-height: 1; }
+.ui-switch-wrap { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; max-width: 100%; }
+.ui-switch-label { font-size: 11px; color: var(--muted-text-color); line-height: 1.4; }
 .ui-switch.on + .ui-switch-label, .ui-switch-wrap:has(.ui-switch.on) .ui-switch-label { color: var(--accent-color); }
 
 /* —— 滑块（ui-slider，原生 range 美化） —— */
