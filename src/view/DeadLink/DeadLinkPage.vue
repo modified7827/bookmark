@@ -240,7 +240,7 @@ const fmtTime = (ts: number) => {
       </header>
 
 
-      <div v-if="entries.length" class="deadlink-tipbar">
+      <div v-if="entries.length" class="ui-tipbar">
         {{ $t("deadLinkNewbieGuide") }}
       </div>
 
@@ -357,15 +357,6 @@ const fmtTime = (ts: number) => {
 }
 
 /* 小白提醒条：醒目但不刺眼 */
-.deadlink-tipbar {
-  margin-top: 8px;
-  padding: 6px 10px;
-  border-radius: 7px;
-  background: var(--accent-soft-color);
-  color: var(--accent-color);
-  font-size: 11px;
-  line-height: 1.6;
-}
 
 
 /* 顶条右端搜索框：与首页 topbar-search 同语义（第一行右侧） */

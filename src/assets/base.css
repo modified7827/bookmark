@@ -506,14 +506,12 @@ input[type="number"].ui-input { width: 7rem; }
   gap: 7px;
   white-space: nowrap;
 }
-.page-stats > span:not(.page-hint) {
+.page-stats > span {
   padding: 3px 7px;
   border: 1px solid var(--border-color);
   border-radius: 999px;
   background: var(--panel-soft-color);
 }
-.page-hint { overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 839px) { .page-hint { display: none; } }
 .page-actions {
   flex: 0 0 auto;
   display: flex;
@@ -532,3 +530,14 @@ input[type="number"].ui-input { width: 7rem; }
 }
 .dark .page-scroller { background: rgb(255 255 255 / 3%); }
 .page-body { max-width: 860px; margin: 0 auto; padding: 10px 12px 16px; box-sizing: border-box; }
+
+/* —— 提示条（操作引导类浅色提示，内容区顶部使用） —— */
+.ui-tipbar {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--accent-soft-color);
+  color: var(--accent-color);
+  font-size: 11px;
+  line-height: 1.6;
+}

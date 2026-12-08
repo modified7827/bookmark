@@ -342,3 +342,6 @@
 
 /* 死链徽标：404 等状态码小芯片 */
 .dead-mark { margin-left: 4px; }
+
+/* 拖拽提示条：与瀑布流卡片左缘对齐 */
+.organizer-tipbar { margin: 10px 10px 0; }

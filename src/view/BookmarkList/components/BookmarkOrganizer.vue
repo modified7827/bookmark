@@ -382,7 +382,6 @@ onUnmounted(() => {
     <template #stats>
       <span>{{ $t("organizerStatsFolders", { num: orderedGroups.length - specialCards.length }) }}</span>
       <span>{{ $t("organizerStatsBookmarks", { num: bookmarkTotal }) }}</span>
-      <span class="page-hint">{{ $t("organizerHint") }}</span>
     </template>
     <template #actions>
       <button class="ui-btn" type="button" @click="openDeadLinkPage">{{ $t("deadLinkEntry") }}</button>
@@ -392,6 +391,7 @@ onUnmounted(() => {
     </template>
     <div v-if="orderedGroups.length === 0" class="organizer-empty-page">{{ $t("emptyMessage") }}</div>
     <template v-else>
+      <div class="ui-tipbar organizer-tipbar">{{ $t("organizerHint") }}</div>
       <div class="organizer-masonry">
         <div v-for="(col, colIdx) in masonryColumns" :key="colIdx" class="masonry-col">
         <article v-for="group in col" :key="group.id" class="group-card"
