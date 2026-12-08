@@ -600,6 +600,13 @@ const links = reactive([
         </n-switch>
       </div>
       <div class="py-2">
+        <div class="mb-1">{{ t("settingRecycleBinBadge") }}</div>
+        <n-switch size="large" v-model:value="settingStore.showRecycleBinBadge">
+          <template #checked>{{ t("enable") }}</template>
+          <template #unchecked>{{ t("disable") }}</template>
+        </n-switch>
+      </div>
+      <div class="py-2">
         <div class="mb-1">{{ t("settingShowWorkspace") }}</div>
         <n-switch size="large" v-model:value="settingStore.showWorkspaceGroups">
           <template #checked>{{ t("enable") }}</template>

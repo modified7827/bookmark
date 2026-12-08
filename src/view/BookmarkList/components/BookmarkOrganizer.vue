@@ -14,6 +14,7 @@ import { useMessage } from "@/util/useMessage";
 import { useI18n } from "vue-i18n";
 import { useSettingStore } from "@/store/settingStore";
 import { BOOKMARK_ORGANIZER_GROUP_ORDER_KEY, BOOKMARK_ORGANIZER_PINNED_KEY } from "@/util/constants";
+import { listRecycleBin, recycleBinVersion } from "@/util/recycleBin";
 import { getSessionUsageMap, storageGet, storageSet } from "@/util/storage";
 import { deadLinkVersion, getDeadLinkResults, type DeadLinkEntry } from "@/util/deadLinkScan";
 import { compareUsage, groupUsageScore, sortByUsage, withUsage } from "@/util/bookmarkUsage";
@@ -176,6 +177,19 @@ const openDeadLinkPage = () => {
 const openDuplicatePage = () => {
   chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/duplicates"), active: true });
 };
+// 回收站数量徽章：与设置开关联动，实时监听写入版本号
+const binCount = ref(0);
+const refreshBinCount = async () => {
+  binCount.value = (await listRecycleBin()).length;
+};
+watch(recycleBinVersion, refreshBinCount);
+onMounted(refreshBinCount);
+const recycleBinLabel = computed(() =>
+  binCount.value && settingStore.showRecycleBinBadge
+    ? `${t("recycleBinEntry")}(${binCount.value > 99 ? "99+" : binCount.value})`
+    : t("recycleBinEntry")
+);
+
 const openRecycleBinPage = () => {
   chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/recyclebin"), active: true });
 };
@@ -377,7 +391,7 @@ onUnmounted(() => {
           {{ $t("dupEntry") }}
         </button>
         <button class="organizer-reset" type="button" @click="openRecycleBinPage">
-          {{ $t("recycleBinEntry") }}
+          {{ recycleBinLabel }}
         </button>
         <button class="organizer-reset" type="button" @click="resetGroupOrder">
           {{ $t("organizerResetOrder") }}

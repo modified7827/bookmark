@@ -6,8 +6,10 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { listRecycleBin, recycleBinVersion } from "@/util/recycleBin";
+import { useSettingStore } from "@/store/settingStore";
 
 const { t } = useI18n();
+const settingStore = useSettingStore();
 const route = useRoute();
 const router = useRouter();
 
@@ -25,7 +27,7 @@ const items = computed(() => {
     { path: "/duplicates", label: t("dupEntry") },
     {
       path: "/recyclebin",
-      label: binCount.value
+      label: binCount.value && settingStore.showRecycleBinBadge
         ? `${t("recycleBinEntry")}(${binCount.value > 99 ? "99+" : binCount.value})`
         : t("recycleBinEntry")
     }

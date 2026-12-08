@@ -38,6 +38,7 @@ export default {
   settingWindowSizeMode: "弹窗尺寸档位",
   settingOrganizerSortFrequency: "按访问次数优先",
   settingOrganizerSortRecent: "按最近访问优先",
+  settingRecycleBinBadge: "回收站数量徽章",
   settingShowWorkspace: "显示工作区目录",
   feedback: "意见反馈",
   feedbackSendMail: "发送邮件",

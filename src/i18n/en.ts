@@ -38,6 +38,7 @@ export default {
   settingWindowSizeMode: "Popup window size",
   settingOrganizerSortFrequency: "Prioritize frequently used bookmarks",
   settingOrganizerSortRecent: "Prioritize recently used bookmarks",
+  settingRecycleBinBadge: "Recycle bin count badge",
   settingShowWorkspace: "Show workspace folders",
   feedback: "Feedback",
   feedbackSendMail: "Send email",
