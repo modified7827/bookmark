@@ -243,6 +243,8 @@ export default {
   dupCleanConfirmTitle: "Clean duplicates",
   dupCleanConfirm: "Move {num} duplicate bookmarks to the recycle bin (kept copies are unaffected). Confirm?",
   dupMovedToBin: "{num} duplicates moved to recycle bin",
+  dupRescan: "Scan again",
+  dupIdleTip: "Hit scan to analyze duplicate bookmarks in your library right away",
   dupTip: "Click the radio to pick which copy to keep — defaults to the earliest added",
   recycleBinRestoreSelected: "Restore selected ({num})",
   recycleBinPurgeSelected: "Purge selected ({num})",

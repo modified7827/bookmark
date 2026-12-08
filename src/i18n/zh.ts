@@ -243,6 +243,8 @@ export default {
   dupCleanConfirmTitle: "清理重复书签",
   dupCleanConfirm: "将把 {num} 条重复书签移入回收站（保留项不受影响），确认？",
   dupMovedToBin: "{num} 条重复书签已进回收站",
+  dupRescan: "重新检测",
+  dupIdleTip: "点击开始检测，即刻分析书签库中的重复收藏",
   dupTip: "点击左侧圆点选择每组保留哪条，默认保留最早收藏",
   recycleBinRestoreSelected: "恢复选中（{num}）",
   recycleBinPurgeSelected: "清除选中（{num}）",

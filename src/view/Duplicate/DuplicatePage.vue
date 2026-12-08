@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import DefaultLayout from "@/layout/DefaultLayout.vue";
-import { computed, inject, ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
-import { PROVIDE_USE_MESSAGE_KEY } from "@/util/constants";
+import { useMessage } from "@/util/useMessage";
 import { allBookmark, updateAllBookmark } from "@/util/useAppData";
 import { collectDuplicateGroups, collectSuspectGroups, type DuplicateGroup } from "@/util/duplicateScan";
 import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialog";
@@ -11,18 +11,22 @@ import { addToRecycleBin } from "@/util/recycleBin";
 
 const { t } = useI18n();
 const router = useRouter();
-const message = inject(PROVIDE_USE_MESSAGE_KEY) as (msg: string) => void;
+const message = useMessage();
 const dialog = useConfirmDialog();
 
 // ==================== 数据 ====================
-// 纯本地即时分析：进入页面即出结果，无需扫描、无网络请求、无权限要求
+// 手动触发扫描（与死链检测同款交互）：进页不自动跑，点击"开始检测"才分析
+// 清理后直接更新本地结果状态，不重扫——即时反馈诚实可靠；
+// 若浏览器同步把已删书签复活，用户重新检测即可看到真实树状态
 const groups = ref<DuplicateGroup[]>([]);
 const suspectGroups = ref<DuplicateGroup[]>([]);
-const loading = ref(true);
+const loading = ref(false);
+const scanned = ref(false);
 
 const analyze = async () => {
   loading.value = true;
-  if (!Object.keys(allBookmark).length) await updateAllBookmark();
+  // 每次扫描强制刷新缓存——手动触发即要求看到书签树的真实当下
+  await updateAllBookmark();
   groups.value = collectDuplicateGroups(Object.values(allBookmark));
   // 疑似组：精确组已命中的规范化 key 不再重复出现在疑似区
   const confirmedKeys = new Set(groups.value.map(g => g.key));
@@ -32,16 +36,20 @@ const analyze = async () => {
   for (const g of groups.value) keep[g.key] = g.items[0].id;
   for (const g of suspectGroups.value) keep[g.key] = g.items[0].id;
   keepMap.value = keep;
+  dismissedKeys.value = new Set();
   loading.value = false;
+  scanned.value = true;
+};
+
+const startScan = () => {
+  if (loading.value) return;
+  analyze();
 };
 
 // ==================== 保留选择 ====================
 // 每组选一个"正主"保留，其余进回收站；忽略组不参与清理
 const keepMap = ref<Record<string, string>>({});
 const dismissedKeys = ref<Set<string>>(new Set());
-
-// 声明完成后才调用——analyze 内部写 keepMap，提前调用触发 TDZ 引用错误
-analyze();
 
 const activeGroups = computed(() =>
   [...groups.value, ...suspectGroups.value].filter(g => !dismissedKeys.value.has(g.key))
@@ -111,9 +119,15 @@ const cleanPending = () => {
           await chrome.bookmarks.remove(id);
         }
         message(t("dupMovedToBin", { num: ids.length }));
-        // 强制刷新书签树缓存再分析——否则被删条目从过期缓存里"复活"，看起来像没反应
-        await updateAllBookmark();
-        await analyze();
+        // 本地状态直接剔除已清理条目：即时反馈，不依赖重新读树
+        // 被清的都是各组非保留项——活跃组塌缩到 1 条后整组消失，忽略组原样保留
+        const cleanedSet = new Set(ids);
+        const prune = (list: DuplicateGroup[]) =>
+          list
+            .map(g => ({ ...g, items: g.items.filter(it => !cleanedSet.has(it.id)) }))
+            .filter(g => g.items.length >= 2);
+        groups.value = prune(groups.value);
+        suspectGroups.value = prune(suspectGroups.value);
       } catch (e) {
         message(t("deleteFailed"));
       }
@@ -139,7 +153,7 @@ const openRecycleBinPage = () => {
           <button class="dup-btn ghost" type="button" @click="goHome">{{ $t("deadLinkBackHome") }}</button>
         </div>
         <p class="dup-desc">{{ $t("dupDesc") }}</p>
-        <div class="dup-stats" v-if="!loading && groups.length">
+        <div class="dup-stats" v-if="scanned && !loading && groups.length">
           {{ $t("dupStats", { groups: groups.length, redundant: redundantTotal }) }}<template v-if="suspectGroups.length"> · {{ $t("dupSuspectCount", { num: suspectGroups.length }) }}</template>
           <span class="dup-links">
             <a @click="openDeadLinkPage">{{ $t("deadLinkEntry") }} →</a>
@@ -148,17 +162,26 @@ const openRecycleBinPage = () => {
         </div>
       </header>
 
-      <div v-if="!loading && groups.length" class="dup-batchbar">
+      <div v-if="scanned && !loading && groups.length" class="dup-batchbar">
         <button class="dup-btn danger" type="button" :disabled="!pendingIds.length" @click="cleanPending">
           {{ $t("dupCleanButton", { num: pendingIds.length }) }}
         </button>
         <span class="dup-tip">{{ $t("dupTip") }}</span>
+        <span class="dup-bar-spacer"></span>
+        <button class="dup-btn ghost" type="button" @click="startScan">{{ $t("dupRescan") }}</button>
       </div>
 
-      <div v-if="loading" class="dup-empty">{{ $t("dupAnalyzing") }}</div>
-      <div v-else-if="!groups.length" class="dup-empty">{{ $t("dupEmpty") }}</div>
+      <div v-if="!scanned" class="dup-idle">
+        <p class="dup-idle-tip">{{ $t("dupIdleTip") }}</p>
+        <button class="dup-btn primary big" type="button" @click="startScan">{{ $t("deadLinkStartScan") }}</button>
+      </div>
+      <div v-else-if="loading" class="dup-empty">{{ $t("dupAnalyzing") }}</div>
+      <div v-else-if="!groups.length && !suspectGroups.length" class="dup-empty">
+        {{ $t("dupEmpty") }}
+        <button class="dup-btn ghost small dup-empty-rescan" type="button" @click="startScan">{{ $t("dupRescan") }}</button>
+      </div>
 
-      <div v-for="g in groups" :key="g.key" class="dup-group" :class="{ dismissed: dismissedKeys.has(g.key) }">
+      <div v-for="g in scanned ? groups : []" :key="g.key" class="dup-group" :class="{ dismissed: dismissedKeys.has(g.key) }">
         <div class="dup-group-head">
           <img class="dup-favicon" :src="faviconURL(g.items[0].url)" alt="" />
           <span class="dup-group-url" :title="g.key">{{ g.key.split("/")[0] }}</span>
@@ -184,7 +207,7 @@ const openRecycleBinPage = () => {
           <span class="dup-row-date">{{ fmtDate(item.dateAdded) }}</span>
         </div>
       </div>
-      <template v-if="!loading && suspectGroups.length">
+      <template v-if="scanned && !loading && suspectGroups.length">
         <div class="dup-suspect-head">
           <span class="dup-suspect-title">{{ $t("dupSuspectTitle") }}</span>
           <span class="dup-suspect-desc">{{ $t("dupSuspectDesc") }}</span>
@@ -221,6 +244,35 @@ const openRecycleBinPage = () => {
 </template>
 
 <style scoped>
+.dup-idle {
+  margin-top: 40px;
+  text-align: center;
+  padding: 40px 0 60px;
+}
+.dup-idle-tip {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: var(--muted-text-color);
+}
+.dup-btn.primary.big {
+  padding: 8px 26px;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  background: #18a058;
+  cursor: pointer;
+}
+.dup-btn.primary.big:hover {
+  background: #15914e;
+}
+.dup-bar-spacer {
+  flex: 1;
+}
+.dup-empty-rescan {
+  margin-left: 8px;
+}
 .dup-page {
   max-width: 960px;
   margin: 0 auto;
