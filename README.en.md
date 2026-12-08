@@ -72,7 +72,7 @@ Release notes for every version are archived by version number in [public/change
 
 ## Feedback
 
-Suggestions and feedback are welcome — help make this extension better: `bookmarkdev#outlook.com` (replace `#` with `@`)
+If you find it useful, please leave a review on the [Edge Add-ons store](https://microsoftedge.microsoft.com/addons/detail/ldlncfjmkghdkcnlgpmhhngaodkadjfo); if something is missing or not working for you, tell us — let's make this extension better together. Issues and emails are both welcome: `bookmarkdev#outlook.com` (replace `#` with `@`)
 
 ## RUN
 
@@ -81,12 +81,11 @@ npm install
 npm run build
 ```
 
-## Donate: support the original author
+## Acknowledgments
 
 **This extension would not exist without the original open-source project.**
 
-The original author's Edge Add-ons page: [bookmarks书签管理-疯子的天空](https://microsoftedge.microsoft.com/addons/detail/bookmarks%E4%B9%A6%E7%AD%BE%E7%AE%A1%E7%90%86%E7%96%AF%E5%AD%90%E7%9A%84%E5%A4%A9%E7%A9%BA/gedhecaldmggohkefcllkmpnhojmabap)
+This project is built on the original author's open-source work, **used with their permission**. Everything here stands on the foundation they built — heartfelt thanks for their generous sharing:
 
-Everything here stands on the foundation the original author built. The QR code below is **the original author's WeChat donation code** — if you find this useful, please send your support to them; they deserve it.
-
-<img src="./screenshot/pay1.png" width="250" />
+- Original repository: [X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark](https://github.com/X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark)
+- Original author's Edge Add-ons page: [bookmarks书签管理-疯子的天空](https://microsoftedge.microsoft.com/addons/detail/bookmarks%E4%B9%A6%E7%AD%BE%E7%AE%A1%E7%90%86%E7%96%AF%E5%AD%90%E7%9A%84%E5%A4%A9%E7%A9%BA/gedhecaldmggohkefcllkmpnhojmabap)

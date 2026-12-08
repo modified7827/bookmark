@@ -291,6 +291,12 @@ const aiRandomPort = async () => {
   settingStore.aiServicePort = 20000 + Math.floor(Math.random() * 40000);
   await syncAiService();
 };
+const LINKS = {
+  store: "https://microsoftedge.microsoft.com/addons/detail/ldlncfjmkghdkcnlgpmhhngaodkadjfo",
+  repo: "https://github.com/modified7827/bookmark",
+  originRepo: "https://github.com/X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark",
+  originStore: "https://microsoftedge.microsoft.com/addons/detail/bookmarks%E4%B9%A6%E7%AD%BE%E7%AE%A1%E7%90%86%E7%96%AF%E5%AD%90%E7%9A%84%E5%A4%A9%E7%A9%BA/gedhecaldmggohkefcllkmpnhojmabap",
+};
 const aiCopy = async (text: string) => {
   try {
     await navigator.clipboard.writeText(text);
@@ -366,16 +372,6 @@ const resetIcon = () => {
 }
 
 
-const links = reactive([
-  {
-    title: "Github",
-    url: "https://github.com/modified7827/bookmark"
-  },
-  {
-    title: "原作者",
-    url: "https://github.com/X-X-X-X-X-X-X-X-X-X-X-X-X"
-  },
-])
 
 </script>
 
@@ -390,10 +386,15 @@ const links = reactive([
     <PageFrame>
     <div class="settings-page min-w-[9rem] px-2 py-2 w-full">
       <div class="py-2">
-        <div class="mb-1">{{ t("feedback") }}</div>
-        <div class="flex items-center gap-2">
-          <span style="font-size:13px">bookmarkdev@outlook.com</span>
+        <div class="mb-1">{{ t("communityTitle") }}</div>
+        <p class="community-text">{{ t("communityText") }}</p>
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <a class="ui-btn primary" :href="LINKS.store" target="_blank" rel="noopener">{{ t("communityRate") }}</a>
           <a class="ui-btn accent" href="mailto:bookmarkdev@outlook.com">{{ t("feedbackSendMail") }}</a>
+          <a class="ui-btn" :href="LINKS.repo" target="_blank" rel="noopener">{{ t("communityRepo") }}</a>
+        </div>
+        <div class="flex items-center gap-2">
+          <span style="font-size:12px">bookmarkdev@outlook.com</span>
           <button type="button" class="ui-btn ghost" @click="aiCopy('bookmarkdev@outlook.com')">{{ t("aiServiceCopy") }}</button>
         </div>
       </div>
@@ -612,15 +613,6 @@ const links = reactive([
         <div class="mb-1">{{ t("currentSettingJson") }}</div>
         <textarea readonly :value="settingJson" rows="5" class="ui-input" style="width:100%;resize:vertical"></textarea>
       </div>
-      <div class="py-2">
-        <div class="mb-1">{{ t("links") }}</div>
-        <div class="flex gap-2">
-          <a class="cursor-pointer border-b-2  border-black dark:border-white hover:opacity-100 opacity-50"
-             v-for="link in links" @click="createTab(link.url, true)">{{
-              link.title
-            }}</a>
-        </div>
-      </div>
       <div class="py-1 changelog-section" v-if="changelogHtml">
         <div class="mb-1 flex items-center gap-2">
           <span>{{ t("settingChangelog") }}</span>
@@ -630,6 +622,14 @@ const links = reactive([
         <div class="changelog-entry">
           <div class="changelog-version">v{{ currentVersion }}</div>
           <div class="changelog-body" v-html="changelogHtml"></div>
+        </div>
+      </div>
+      <div class="py-2">
+        <div class="mb-1">{{ t("thanksTitle") }}</div>
+        <p class="community-text">{{ t("thanksText") }}</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <a class="ui-btn" :href="LINKS.originRepo" target="_blank" rel="noopener">{{ t("thanksRepo") }}</a>
+          <a class="ui-btn" :href="LINKS.originStore" target="_blank" rel="noopener">{{ t("thanksStore") }}</a>
         </div>
       </div>
       <div class="py-1 text-gray-500 text-center text-xs">
