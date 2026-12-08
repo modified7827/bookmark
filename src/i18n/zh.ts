@@ -123,7 +123,7 @@ export default {
   updateTips: "您已更新到 {v} 版本",
     separator: "分隔线",
   recentlyBookmark: "最近添加",
-  organizerTitle: "书签整理排序",
+  organizerTitle: "书签",
   organizerMode: "整理排序",
   organizerHome: "整理首页",
   organizerHint: "拖书签整理位置，拖目录手柄排序",

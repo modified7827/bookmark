@@ -123,7 +123,7 @@ export default {
   updateTips: "You have updated to version {v}",
   separator: "Separator",
   recentlyBookmark: "Recently added",
-  organizerTitle: "Bookmark Organizer",
+  organizerTitle: "Bookmarks",
   organizerMode: "Organize",
   organizerHome: "Home",
   organizerHint: "Drag bookmarks into place; drag folder handles to reorder",
