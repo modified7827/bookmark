@@ -81,9 +81,11 @@ npm install
 npm run build
 ```
 
-## Donate: support the original author
+## Acknowledgments
 
 **This extension would not exist without the original open-source project.**
+
+The original repository: [X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark](https://github.com/X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark)
 
 The original author's Edge Add-ons page: [bookmarks书签管理-疯子的天空](https://microsoftedge.microsoft.com/addons/detail/bookmarks%E4%B9%A6%E7%AD%BE%E7%AE%A1%E7%90%86%E7%96%AF%E5%AD%90%E7%9A%84%E5%A4%A9%E7%A9%BA/gedhecaldmggohkefcllkmpnhojmabap)
 
