@@ -2,7 +2,6 @@
 import DefaultLayout from "@/layout/DefaultLayout.vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRouter } from "vue-router";
 import { useMessage } from "@/util/useMessage";
 import { allBookmark, updateAllBookmark } from "@/util/useAppData";
 import {
@@ -20,7 +19,6 @@ import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialo
 import { addToRecycleBin, listRecycleBin, recycleBinVersion } from "@/util/recycleBin";
 
 const { t } = useI18n();
-const router = useRouter();
 const message = useMessage();
 const dialog = useConfirmDialog();
 
@@ -199,7 +197,6 @@ const openRecycleBin = () => {
   chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/recyclebin"), active: true });
 };
 
-const goHome = () => router.push("/");
 </script>
 
 <template>
@@ -208,7 +205,6 @@ const goHome = () => router.push("/");
       <header class="deadlink-head">
         <div class="deadlink-title-row">
           <span class="deadlink-title">{{ $t("deadLinkTitle") }}</span>
-          <button class="dead-btn ghost" type="button" @click="goHome">{{ $t("deadLinkBackHome") }}</button>
         </div>
         <p class="deadlink-desc">{{ $t("deadLinkDesc") }}</p>
         <div class="deadlink-actions">

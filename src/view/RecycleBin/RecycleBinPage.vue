@@ -3,7 +3,6 @@
 import DefaultLayout from "@/layout/DefaultLayout.vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRouter } from "vue-router";
 import { useMessage } from "@/util/useMessage";
 import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialog";
 import {
@@ -17,7 +16,6 @@ import {
 } from "@/util/recycleBin";
 
 const { t, locale } = useI18n();
-const router = useRouter();
 const message = useMessage();
 const dialog = useConfirmDialog();
 
@@ -186,7 +184,6 @@ const relativeTime = (ts: number) => {
   return t("recycleBinJustNow");
 };
 
-const goHome = () => router.push("/");
 </script>
 
 <template>
@@ -195,7 +192,6 @@ const goHome = () => router.push("/");
       <header class="bin-head-block">
         <div class="bin-title-row">
           <span class="bin-page-title">{{ $t("recycleBinTitle", { num: entries.length }) }}</span>
-          <button class="mini-btn" type="button" @click="goHome">{{ $t("deadLinkBackHome") }}</button>
         </div>
         <p class="bin-desc">{{ $t("recycleBinDesc") }}</p>
         <p v-if="entries.length" class="bin-warning">{{ $t("recycleBinDataLossWarning") }}</p>

@@ -2,7 +2,6 @@
 import DefaultLayout from "@/layout/DefaultLayout.vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRouter } from "vue-router";
 import { useMessage } from "@/util/useMessage";
 import { allBookmark, updateAllBookmark } from "@/util/useAppData";
 import { collectDuplicateGroups, collectSuspectGroups, type DuplicateGroup } from "@/util/duplicateScan";
@@ -10,7 +9,6 @@ import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialo
 import { addToRecycleBin } from "@/util/recycleBin";
 
 const { t } = useI18n();
-const router = useRouter();
 const message = useMessage();
 const dialog = useConfirmDialog();
 
@@ -135,7 +133,6 @@ const cleanPending = () => {
   });
 };
 
-const goHome = () => router.push("/");
 const openDeadLinkPage = () => {
   chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/deadlinks"), active: true });
 };
@@ -150,7 +147,6 @@ const openRecycleBinPage = () => {
       <header class="dup-head">
         <div class="dup-title-row">
           <span class="dup-title">{{ $t("dupTitle") }}</span>
-          <button class="dup-btn ghost" type="button" @click="goHome">{{ $t("deadLinkBackHome") }}</button>
         </div>
         <p class="dup-desc">{{ $t("dupDesc") }}</p>
         <div class="dup-stats" v-if="scanned && !loading && groups.length">

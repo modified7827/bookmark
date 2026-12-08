@@ -1,8 +1,26 @@
 <script setup lang="ts">
-  import {provide, ref} from "vue";
+  import {computed, provide, ref} from "vue";
+  import {useRoute, useRouter} from "vue-router";
+  import {useI18n} from "vue-i18n";
   import {PROVIDE_LAYOUT_CONTEXT_MENU_FUNCTION_SET} from "@/util/constants";
   import {useSettingStore} from "@/store/settingStore";
   import {messageStatus, showMessage} from "@/util/useMessage";
+
+  // 管理家族页签：死链/重复/回收站三个子页的顶条渲染 Tab 切换。
+  // 首页不在其列——首页顶条已被标题/搜索占满，且头部自带三个入口按钮，实质已是导航枢纽
+  const route = useRoute();
+  const navRouter = useRouter();
+  const {t: navT} = useI18n();
+  const NAV_TABS = [
+    {path: "/", key: "organizerHome"},
+    {path: "/deadlinks", key: "deadLinkEntry"},
+    {path: "/duplicates", key: "dupEntry"},
+    {path: "/recyclebin", key: "recycleBinEntry"}
+  ];
+  const showNavTabs = computed(() => NAV_TABS.some(tab => tab.path !== "/" && tab.path === route.path));
+  const navTo = (path: string) => {
+    if (route.path !== path) navRouter.push(path);
+  };
 
   // 消息 toast 渲染模块级单例状态（见 useMessage.ts 的方向性教训）；
   // popMessage 保留 expose 兼容设置页的 layout ref 直调
@@ -34,6 +52,11 @@
             {{ status.message }}
           </div>
         </div>
+        <nav v-if="showNavTabs" class="shell-nav-tabs">
+          <button v-for="tab in NAV_TABS" :key="tab.path" type="button"
+                  class="shell-nav-tab" :class="{active: route.path === tab.path}"
+                  @click="navTo(tab.path)">{{ navT(tab.key) }}</button>
+        </nav>
         <slot name="top"></slot>
       </div>
       <div class="w-full">
@@ -47,6 +70,37 @@
 </template>
 
 <style scoped>
+.shell-nav-tabs {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.shell-nav-tab {
+  border: none;
+  background: transparent;
+  padding: 2px 10px;
+  font-size: 11px;
+  line-height: 18px;
+  border-radius: 6px;
+  color: var(--muted-text-color);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.shell-nav-tab:hover {
+  background: rgb(148 163 184 / 15%);
+  color: var(--text-color);
+}
+.shell-nav-tab.active {
+  background: rgb(24 160 88 / 14%);
+  color: #18a058;
+  font-weight: 600;
+}
+
 #widthContainer,
 #widthContent {
   background: var(--bg-color);
