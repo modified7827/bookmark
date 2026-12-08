@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DefaultLayout from "@/layout/DefaultLayout.vue";
-import ManageNav from "@/view/shared/ManageNav.vue";
+import PageFrame from "@/view/shared/PageFrame.vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useMessage } from "@/util/useMessage";
@@ -144,17 +144,15 @@ const cleanPending = () => {
         <span>{{ $t("dupTitle") }}</span>
       </div>
     </template>
-    <div class="dup-page">
-      <div class="page-navrow">
-        <div class="navrow-left">
+    <PageFrame>
+      <template #stats>
           <template v-if="scanned && !loading && groups.length">
             <span class="pill-chip">{{ $t("dupStatsGroups", { num: groups.length }) }}</span>
             <span class="pill-chip">{{ $t("dupStatsRedundant", { num: redundantTotal }) }}</span>
             <span v-if="suspectGroups.length" class="pill-chip">{{ $t("dupSuspectCount", { num: suspectGroups.length }) }}</span>
           </template>
-        </div>
-        <ManageNav />
-      </div>
+      </template>
+      <div class="page-body dup-page">
       <header class="dup-head">
         <p class="dup-desc">{{ $t("dupDesc") }}</p>
       </header>
@@ -232,7 +230,8 @@ const cleanPending = () => {
           </div>
         </div>
       </template>
-    </div>
+      </div>
+    </PageFrame>
   </DefaultLayout>
 </template>
 
@@ -252,16 +251,6 @@ const cleanPending = () => {
 }
 .dup-empty-rescan {
   margin-left: 8px;
-}
-.dup-page {
-  /* 通栏两行式头部：页根全宽，padding 对齐首页 organizer-shell 的 8px/10px 规格 */
-  padding: 8px 10px 40px;
-}
-.dup-page > *:not(.page-navrow) {
-  /* 内容列居中（navrow 除外——它要通栏与首页 row2 对齐） */
-  max-width: 860px;
-  margin-left: auto;
-  margin-right: auto;
 }
 .dup-head { margin-bottom: 16px; }
 .dup-title-row {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch, type Ref } from "vue";
+import PageFrame from "@/view/shared/PageFrame.vue";
 import debounce from "debounce";
 import { LinkOutlined } from "@ant-design/icons-vue";
 import type { TreeNode } from "../../../../types";
@@ -27,7 +28,8 @@ const message = useMessage();
 const settingStore = useSettingStore();
 const { t } = useI18n();
 
-const scrollerRef = ref<HTMLElement>();
+const frameRef = ref<{ scroller?: HTMLElement }>();
+const scrollerRef = computed(() => frameRef.value?.scroller) as unknown as Ref<HTMLElement | undefined>;
 // 到顶部/到底部悬浮按钮：顶部不出现"去顶部"，底部不出现"去底部"，内容不溢出时都不出现
 const showScrollTop = ref(false);
 const showScrollBottom = ref(false);
@@ -376,34 +378,20 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section class="organizer-shell">
-    <div class="organizer-status">
-      <div class="organizer-stats">
-        <span>{{ $t("organizerStatsFolders", { num: orderedGroups.length - specialCards.length }) }}</span>
-        <span>{{ $t("organizerStatsBookmarks", { num: bookmarkTotal }) }}</span>
-        <span class="organizer-hint">{{ $t("organizerHint") }}</span>
-      </div>
-      <div class="organizer-actions">
-        <button class="ui-btn" type="button" @click="openDeadLinkPage">
-          {{ $t("deadLinkEntry") }}
-        </button>
-        <button class="ui-btn" type="button" @click="openDuplicatePage">
-          {{ $t("dupEntry") }}
-        </button>
-        <button class="ui-btn" type="button" @click="openRecycleBinPage">
-          {{ recycleBinLabel }}
-        </button>
-        <button class="ui-btn" type="button" @click="resetGroupOrder">
-          {{ $t("organizerResetOrder") }}
-        </button>
-      </div>
-    </div>
-
-    <div v-if="orderedGroups.length === 0" class="organizer-empty-page">
-      {{ $t("emptyMessage") }}
-    </div>
-    <div v-else ref="scrollerRef" class="organizer-scroller vertical-scroll-container" @dragover="onDragOver" @drop="onDrop"
-      @dragend="cleanupDrag" @scroll="updateScrollButtons">
+  <PageFrame ref="frameRef" bottom @dragover="onDragOver" @drop="onDrop" @dragend="cleanupDrag" @scroll="updateScrollButtons">
+    <template #stats>
+      <span>{{ $t("organizerStatsFolders", { num: orderedGroups.length - specialCards.length }) }}</span>
+      <span>{{ $t("organizerStatsBookmarks", { num: bookmarkTotal }) }}</span>
+      <span class="page-hint">{{ $t("organizerHint") }}</span>
+    </template>
+    <template #actions>
+      <button class="ui-btn" type="button" @click="openDeadLinkPage">{{ $t("deadLinkEntry") }}</button>
+      <button class="ui-btn" type="button" @click="openDuplicatePage">{{ $t("dupEntry") }}</button>
+      <button class="ui-btn" type="button" @click="openRecycleBinPage">{{ recycleBinLabel }}</button>
+      <button class="ui-btn" type="button" @click="resetGroupOrder">{{ $t("organizerResetOrder") }}</button>
+    </template>
+    <div v-if="orderedGroups.length === 0" class="organizer-empty-page">{{ $t("emptyMessage") }}</div>
+    <template v-else>
       <div class="organizer-masonry">
         <div v-for="(col, colIdx) in masonryColumns" :key="colIdx" class="masonry-col">
         <article v-for="group in col" :key="group.id" class="group-card"
@@ -467,12 +455,14 @@ onUnmounted(() => {
         </article>
         </div>
       </div>
-    </div>
+    </template>
+    <template #overlay>
     <div class="scroll-edge-btns">
       <button v-if="showScrollTop" type="button" class="ui-fab" :title="$t('organizerScrollTop')" @click="scrollToEdge('top')">↑</button>
       <button v-if="showScrollBottom" type="button" class="ui-fab" :title="$t('organizerScrollBottom')" @click="scrollToEdge('bottom')">↓</button>
     </div>
-  </section>
+    </template>
+  </PageFrame>
 </template>
 
 <style scoped src="./bookmarkOrganizer.css"></style>

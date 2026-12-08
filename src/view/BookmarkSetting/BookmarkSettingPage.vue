@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import DefaultLayout from "@/layout/DefaultLayout.vue";
 import UiSwitch from "@/view/shared/UiSwitch.vue";
-import ManageNav from "@/view/shared/ManageNav.vue";
+import PageFrame from "@/view/shared/PageFrame.vue";
 import {useSettingStore} from "@/store/settingStore";
 import {FREQUENTLY_USED_BOOKMARKS_KEY} from "@/util/constants";
 import {storageSet} from "@/util/storage";
 import {computed, h, onActivated, onMounted, reactive, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {contentMaxHeightAndWidth} from "@/util/style";
 //@ts-ignore
 import fmt from "json-format"
 import {useConfirmDialog} from "@/view/BookmarkList/components/dialog/useDialog";
@@ -387,12 +386,8 @@ const links = reactive([
         <span>{{ t('setting') }}</span>
       </div>
     </template>
-    <div class="page-navrow page-navrow-pad">
-      <div class="navrow-left"></div>
-      <ManageNav />
-    </div>
-    <div class="settings-page min-w-[9rem] px-2 py-2 overflow-auto w-full"
-         :style="[contentMaxHeightAndWidth]">
+    <PageFrame>
+    <div class="settings-page min-w-[9rem] px-2 py-2 w-full">
       <div class="py-2">
         <div class="mb-1">{{ t("feedback") }}</div>
         <div class="flex items-center gap-2">
@@ -640,6 +635,7 @@ const links = reactive([
         version {{ currentVersion }}
       </div>
     </div>
+    </PageFrame>
   </DefaultLayout>
 </template>
 

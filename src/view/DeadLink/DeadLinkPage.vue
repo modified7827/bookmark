@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DefaultLayout from "@/layout/DefaultLayout.vue";
-import ManageNav from "@/view/shared/ManageNav.vue";
+import PageFrame from "@/view/shared/PageFrame.vue";
 import { computed, ref, watch} from "vue";
 import { useI18n } from "vue-i18n";
 import { useMessage } from "@/util/useMessage";
@@ -196,18 +196,16 @@ const fmtTime = (ts: number) => {
         <input v-model="keyword" class="title-search ui-input" type="text" :placeholder="$t('deadLinkSearchPlaceholder')" />
       </div>
     </template>
-    <div class="deadlink-page">
-      <div class="page-navrow">
-        <div class="navrow-left">
+    <PageFrame>
+      <template #stats>
           <template v-if="entries.length">
             <button v-for="f in (['all', 'dead', 'suspect', 'protected'] as const)" :key="f" type="button"
               class="ui-chip" :class="{ active: filter === f }" @click="filter = f">
               {{ $t("deadLinkFilter_" + f) }} {{ statusCounts[f] }}
             </button>
           </template>
-        </div>
-        <ManageNav />
-      </div>
+      </template>
+      <div class="page-body deadlink-page">
       <header class="deadlink-head">
         <p class="deadlink-desc">{{ $t("deadLinkDesc") }}</p>
         <div class="deadlink-actions">
@@ -273,21 +271,12 @@ const fmtTime = (ts: number) => {
         <div v-if="entries.length && !visibleEntries.length" class="deadlink-empty">{{ $t("deadLinkNoMatch") }}</div>
         <div v-if="!entries.length && scanState.finished" class="deadlink-empty">{{ $t("deadLinkAllHealthy") }}</div>
       </div>
-    </div>
+      </div>
+    </PageFrame>
   </DefaultLayout>
 </template>
 
 <style scoped>
-.deadlink-page {
-  /* 通栏两行式头部：页根全宽，padding 对齐首页 organizer-shell 的 8px/10px 规格 */
-  padding: 8px 10px 40px;
-}
-.deadlink-page > *:not(.page-navrow) {
-  /* 内容列居中（navrow 除外——它要通栏与首页 row2 对齐） */
-  max-width: 860px;
-  margin-left: auto;
-  margin-right: auto;
-}
 .deadlink-desc {
   margin: 6px 0 10px;
   font-size: 11px;

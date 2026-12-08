@@ -1,96 +1,8 @@
-.organizer-shell {
-  width: 520px;
-  height: calc(600px - 4rem - 2px);
-  padding: 8px 10px 10px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  overflow: hidden;
-}
-
-html[data-window-size-mode="large"] .organizer-shell {
-  width: 800px;
-}
-
-/* 全屏整理页（真实浏览器标签页）：脱离弹窗固定尺寸，跟随视口自适应 */
-@media (min-width: 840px) {
-  html .organizer-shell,
-  html[data-window-size-mode="large"] .organizer-shell {
-    width: 100%;
-    height: calc(100vh - 4rem - 2px);
-  }
-}
-
-.organizer-status {
-  min-height: 25px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  color: var(--muted-text-color);
-  font-size: 11px;
-}
-
-
-.organizer-stats {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-}
-
-/* 窄窗隐藏拖拽提示：与 840px 列宽断点一致，大窗口才展示 */
-@media (max-width: 839px) {
-  .organizer-hint {
-    display: none;
-  }
-}
-
-.organizer-stats>span:not(.organizer-hint) {
-  padding: 3px 7px;
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
-  background: var(--panel-soft-color);
-}
-
-
-.organizer-hint {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-
-.organizer-actions {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-
-
 .organizer-empty-page {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  padding: 80px 0;
+  text-align: center;
   font-weight: 700;
 }
-
-.organizer-scroller {
-  flex: 1;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--border-color);
-  border-radius: 13px;
-  background: rgb(248 250 252 / 72%);
-}
-
-.dark .organizer-scroller { background: rgb(255 255 255 / 3%); }
 
 .organizer-masonry {
   padding: 10px;
@@ -375,12 +287,6 @@ html[data-window-size-mode="large"] .organizer-shell {
 
 @media (min-width: 840px) {
 
-  .organizer-shell {
-    width: calc(100vw - 16px);
-    height: calc(100vh - 4rem - 2px);
-    padding: 10px 12px 12px;
-  }
-
   .organizer-masonry {
     padding: 14px;
     gap: 13px;
@@ -409,10 +315,6 @@ html[data-window-size-mode="large"] .organizer-shell {
 }
 
 /* 到顶部/到底部悬浮按钮 */
-.organizer-shell {
-  position: relative;
-}
-
 .scroll-edge-btns {
   position: absolute;
   right: 16px;

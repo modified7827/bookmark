@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 全局回收站页：所有删除（手动/死链）的归宿。恢复按原始路径重建文件夹放回
 import DefaultLayout from "@/layout/DefaultLayout.vue";
-import ManageNav from "@/view/shared/ManageNav.vue";
+import PageFrame from "@/view/shared/PageFrame.vue";
 import { computed, ref, watch} from "vue";
 import { useI18n } from "vue-i18n";
 import { useMessage } from "@/util/useMessage";
@@ -197,9 +197,8 @@ const relativeTime = (ts: number) => {
         <span>{{ $t("recycleBinTitle", { num: entries.length }) }}</span>
       </div>
     </template>
-    <div class="recyclebin-page">
-      <div class="page-navrow">
-        <div class="navrow-left">
+    <PageFrame>
+      <template #stats>
           <template v-if="entries.length">
           <button class="ui-chip" :class="{ active: sourceFilter === 'all' }" type="button" @click="sourceFilter = 'all'">
             {{ $t("recycleBinFilterAll") }}（{{ entries.length }}）
@@ -217,9 +216,8 @@ const relativeTime = (ts: number) => {
             {{ $t("recycleBinSourceAI") }}（{{ entries.filter(e => e.source === 'ai').length }}）
           </button>
           </template>
-        </div>
-        <ManageNav />
-      </div>
+      </template>
+      <div class="page-body recyclebin-page">
       <header class="bin-head-block">
         <p class="bin-desc">{{ $t("recycleBinDesc") }}</p>
         <p v-if="entries.length" class="bin-warning">{{ $t("recycleBinDataLossWarning") }}</p>
@@ -280,21 +278,12 @@ const relativeTime = (ts: number) => {
           <div class="empty-sub">{{ $t("recycleBinEmptySub") }}</div>
         </div>
       </div>
-    </div>
+      </div>
+    </PageFrame>
   </DefaultLayout>
 </template>
 
 <style scoped>
-.recyclebin-page {
-  /* 通栏两行式头部：页根全宽，padding 对齐首页 organizer-shell 的 8px/10px 规格 */
-  padding: 8px 10px 40px;
-}
-.recyclebin-page > *:not(.page-navrow) {
-  /* 内容列居中（navrow 除外——它要通栏与首页 row2 对齐） */
-  max-width: 860px;
-  margin-left: auto;
-  margin-right: auto;
-}
 .bin-title-row {
   display: flex;
   align-items: center;
