@@ -44,6 +44,13 @@ html[data-window-size-mode="large"] .organizer-shell {
   white-space: nowrap;
 }
 
+/* 窄窗隐藏拖拽提示：与 840px 列宽断点一致，大窗口才展示 */
+@media (max-width: 839px) {
+  .organizer-hint {
+    display: none;
+  }
+}
+
 .organizer-stats>span:not(.organizer-hint) {
   padding: 3px 7px;
   border: 1px solid rgb(226 232 240);
