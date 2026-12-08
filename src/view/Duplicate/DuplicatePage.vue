@@ -160,22 +160,22 @@ const cleanPending = () => {
       </header>
 
       <div v-if="scanned && !loading && groups.length" class="dup-batchbar">
-        <button class="dup-btn danger" type="button" :disabled="!pendingIds.length" @click="cleanPending">
+        <button class="ui-btn danger" type="button" :disabled="!pendingIds.length" @click="cleanPending">
           {{ $t("dupCleanButton", { num: pendingIds.length }) }}
         </button>
         <span class="dup-tip">{{ $t("dupTip") }}</span>
         <span class="dup-bar-spacer"></span>
-        <button class="dup-btn ghost" type="button" @click="startScan">{{ $t("dupRescan") }}</button>
+        <button class="ui-btn ghost" type="button" @click="startScan">{{ $t("dupRescan") }}</button>
       </div>
 
       <div v-if="!scanned" class="dup-idle">
         <p class="dup-idle-tip">{{ $t("dupIdleTip") }}</p>
-        <button class="dup-btn primary big" type="button" @click="startScan">{{ $t("deadLinkStartScan") }}</button>
+        <button class="ui-btn primary big" type="button" @click="startScan">{{ $t("deadLinkStartScan") }}</button>
       </div>
       <div v-else-if="loading" class="dup-empty">{{ $t("dupAnalyzing") }}</div>
       <div v-else-if="!groups.length && !suspectGroups.length" class="dup-empty">
         {{ $t("dupEmpty") }}
-        <button class="dup-btn ghost small dup-empty-rescan" type="button" @click="startScan">{{ $t("dupRescan") }}</button>
+        <button class="ui-btn ghost dup-empty-rescan" type="button" @click="startScan">{{ $t("dupRescan") }}</button>
       </div>
 
       <div v-for="g in scanned ? groups : []" :key="g.key" class="dup-group" :class="{ dismissed: dismissedKeys.has(g.key) }">
@@ -183,17 +183,17 @@ const cleanPending = () => {
           <img class="dup-favicon" :src="faviconURL(g.items[0].url)" alt="" />
           <span class="dup-group-url" :title="g.key">{{ g.key.split("/")[0] }}</span>
           <span class="dup-group-count">{{ $t("dupGroupCount", { num: g.items.length }) }}</span>
-          <button v-if="!dismissedKeys.has(g.key)" class="dup-btn ghost small" type="button" @click="dismissGroup(g.key)">
+          <button v-if="!dismissedKeys.has(g.key)" class="ui-btn ghost" type="button" @click="dismissGroup(g.key)">
             {{ $t("dupDismiss") }}
           </button>
-          <button v-else class="dup-btn ghost small" type="button" @click="restoreGroup(g.key)">
+          <button v-else class="ui-btn ghost" type="button" @click="restoreGroup(g.key)">
             {{ $t("dupRestore") }}
           </button>
         </div>
         <div v-for="item in g.items" :key="item.id" class="dup-row"
              :class="{ keeper: keepMap[g.key] === item.id, redundant: keepMap[g.key] !== item.id && !dismissedKeys.has(g.key) }">
           <button class="dup-keep-radio" type="button" :title="$t('dupKeepThis')" @click="setKeep(g.key, item.id)">
-            <span class="radio-dot" :class="{ on: keepMap[g.key] === item.id }"></span>
+            <span class="ui-check" :class="{ on: keepMap[g.key] === item.id }"></span>
           </button>
           <span v-if="keepMap[g.key] === item.id" class="dup-keep-chip">{{ $t("dupKeep") }}</span>
           <span class="dup-row-main">
@@ -214,17 +214,17 @@ const cleanPending = () => {
             <img class="dup-favicon" :src="faviconURL(g.items[0].url)" alt="" />
             <span class="dup-group-url" :title="g.key">{{ g.key.split("/")[0] }}</span>
             <span class="dup-group-count">{{ $t("dupGroupCount", { num: g.items.length }) }}</span>
-            <button v-if="!dismissedKeys.has(g.key)" class="dup-btn ghost small" type="button" @click="dismissGroup(g.key)">
+            <button v-if="!dismissedKeys.has(g.key)" class="ui-btn ghost" type="button" @click="dismissGroup(g.key)">
               {{ $t("dupDismiss") }}
             </button>
-            <button v-else class="dup-btn ghost small" type="button" @click="restoreGroup(g.key)">
+            <button v-else class="ui-btn ghost" type="button" @click="restoreGroup(g.key)">
               {{ $t("dupRestore") }}
             </button>
           </div>
           <div v-for="item in g.items" :key="item.id" class="dup-row"
                :class="{ keeper: keepMap[g.key] === item.id, redundant: keepMap[g.key] !== item.id && !dismissedKeys.has(g.key) }">
             <button class="dup-keep-radio" type="button" :title="$t('dupKeepThis')" @click="setKeep(g.key, item.id)">
-              <span class="radio-dot" :class="{ on: keepMap[g.key] === item.id }"></span>
+              <span class="ui-check" :class="{ on: keepMap[g.key] === item.id }"></span>
             </button>
             <span v-if="keepMap[g.key] === item.id" class="dup-keep-chip">{{ $t("dupKeep") }}</span>
             <span class="dup-row-main">
@@ -250,18 +250,6 @@ const cleanPending = () => {
   margin: 0 0 16px;
   font-size: 12px;
   color: var(--muted-text-color);
-}
-.dup-btn.primary.big {
-  padding: 4px 18px;
-  font-size: 12px;
-  font-weight: 600;
-  border: none;
-  border-radius: 7px;
-  color: #fff;
-  background: #18a058;
-  cursor: pointer;}
-.dup-btn.primary.big:hover {
-  background: #15914e;
 }
 .dup-bar-spacer {
   flex: 1;
@@ -300,7 +288,7 @@ const cleanPending = () => {
 }
 .dup-links { display: inline-flex; gap: 12px; }
 .dup-links a {
-  color: #18a058;
+  color: var(--accent-color);
   cursor: pointer;
   font-size: 13px;
 }
@@ -358,7 +346,7 @@ const cleanPending = () => {
   font-size: 13px;
 }
 .dup-row.redundant { background: rgba(220, 38, 38, .04); }
-.dup-row.keeper { background: rgba(24, 160, 88, .05); }
+.dup-row.keeper { background: rgb(16 163 127 / 5%); }
 .dup-keep-radio {
   background: none;
   border: none;
@@ -366,24 +354,11 @@ const cleanPending = () => {
   padding: 2px;
   flex: none;
 }
-.radio-dot {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid rgba(128, 128, 128, .5);
-  vertical-align: middle;
-}
-.radio-dot.on {
-  border-color: #18a058;
-  background: #18a058;
-  box-shadow: inset 0 0 0 2px #fff;
-}
 .dup-keep-chip {
   flex: none;
   font-size: 11px;
-  color: #18a058;
-  border: 1px solid rgba(24, 160, 88, .4);
+  color: var(--accent-color);
+  border: 1px solid rgb(16 163 127 / 40%);
   border-radius: 999px;
   padding: 0 8px;
   line-height: 18px;
@@ -418,7 +393,7 @@ const cleanPending = () => {
 .dup-suspect-title { font-size: 15px; font-weight: 600; }
 .dup-suspect-desc { font-size: 12px; opacity: .6; }
 .dup-group.suspect { border-style: dashed; }
-.dup-row-title:hover { color: #18a058; }
+.dup-row-title:hover { color: var(--accent-color); }
 .dup-row-path {
   flex: none;
   max-width: 220px;
@@ -429,24 +404,4 @@ const cleanPending = () => {
   opacity: .55;
 }
 .dup-row-date { flex: none; font-size: 12px; opacity: .45; }
-.dup-btn {
-  border: 1px solid rgb(203 213 225);
-  background: transparent;
-  border-radius: 7px;
-  padding: 2px 10px;
-  font-size: 11px;
-  color: inherit;
-  cursor: pointer;
-  white-space: nowrap;}
-.dup-btn:hover { border-color: #18a058; color: #18a058; }
-.dup-btn.small { padding: 2px 10px; font-size: 12px; }
-.dup-btn.ghost { border-color: transparent; opacity: .7; }
-.dup-btn.ghost:hover { opacity: 1; }
-.dup-btn.danger {
-  background: #d03050;
-  border-color: #d03050;
-  color: #fff;
-}
-.dup-btn.danger:hover { background: #b62a46; color: #fff; }
-.dup-btn:disabled { opacity: .4; cursor: not-allowed; }
 </style>

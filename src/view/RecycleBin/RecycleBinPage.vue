@@ -201,19 +201,19 @@ const relativeTime = (ts: number) => {
       <div class="page-navrow">
         <div class="navrow-left">
           <template v-if="entries.length">
-          <button class="filter-chip" :class="{ active: sourceFilter === 'all' }" type="button" @click="sourceFilter = 'all'">
+          <button class="ui-chip" :class="{ active: sourceFilter === 'all' }" type="button" @click="sourceFilter = 'all'">
             {{ $t("recycleBinFilterAll") }}（{{ entries.length }}）
           </button>
-          <button class="filter-chip" :class="{ active: sourceFilter === 'manual' }" type="button" @click="sourceFilter = 'manual'">
+          <button class="ui-chip" :class="{ active: sourceFilter === 'manual' }" type="button" @click="sourceFilter = 'manual'">
             {{ $t("recycleBinSourceManual") }}（{{ entries.filter(e => (e.source ?? 'manual') === 'manual').length }}）
           </button>
-          <button class="filter-chip" :class="{ active: sourceFilter === 'deadlink' }" type="button" @click="sourceFilter = 'deadlink'">
+          <button class="ui-chip" :class="{ active: sourceFilter === 'deadlink' }" type="button" @click="sourceFilter = 'deadlink'">
             {{ $t("recycleBinSourceDeadlink") }}（{{ entries.filter(e => e.source === 'deadlink').length }}）
           </button>
-          <button class="filter-chip" :class="{ active: sourceFilter === 'duplicate' }" type="button" @click="sourceFilter = 'duplicate'">
+          <button class="ui-chip" :class="{ active: sourceFilter === 'duplicate' }" type="button" @click="sourceFilter = 'duplicate'">
             {{ $t("recycleBinSourceDuplicate") }}（{{ entries.filter(e => e.source === 'duplicate').length }}）
           </button>
-          <button class="filter-chip" :class="{ active: sourceFilter === 'ai' }" type="button" @click="sourceFilter = 'ai'">
+          <button class="ui-chip" :class="{ active: sourceFilter === 'ai' }" type="button" @click="sourceFilter = 'ai'">
             {{ $t("recycleBinSourceAI") }}（{{ entries.filter(e => e.source === 'ai').length }}）
           </button>
           </template>
@@ -231,24 +231,24 @@ const relativeTime = (ts: number) => {
             <option v-for="d in cleanupPresets" :key="d" :value="d">{{ $t("recycleBinCleanupDaysOption", { num: d }) }}</option>
             <option value="custom">{{ $t("recycleBinCleanupCustom") }}</option>
           </select>
-          <input v-if="cleanupDays === 'custom'" class="cleanup-input" type="number" min="1" max="3650" v-model.number="customDays" />
+          <input v-if="cleanupDays === 'custom'" class="cleanup-input ui-input" type="number" min="1" max="3650" v-model.number="customDays" />
           <span v-if="cleanupDays === 'custom'" class="cleanup-unit">{{ $t("recycleBinCleanupDaysUnit") }}</span>
-          <button class="mini-btn danger" type="button" @click="runCleanup">{{ $t("recycleBinCleanupRun") }}</button>
+          <button class="ui-mini-btn danger" type="button" @click="runCleanup">{{ $t("recycleBinCleanupRun") }}</button>
           <span class="toolbar-spacer"></span>
-          <button class="mini-btn danger" type="button" @click="purgeAll">{{ $t("deadLinkBinPurgeAll") }}</button>
+          <button class="ui-mini-btn danger" type="button" @click="purgeAll">{{ $t("deadLinkBinPurgeAll") }}</button>
         </div>
 
       </header>
 
       <div v-if="entries.length" class="bin-batchbar">
-        <button class="mini-btn ghost" type="button" @click="toggleCheckAll">
+        <button class="ui-btn" type="button" @click="toggleCheckAll">
           {{ allVisibleChecked ? $t("deadLinkUncheckAll") : $t("deadLinkCheckAll") }}
         </button>
         <template v-if="checkedBinIds.length">
-          <button class="mini-btn restore" type="button" @click="restoreSelected">
+          <button class="ui-mini-btn accent" type="button" @click="restoreSelected">
             {{ $t("recycleBinRestoreSelected", { num: checkedBinIds.length }) }}
           </button>
-          <button class="mini-btn danger" type="button" @click="purgeSelected">
+          <button class="ui-mini-btn danger" type="button" @click="purgeSelected">
             {{ $t("recycleBinPurgeSelected", { num: checkedBinIds.length }) }}
           </button>
         </template>
@@ -256,24 +256,22 @@ const relativeTime = (ts: number) => {
       </div>
 
       <div class="bin-list">
-        <div v-for="e in visibleEntries" :key="e.binId" class="bin-row" :class="{ checked: checkedIds.has(e.binId) }">
-          <label class="row-check" @click.stop>
-            <input type="checkbox" :checked="checkedIds.has(e.binId)" @change="toggleCheck(e.binId)" />
-          </label>
-          <img class="row-favicon" loading="lazy" :src="faviconURL(e.url)" alt="" />
-          <div class="row-main">
-            <div class="row-title" :title="e.title">{{ e.title }}</div>
-            <div class="row-url" :title="e.url">{{ $t("deadLinkBinOrigin") }}: {{ binPathText(e) }}</div>
+        <div v-for="e in visibleEntries" :key="e.binId" class="ui-row" :class="{ checked: checkedIds.has(e.binId) }">
+          <span class="ui-check" :class="{ on: checkedIds.has(e.binId) }" @click.stop="toggleCheck(e.binId)"></span>
+          <img class="ui-row-favicon" loading="lazy" :src="faviconURL(e.url)" alt="" />
+          <div class="ui-row-main">
+            <div class="ui-row-title" :title="e.title">{{ e.title }}</div>
+            <div class="ui-row-url" :title="e.url">{{ $t("deadLinkBinOrigin") }}: {{ binPathText(e) }}</div>
           </div>
           <span v-if="e.source === 'ai'" class="source-chip ai-src">{{ $t("recycleBinSourceAI") }}</span>
           <span v-if="e.source === 'deadlink'" class="source-chip deadlink">{{ $t("recycleBinSourceDeadlink") }}<template v-if="e.reason">·{{ e.reason }}</template></span>
           <span v-if="e.source === 'duplicate'" class="source-chip duplicate-src">{{ $t("recycleBinSourceDuplicate") }}</span>
           <span v-else class="source-chip manual">{{ $t("recycleBinSourceManual") }}</span>
-          <span class="row-time">{{ fmtTime(e.deletedAt) }} · {{ relativeTime(e.deletedAt) }}</span>
-          <div class="row-actions">
-            <button class="mini-btn" type="button" @click="openEntry(e.url)">{{ $t("deadLinkOpen") }}</button>
-            <button class="mini-btn restore" type="button" @click="restoreOne([e.binId])">{{ $t("deadLinkRestore") }}</button>
-            <button class="mini-btn danger" type="button" @click="purgeOne([e.binId])">{{ $t("deadLinkPurge") }}</button>
+          <span class="ui-row-time">{{ fmtTime(e.deletedAt) }} · {{ relativeTime(e.deletedAt) }}</span>
+          <div class="ui-row-actions">
+            <button class="ui-mini-btn" type="button" @click="openEntry(e.url)">{{ $t("deadLinkOpen") }}</button>
+            <button class="ui-mini-btn accent" type="button" @click="restoreOne([e.binId])">{{ $t("deadLinkRestore") }}</button>
+            <button class="ui-mini-btn danger" type="button" @click="purgeOne([e.binId])">{{ $t("deadLinkPurge") }}</button>
           </div>
         </div>
         <div v-if="entries.length && !visibleEntries.length" class="bin-empty">{{ $t("deadLinkNoMatch") }}</div>
@@ -365,26 +363,7 @@ const relativeTime = (ts: number) => {
   gap: 6px;
   flex-wrap: wrap;
 }
-.filter-chip {
-  border: 1px solid rgb(203 213 225);
-  background: transparent;
-  color: inherit;
-  border-radius: 7px;
-  padding: 2px 9px;
-  font-size: 11px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.filter-chip:hover {
-  background: var(--panel-soft-color);
-}
-.filter-chip.active {
-  border-color: var(--accent-color);
-  color: var(--accent-color);
-}
-.dark .filter-chip {
-  border-color: #555;
-}
+.dark
 .bin-list {
   margin-top: 10px;
   display: flex;
@@ -392,40 +371,6 @@ const relativeTime = (ts: number) => {
   gap: 5px;
 }
 /* 行容器对齐卡片语言：panel 底、细边框、圆角 */
-.bin-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--panel-color);
-}
-.bin-row:hover {
-  background: var(--panel-hover-color);
-}
-.row-favicon {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-}
-.row-main {
-  flex: 1;
-  min-width: 0;
-}
-.row-title {
-  font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.row-url {
-  font-size: 10px;
-  color: var(--muted-text-color);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .source-chip {
   flex-shrink: 0;
   font-size: 10px;
@@ -449,40 +394,7 @@ const relativeTime = (ts: number) => {
   color: #d97706;
   border-color: rgb(217 119 6 / 40%);
 }
-.row-time {
-  font-size: 10px;
-  color: var(--muted-text-color);
-  flex-shrink: 0;
-}
-.row-actions {
-  display: flex;
-  gap: 4px;
-  flex-shrink: 0;
-}
-.mini-btn {
-  border: 1px solid rgb(203 213 225);
-  background: transparent;
-  color: inherit;
-  border-radius: 6px;
-  padding: 1px 7px;
-  font-size: 10px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.mini-btn:hover {
-  background: var(--panel-soft-color);
-}
-.mini-btn.danger {
-  color: #d03050;
-  border-color: rgb(208 48 80 / 40%);
-}
-.mini-btn.restore {
-  color: var(--accent-color);
-  border-color: var(--accent-color);
-}
-.dark .mini-btn {
-  border-color: #555;
-}
+.dark
 .bin-empty {
   padding: 22px 0;
   text-align: center;
@@ -516,18 +428,5 @@ const relativeTime = (ts: number) => {
   font-size: 11px;
   color: var(--muted-text-color);
   opacity: .7;
-}
-.row-check {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-}
-.row-check input {
-  cursor: pointer;
-  accent-color: #18a058;
-}
-.bin-row.checked {
-  background: rgb(24 160 88 / 6%);
 }
 </style>

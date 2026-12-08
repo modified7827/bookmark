@@ -200,7 +200,7 @@ const fmtTime = (ts: number) => {
         <div class="navrow-left">
           <template v-if="entries.length">
             <button v-for="f in (['all', 'dead', 'suspect', 'protected'] as const)" :key="f" type="button"
-              class="chip" :class="{ active: filter === f }" @click="filter = f">
+              class="ui-chip" :class="{ active: filter === f }" @click="filter = f">
               {{ $t("deadLinkFilter_" + f) }} {{ statusCounts[f] }}
             </button>
           </template>
@@ -210,13 +210,13 @@ const fmtTime = (ts: number) => {
       <header class="deadlink-head">
         <p class="deadlink-desc">{{ $t("deadLinkDesc") }}</p>
         <div class="deadlink-actions">
-          <button v-if="!scanState.running" class="dead-btn primary" type="button" @click="beginScan(false)">
+          <button v-if="!scanState.running" class="ui-btn primary" type="button" @click="beginScan(false)">
             {{ entries.length ? $t("deadLinkContinueScan") : $t("deadLinkStartScan") }}
           </button>
-          <button v-if="!scanState.running && entries.length" class="dead-btn" type="button" @click="beginScan(true)">
+          <button v-if="!scanState.running && entries.length" class="ui-btn" type="button" @click="beginScan(true)">
             {{ $t("deadLinkForceRescan") }}
           </button>
-          <button v-if="scanState.running" class="dead-btn danger" type="button" @click="cancelScan">
+          <button v-if="scanState.running" class="ui-btn danger" type="button" @click="cancelScan">
             {{ $t("deadLinkCancelScan") }}
           </button>
         </div>
@@ -238,7 +238,7 @@ const fmtTime = (ts: number) => {
       </header>
 
       <div v-if="entries.length" class="deadlink-toolbar">
-        <input v-model="keyword" class="deadlink-search" type="text" :placeholder="$t('deadLinkSearchPlaceholder')" />
+        <input v-model="keyword" class="deadlink-search ui-input" type="text" :placeholder="$t('deadLinkSearchPlaceholder')" />
       </div>
 
       <div v-if="entries.length" class="deadlink-tipbar">
@@ -246,30 +246,30 @@ const fmtTime = (ts: number) => {
       </div>
 
       <div v-if="visibleEntries.length" class="deadlink-batchbar">
-        <button class="dead-btn ghost" type="button" @click="toggleCheckAll">
+        <button class="ui-btn" type="button" @click="toggleCheckAll">
           {{ allVisibleChecked ? $t("deadLinkUncheckAll") : $t("deadLinkCheckAll") }}
         </button>
-        <button v-if="checkedInVisible.length" class="dead-btn danger" type="button"
+        <button v-if="checkedInVisible.length" class="ui-btn danger" type="button"
           @click="deleteEntries(checkedInVisible.map(e => e.id))">
           {{ $t("deadLinkBatchDelete", { num: checkedInVisible.length }) }}
         </button>
       </div>
 
       <div class="deadlink-list">
-        <div v-for="e in visibleEntries" :key="e.id" class="dead-row" :class="{ checked: checkedIds.has(e.id), dismissed: e.dismissed }">
-          <span class="row-check" :class="{ on: checkedIds.has(e.id) }" @click="toggleCheck(e.id)">{{ checkedIds.has(e.id) ? "✓" : "" }}</span>
-          <img class="row-favicon" loading="lazy" :src="faviconURL(e.url)" alt="" />
-          <div class="row-main">
-            <div class="row-title" :title="e.title">{{ e.title }}</div>
-            <div class="row-url" :title="e.url">{{ hostOf(e.url) }}</div>
+        <div v-for="e in visibleEntries" :key="e.id" class="ui-row" :class="{ checked: checkedIds.has(e.id), dismissed: e.dismissed }">
+          <span class="ui-check" :class="{ on: checkedIds.has(e.id) }" @click="toggleCheck(e.id)"></span>
+          <img class="ui-row-favicon" loading="lazy" :src="faviconURL(e.url)" alt="" />
+          <div class="ui-row-main">
+            <div class="ui-row-title" :title="e.title">{{ e.title }}</div>
+            <div class="ui-row-url" :title="e.url">{{ hostOf(e.url) }}</div>
           </div>
           <span class="status-chip" :class="'chip-' + e.status" :title="$t('deadLinkStatusTip_' + e.status)">{{ statusChipText(e) }}</span>
           <span v-if="e.dismissed" class="dismissed-tag">{{ $t("deadLinkDismissedTag") }}</span>
-          <span class="row-time">{{ fmtTime(e.checkedAt) }}</span>
-          <div class="row-actions">
-            <button class="mini-btn" type="button" @click="openEntry(e.url)">{{ $t("deadLinkOpen") }}</button>
-            <button v-if="!e.dismissed" class="mini-btn" type="button" @click="dismissEntry(e.id)">{{ $t("deadLinkDismiss") }}</button>
-            <button class="mini-btn danger" type="button" @click="deleteEntries([e.id])">{{ $t("deadLinkDelete") }}</button>
+          <span class="ui-row-time">{{ fmtTime(e.checkedAt) }}</span>
+          <div class="ui-row-actions">
+            <button class="ui-mini-btn" type="button" @click="openEntry(e.url)">{{ $t("deadLinkOpen") }}</button>
+            <button v-if="!e.dismissed" class="ui-mini-btn" type="button" @click="dismissEntry(e.id)">{{ $t("deadLinkDismiss") }}</button>
+            <button class="ui-mini-btn danger" type="button" @click="deleteEntries([e.id])">{{ $t("deadLinkDelete") }}</button>
           </div>
         </div>
         <div v-if="entries.length && !visibleEntries.length" class="deadlink-empty">{{ $t("deadLinkNoMatch") }}</div>
@@ -290,15 +290,6 @@ const fmtTime = (ts: number) => {
   margin-left: auto;
   margin-right: auto;
 }
-.deadlink-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.deadlink-title {
-  font-size: 16px;
-  font-weight: 700;
-}
 .deadlink-desc {
   margin: 6px 0 10px;
   font-size: 11px;
@@ -310,44 +301,10 @@ const fmtTime = (ts: number) => {
   gap: 6px;
 }
 /* 按钮体系对齐 organizer-reset：11px 小字、7px 圆角、透明底、 Slate 边框 */
-.dead-btn {
-  border: 1px solid rgb(203 213 225);
-  border-radius: 7px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  font-size: 11px;
-  height: 23px;
-  padding: 0 10px;
-  white-space: nowrap;
-}
-.dead-btn:hover {
-  background: var(--panel-hover-color);
-}
-.dead-btn.primary {
-  background: var(--accent-color);
-  border-color: var(--accent-color);
-  color: #fff;
-}
-.dead-btn.danger {
-  color: #d03050;
-  border-color: rgb(208 48 80 / 45%);
-}
-.dead-btn.ghost {
-  border-color: transparent;
-}
-.dark .dead-btn {
-  border-color: #555;
-}
-.dark .dead-btn.primary {
-  border-color: var(--accent-color);
-}
-.dark .dead-btn.ghost {
-  border-color: transparent;
-}
-.dark .dead-btn.danger {
-  border-color: rgb(208 48 80 / 45%);
-}
+.dark
+.dark
+.dark
+.dark
 .deadlink-warning {
   margin: 8px 0 0;
   font-size: 11px;
@@ -397,44 +354,19 @@ const fmtTime = (ts: number) => {
   display: flex;
   gap: 5px;
 }
-.chip {
-  border: 1px solid rgb(203 213 225);
-  background: transparent;
-  color: inherit;
-  border-radius: 20px;
-  padding: 2px 10px;
-  font-size: 11px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.chip:hover {
-  background: var(--panel-hover-color);
-}
-.chip.active {
-  background: var(--accent-color);
-  border-color: var(--accent-color);
-  color: #fff;
-}
-.dark .chip {
-  border-color: #555;
-}
-.dark .chip.active {
-  border-color: var(--accent-color);
-}
+.dark
+.dark
 .deadlink-search {
   flex: 1;
   min-width: 150px;
-  border: 1px solid rgb(203 213 225);
-  border-radius: 7px;
-  padding: 4px 10px;
-  font-size: 11px;
-  background: transparent;
+  
+  
+  
+  
+  
   color: inherit;
   height: 23px;
-  box-sizing: border-box;
-}
-.dark .deadlink-search {
-  border-color: #555;
+  box-sizing: 
 }
 .deadlink-batchbar {
   display: flex;
@@ -448,62 +380,10 @@ const fmtTime = (ts: number) => {
   gap: 5px;
 }
 /* 行容器对齐卡片语言：panel 底、细边框、圆角 */
-.dead-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--panel-color);
-}
-.dead-row:hover {
-  background: var(--panel-hover-color);
-}
-.dead-row.checked {
-  border-color: var(--accent-color);
-}
-.dead-row.dismissed {
+.ui-row.dismissed {
   opacity: .55;
 }
-.row-check {
-  width: 15px;
-  height: 15px;
-  border: 1px solid rgb(203 213 225);
-  border-radius: 50%;
-  flex-shrink: 0;
-  cursor: pointer;
-  font-size: 10px;
-  line-height: 14px;
-  text-align: center;
-  color: #fff;
-}
-.dark .row-check {
-  border-color: #555;
-}
-.row-check.on {
-  background: var(--accent-color);
-  border-color: var(--accent-color);
-}
-.row-favicon {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-}
-.row-main {
-  flex: 1;
-  min-width: 0;
-}
-.row-title {
-  font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.row-url {
-  font-size: 10px;
-  color: var(--muted-text-color);
-}
+.dark
 .status-chip {
   flex-shrink: 0;
   font-size: 10px;
@@ -515,39 +395,8 @@ const fmtTime = (ts: number) => {
 .chip-suspect { background: rgb(240 160 32 / 15%); color: #f0a020; }
 .chip-protected { background: rgb(32 128 240 / 12%); color: #2080f0; }
 .dismissed-tag,
-.row-time {
-  font-size: 10px;
-  color: var(--muted-text-color);
-  flex-shrink: 0;
-}
-.row-actions {
-  display: flex;
-  gap: 4px;
-  flex-shrink: 0;
-}
-.mini-btn {
-  border: 1px solid rgb(203 213 225);
-  background: transparent;
-  color: inherit;
-  border-radius: 6px;
-  padding: 1px 7px;
-  font-size: 10px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.mini-btn:hover {
-  background: var(--panel-soft-color);
-}
-.mini-btn.danger {
-  color: #d03050;
-  border-color: rgb(208 48 80 / 40%);
-}
-.dark .mini-btn {
-  border-color: #555;
-}
-.dark .mini-btn.danger {
-  border-color: rgb(208 48 80 / 40%);
-}
+.dark
+.dark
 .deadlink-empty {
   padding: 40px 0;
   text-align: center;
@@ -566,69 +415,4 @@ const fmtTime = (ts: number) => {
   line-height: 1.6;
 }
 
-/* 回收站区块 */
-.bin-entry-row {
-  margin-top: 14px;
-}
-.mini-btn.bin-entry {
-  color: var(--accent-color);
-  border-color: var(--accent-color);
-  font-size: 11px;
-  padding: 3px 10px;
-}
-.recycle-bin {
-  margin-top: 22px;
-  border-top: 1px solid var(--border-color);
-  padding-top: 10px;
-}
-.bin-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  user-select: none;
-}
-.bin-title {
-  font-size: 13px;
-  font-weight: 700;
-  flex: 1;
-}
-.bin-fold {
-  color: var(--muted-text-color);
-  font-size: 12px;
-}
-.bin-list {
-  margin-top: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.bin-row {
-  opacity: .85;
-}
-.mini-btn.restore {
-  color: var(--accent-color);
-  border-color: var(--accent-color);
-}
-.bin-auto-purge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  color: var(--muted-text-color);
-  cursor: pointer;
-  margin-right: 4px;
-}
-.bin-days-input {
-  width: 44px;
-  border: 1px solid rgb(203 213 225);
-  border-radius: 5px;
-  padding: 1px 4px;
-  font-size: 11px;
-  background: transparent;
-  color: inherit;
-}
-.dark .bin-days-input {
-  border-color: #555;
-}
 </style>

@@ -206,3 +206,159 @@ html[data-window-size-mode="large"] #widthContainer {
   background: var(--accent-color);
   box-shadow: 0 0 0 3px var(--accent-soft-color);
 }
+
+/* ==================== UI 共享样式库（对标首页 pin-btn/row-check 规格） ====================
+   子页统一使用 ui- 前缀类，禁止各页重复造按钮/复选框/芯片。
+   变量化边框色使暗色模式零覆盖代码。 */
+:root {
+  --control-border-color: rgb(203 213 225);
+  --danger-color: #d03050;
+  --danger-border-color: rgb(208 48 80 / 45%);
+}
+.dark {
+  --control-border-color: #555;
+}
+
+/* —— 按钮族（ui-btn，对标首页 pin-btn） —— */
+.ui-btn {
+  height: 23px;
+  padding: 0 8px;
+  border: 1px solid var(--control-border-color);
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 11px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ui-btn:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+  background: var(--accent-soft-color);
+}
+.ui-btn.primary {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #fff;
+}
+.ui-btn.primary:hover {
+  filter: brightness(1.1);
+  background: var(--accent-color);
+  color: #fff;
+}
+.ui-btn.danger {
+  color: var(--danger-color);
+  border-color: var(--danger-border-color);
+}
+.ui-btn.danger:hover {
+  color: var(--danger-color);
+  border-color: var(--danger-color);
+  background: rgb(208 48 80 / 8%);
+}
+.ui-btn.ghost { border-color: transparent; }
+.ui-btn.big { height: auto; padding: 5px 18px; font-size: 12px; font-weight: 600; }
+.ui-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* —— 行内小按钮（列表行尾操作） —— */
+.ui-mini-btn {
+  border: 1px solid var(--control-border-color);
+  background: transparent;
+  color: inherit;
+  border-radius: 6px;
+  padding: 1px 7px;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ui-mini-btn:hover { background: var(--panel-hover-color); }
+.ui-mini-btn.danger { color: var(--danger-color); border-color: var(--danger-border-color); }
+.ui-mini-btn.accent { color: var(--accent-color); border-color: var(--accent-color); }
+
+/* —— 圆形复选（ui-check，对标首页 row-check） —— */
+.ui-check {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  border: 1.5px solid var(--control-border-color);
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  box-sizing: border-box;
+  background: transparent;
+}
+.ui-check.on {
+  border-color: var(--accent-color);
+  background: var(--accent-color);
+}
+.ui-check.on::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* —— 过滤芯片（选中态对齐首页 pinned 语义：accent 描边+软底） —— */
+.ui-chip {
+  padding: 3px 10px;
+  border: 1px solid var(--control-border-color);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.ui-chip:hover { background: var(--panel-hover-color); }
+.ui-chip.active {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+  background: var(--accent-soft-color);
+}
+
+/* —— 列表行（ui-row）及行内元素 —— */
+.ui-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+.ui-row:hover { background: var(--panel-hover-color); }
+.ui-row.checked { border-color: var(--accent-color); }
+.ui-row-favicon { width: 16px; height: 16px; flex-shrink: 0; }
+.ui-row-main { flex: 1; min-width: 0; }
+.ui-row-title {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-row-url {
+  font-size: 10px;
+  color: var(--muted-text-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-row-time { font-size: 10px; color: var(--muted-text-color); flex-shrink: 0; }
+.ui-row-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+/* —— 输入框 —— */
+.ui-input {
+  border: 1px solid var(--control-border-color);
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-size: 11px;
+  background: transparent;
+  color: inherit;
+  outline: none;
+  box-sizing: border-box;
+}
+.ui-input:focus { border-color: var(--accent-color); }
+
