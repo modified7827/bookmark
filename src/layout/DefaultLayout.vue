@@ -1,10 +1,11 @@
 <script setup lang="ts">
-  import {computed, provide, ref} from "vue";
+  import {computed, onMounted, provide, ref, watch} from "vue";
   import {useRoute, useRouter} from "vue-router";
   import {useI18n} from "vue-i18n";
   import {PROVIDE_LAYOUT_CONTEXT_MENU_FUNCTION_SET} from "@/util/constants";
   import {useSettingStore} from "@/store/settingStore";
   import {messageStatus, showMessage} from "@/util/useMessage";
+  import {listRecycleBin, recycleBinVersion} from "@/util/recycleBin";
 
   // 管理家族页签：死链/重复/回收站三个子页的顶条渲染 Tab 切换。
   // 首页不在其列——首页顶条已被标题/搜索占满，且头部自带三个入口按钮，实质已是导航枢纽
@@ -20,6 +21,17 @@
   const showNavTabs = computed(() => NAV_TABS.some(tab => tab.path !== "/" && tab.path === route.path));
   const navTo = (path: string) => {
     if (route.path !== path) navRouter.push(path);
+  };
+  // 回收站页签带数量徽标：监听版本号刷新（写入即变），空仓不显示数字，>99 折叠
+  const binCount = ref(0);
+  const refreshBinCount = async () => {
+    binCount.value = (await listRecycleBin()).length;
+  };
+  watch(recycleBinVersion, refreshBinCount);
+  onMounted(refreshBinCount);
+  const navTabLabel = (tab: {path: string, key: string}) => {
+    if (tab.path !== "/recyclebin" || !binCount.value) return navT(tab.key);
+    return `${navT(tab.key)}(${binCount.value > 99 ? "99+" : binCount.value})`;
   };
 
   // 消息 toast 渲染模块级单例状态（见 useMessage.ts 的方向性教训）；
@@ -55,7 +67,7 @@
         <nav v-if="showNavTabs" class="shell-nav-tabs">
           <button v-for="tab in NAV_TABS" :key="tab.path" type="button"
                   class="shell-nav-tab" :class="{active: route.path === tab.path}"
-                  @click="navTo(tab.path)">{{ navT(tab.key) }}</button>
+                  @click="navTo(tab.path)">{{ navTabLabel(tab) }}</button>
         </nav>
         <slot name="top"></slot>
       </div>
