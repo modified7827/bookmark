@@ -286,9 +286,14 @@ const relativeTime = (ts: number) => {
 
 <style scoped>
 .recyclebin-page {
+  /* 通栏两行式头部：页根全宽，padding 对齐首页 organizer-shell 的 8px/10px 规格 */
+  padding: 8px 10px 40px;
+}
+.recyclebin-page > *:not(.page-navrow) {
+  /* 内容列居中（navrow 除外——它要通栏与首页 row2 对齐） */
   max-width: 860px;
-  margin: 0 auto;
-  padding: 12px 16px 40px;
+  margin-left: auto;
+  margin-right: auto;
 }
 .bin-title-row {
   display: flex;
