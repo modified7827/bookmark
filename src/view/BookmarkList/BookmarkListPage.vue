@@ -4,6 +4,7 @@ import BookmarkList from "@/view/BookmarkList/components/BookmarkList.vue";
 import BookmarkOrganizer from "@/view/BookmarkList/components/BookmarkOrganizer.vue";
 import BookmarkBottom from "@/view/BookmarkList/components/BookmarkBottom.vue";
 import DefaultLayout from "@/layout/DefaultLayout.vue";
+import PageFrame from "@/view/shared/PageFrame.vue";
 import { computed, nextTick, onActivated, provide, reactive, ref } from "vue";
 import type { Menu } from "../../../types";
 import { PROVIDE_CONTEXT_MENU } from "@/util/constants";
@@ -30,6 +31,10 @@ let { clickBookmark, clickLastNode, data, specialTreeNode, isInNavigator, naviga
 let settingStore = useSettingStore();
 
 const isOrganizerView = computed(() => data.navigator.length <= 1);
+
+// 列表视图统计胶囊：与整理首页同口径（目录/书签分列）
+const listFolderCount = computed(() => data.bookmarkTree.filter(item => !item.url).length);
+const listBookmarkCount = computed(() => data.bookmarkTree.length - listFolderCount.value);
 
 let isFirstActive = true;
 onActivated(() => {
@@ -148,7 +153,13 @@ provide(PROVIDE_CONTEXT_MENU, {
     </template>
     <!--确保初始化完成，否则会读取不到数据导致错误...-->
     <BookmarkOrganizer v-if="data.init && isOrganizerView" />
-    <BookmarkList v-else-if="data.init" />
+    <PageFrame v-else-if="data.init" bottom>
+      <template #stats>
+        <span v-if="listFolderCount > 0">{{ $t("organizerStatsFolders", { num: listFolderCount }) }}</span>
+        <span>{{ $t("organizerStatsBookmarks", { num: listBookmarkCount }) }}</span>
+      </template>
+      <BookmarkList />
+    </PageFrame>
     <template #bottom>
       <BookmarkBottom :menu="menu"></BookmarkBottom>
     </template>

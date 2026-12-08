@@ -3,7 +3,6 @@ import folderImg from "@/assets/folder.png";
 import { allBookmark, useAppData } from "@/util/useAppData";
 import { useSettingStore } from "@/store/settingStore";
 import { computed, inject, onMounted, onUnmounted, reactive, ref } from "vue";
-import { contentMaxHeightAndWidth } from "@/util/style";
 import Sortable, { type SortableEvent } from "sortablejs";
 import { useContextMenu } from "@/view/BookmarkList/components/contextMenu/useContextMenu";
 import { showMessage } from "@/util/useMessage";
@@ -61,13 +60,13 @@ const listCols = computed(() => {
   if (w >= 640) return 3;
   return 2;
 });
-// 行数预算用视口推算而非容器实测：容器是 max-height 随内容塌缩，
-// 实测高度会形成"量少→矮→容量更小"的循环依赖（数量随机跳变的根因）。
-// 600px-4rem 是容器设计上限（contentMaxHeightAndWidth），76 = 4rem + 安全余量
+// 扫一眼视图的行数预算：实测 page-scroller 高度（框架装入后视口估算的魔法常量已失效）。
+// scroller 高度由壳层 calc 定死、与内容量无关，不会产生"量少→矮→容量更小"循环依赖
+const scrollerHeight = ref(0);
 const glanceCap = computed(() => {
   if (!containerWidth.value) return 30;
   const rowH = showPathMeta.value ? 50 : 34;
-  const budget = Math.min(windowHeight.value, 600) - 76;
+  const budget = (scrollerHeight.value || Math.min(windowHeight.value, 600) - 130) - 20;
   const rows = Math.max(1, Math.floor(budget / rowH));
   return listCols.value * rows;
 });
@@ -152,10 +151,17 @@ const dragEnterAndLeave = (e: DragEvent, item: TreeNode, type: "enter" | "leave"
 onMounted(() => {
   let sortList = getSortList();
   containerWidth.value = sortList?.clientWidth ?? 0;
+  const scroller = sortList?.closest(".page-scroller");
+  const measureScroller = () => {
+    scrollerHeight.value = scroller?.clientHeight ?? 0;
+  };
+  measureScroller();
   resizeObserver = new ResizeObserver(entries => {
     containerWidth.value = entries[0]?.contentRect.width ?? 0;
+    measureScroller();
   });
   if (sortList) resizeObserver.observe(sortList);
+  if (scroller) resizeObserver.observe(scroller);
   window.addEventListener("resize", updateWindowHeight);
   Sortable.create(sortList!, {
     // animation: 50,
@@ -272,9 +278,9 @@ onUnmounted(() => {
     @contextmenu="contextMenu.createContextMenu($event, getLastNode(), true)">
     {{ isSearchResultMode ? $t("searchEmptyMessage") : $t("emptyMessage") }}
   </div>
-  <div id="sortList" class="h-full"
-    :class="['overflow-x-hidden overflow-y-auto', isSearchResultMode ? 'search-result-mode vertical-scroll-container' : '']"
-    :style="[contentMaxHeightAndWidth, listGridStyle]"
+  <div id="sortList"
+    :class="[isSearchResultMode ? 'search-result-mode' : '']"
+    :style="listGridStyle"
     @contextmenu="contextMenu.createContextMenu($event, getLastNode(), true)">
     <div class="flex items-center border h-8 px-2 cursor-pointer whitespace-nowrap"
       @mousedown="backOpen($event, item)"
@@ -333,7 +339,10 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+#sortList { padding: 4px 4px 8px; }
+
 .list-empty {
+  margin: 8px;
   min-height: 64px;
   border: 1px dashed var(--border-color);
   border-radius: 14px;

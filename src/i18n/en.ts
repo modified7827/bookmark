@@ -184,7 +184,7 @@ export default {
   organizerAlreadyTop: "{msg} is already at the top",
   organizerOrderReset: "Folder order reset",
   deadLinkTitle: "Dead link check",
-  deadLinkBackHome: "Back to bookmarks",
+  deadLinkBackHome: "Home",
   deadLinkDesc: "Visits each bookmark to check reachability. Three-way classification: dead (404 etc) / suspect / unknown (protected or login-required). Cloudflare-style protection is never misjudged as dead. Items checked within 7 days are skipped. Only confirmed-dead (404/410) items are recommended for deletion; other marks are informational.",
   deadLinkStartScan: "Start scan",
   deadLinkContinueScan: "Continue scan",
