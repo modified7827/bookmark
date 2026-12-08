@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import Dialog from "@/view/BookmarkList/components/dialog/Dialog.vue";
-import {NButton} from "naive-ui";
 import {computed, provide, ref, nextTick, onUnmounted} from "vue";
 import {InfoCircleOutlined, WarningOutlined} from "@ant-design/icons-vue";
 import {PROVIDE_CONFIRM_DIALOG} from "@/util/constants";
@@ -72,9 +71,8 @@ onUnmounted(() => {
       <component :is="content"></component>
     </div>
     <div class="dialog-footer border-t p-2" :class="['layout-' + (settingStore.dialogLayout || 'win')]">
-      <n-button v-if="!hiddenCancel" size="small" class="btn-cancel" @click="dialog!.close">{{ t("cancel") }}</n-button>
-      <n-button size="small" class="btn-confirm" :type="isDanger ? 'error' : undefined" :ghost="!isDanger"
-                @click="onOk?.(), dialog!.close()">{{ t("confirm") }}</n-button>
+      <button v-if="!hiddenCancel" type="button" class="ui-btn btn-cancel" @click="dialog!.close">{{ t("cancel") }}</button>
+      <button type="button" class="ui-btn btn-confirm" :class="{ danger: isDanger }" @click="onOk?.(), dialog!.close()">{{ t("confirm") }}</button>
     </div>
   </Dialog>
   <slot></slot>

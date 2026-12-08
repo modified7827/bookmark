@@ -368,3 +368,81 @@ html[data-window-size-mode="large"] #widthContainer {
 }
 .ui-input:focus { border-color: var(--accent-color); }
 
+/* —— 开关（ui-switch，替代 naive n-switch） —— */
+.ui-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 38px;
+  height: 21px;
+  padding: 0 4px;
+  border: none;
+  border-radius: 999px;
+  background: rgb(203 213 225);
+  cursor: pointer;
+  transition: background .18s;
+  box-sizing: border-box;
+  color: transparent;
+  font-size: 10px;
+  flex: none;
+}
+.dark .ui-switch { background: #555; }
+.ui-switch.on { background: var(--accent-color); color: #fff; }
+.ui-switch-knob {
+  position: absolute;
+  top: 2.5px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 25%);
+  transition: left .18s;
+}
+.ui-switch.on .ui-switch-knob { left: calc(100% - 19px); }
+.ui-switch-text { width: 100%; text-align: right; padding: 0 20px 0 6px; line-height: 1; white-space: nowrap; }
+.ui-switch.on .ui-switch-text { text-align: left; padding: 0 6px 0 20px; }
+.ui-switch:not(.has-text) .ui-switch-text { display: none; }
+.ui-switch.has-text { min-width: 52px; height: 22px; }
+
+/* —— 滑块（ui-slider，原生 range 美化） —— */
+.ui-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--panel-soft-color);
+  outline: none;
+  cursor: pointer;
+}
+.dark .ui-slider { background: #444; }
+.ui-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--accent-color);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 20%);
+  cursor: pointer;
+}
+.ui-slider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--accent-color);
+  cursor: pointer;
+}
+
+/* —— 按钮补充变体 —— */
+.ui-btn.accent { color: var(--accent-color); border-color: var(--accent-color); }
+
+/* —— 数字输入单位后缀 —— */
+.ui-numunit { font-size: 11px; color: var(--muted-text-color); margin-left: -4px; }
+
+/* —— 原生 select 复用 ui-input，拨正内边距 —— */
+select.ui-input { padding: 3px 8px; height: 26px; }
+input[type="number"].ui-input { height: 26px; width: 7rem; }
+

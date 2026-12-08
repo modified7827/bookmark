@@ -2,8 +2,7 @@ import { i18n } from "@/i18n/i18n";
 import { useSettingStore } from "@/store/settingStore";
 import { PROVIDE_APP_DATA_KEY, SETTING_DATA_KEY } from "@/util/constants";
 import { storageGet, storageSet } from "@/util/storage";
-import { useOsTheme } from "naive-ui";
-import { type App, reactive, toRefs, watch } from "vue";
+import { type App, reactive, ref, toRefs, watch } from "vue";
 import type { AppData } from "../../types";
 
 export const isFirefox = async () => {
@@ -129,11 +128,17 @@ export const initI18n = () => {
 export const some = (...args: boolean[]) => args.some(v => v);
 export const every = (...args: boolean[]) => args.every(v => v);
 
+// 原生 matchMedia 实现的 OS 主题响应式单例（替代 naive-ui useOsTheme）
+const osDarkQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
+const osThemeRef = ref<"dark" | "light">(osDarkQuery?.matches ? "dark" : "light");
+osDarkQuery?.addEventListener?.("change", (e) => {
+  osThemeRef.value = e.matches ? "dark" : "light";
+});
+
 export const getSystemTheme = () => {
   let settingStore = useSettingStore();
-  let osTheme = useOsTheme();
-  let darkMode = false;
-  if (settingStore.themeMode === "auto" && osTheme.value === "dark") {
+    let darkMode = false;
+  if (settingStore.themeMode === "auto" && osThemeRef.value === "dark") {
     darkMode = true;
   }
   if (settingStore.themeMode === "dark") {

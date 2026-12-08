@@ -2,7 +2,7 @@
 import DefaultLayout from "@/layout/DefaultLayout.vue";
 import {LeftOutlined} from "@ant-design/icons-vue";
 import {useRouter} from "vue-router";
-import {NButton, NInput, NInputNumber, NRadio, NRadioGroup, NSelect, NSlider, NSwitch} from "naive-ui";
+import UiSwitch from "@/view/shared/UiSwitch.vue";
 import {useSettingStore} from "@/store/settingStore";
 import {FREQUENTLY_USED_BOOKMARKS_KEY} from "@/util/constants";
 import {storageSet} from "@/util/storage";
@@ -77,13 +77,13 @@ const importSetting = () => {
   dialog.create({
     title: t("importSetting"),
     content() {
-      return h(NInput, {
-        type: "textarea",
+      return h("textarea", {
         value: v.value,
-        class: "text-left",
+        class: "ui-input text-left",
         rows: 5,
-        onUpdateValue(val) {
-          v.value = val;
+        style: "width:100%;resize:vertical",
+        onInput(e: Event) {
+          v.value = (e.target as HTMLTextAreaElement).value;
         }
       })
     },
@@ -395,97 +395,73 @@ const links = reactive([
         <div class="mb-1">{{ t("feedback") }}</div>
         <div class="flex items-center gap-2">
           <span style="font-size:13px">bookmarkdev@outlook.com</span>
-          <n-button size="tiny" type="primary" secondary tag="a" href="mailto:bookmarkdev@outlook.com">{{ t("feedbackSendMail") }}</n-button>
-          <n-button size="tiny" quaternary @click="aiCopy('bookmarkdev@outlook.com')">{{ t("aiServiceCopy") }}</n-button>
+          <a class="ui-btn accent" href="mailto:bookmarkdev@outlook.com">{{ t("feedbackSendMail") }}</a>
+          <button type="button" class="ui-btn ghost" @click="aiCopy('bookmarkdev@outlook.com')">{{ t("aiServiceCopy") }}</button>
         </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingLanguage") }}</div>
-        <n-radio-group size="small" v-model:value="settingStore.language"
-        >
-          <n-radio
-              size="small"
-              v-for="d in language"
-              :key="d.value"
-              :value="d.value"
-              :label="d.label"
-          />
-        </n-radio-group>
+        <div class="flex flex-wrap gap-1">
+          <button v-for="d in language" :key="d.value" type="button" class="ui-chip"
+            :class="{ active: settingStore.language === d.value }" @click="settingStore.language = d.value">{{ d.label }}</button>
+        </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingColumnWidth") }}</div>
-        <n-input-number v-model:value="settingStore.columnWidth" :min="2" :max="50"
-                        size="small"/>
-        <!--        <n-slider :min="2" :max="50" v-model:value="settingStore.columnWidth"></n-slider>-->
+        <input type="number" class="ui-input" v-model.number="settingStore.columnWidth" :min="2" :max="50" />
+        <!--        <input type="range" class="ui-slider" :min="2" :max="50" v-model.number="settingStore.columnWidth" />-->
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingHoverEnter") }}</div>
         <div class="flex items-center gap-2">
-          <n-slider class="flex-1" :min="0" :max="5000" :format-tooltip="value => value + 'ms'"
-                    v-model:value="settingStore.hoverEnterFolderMs"></n-slider>
-          <n-input-number v-model:value="settingStore.hoverEnterFolderMs" :min="0" :max="5000"
-                          size="small" style="width:7rem" :show-button="false">
-            <template #suffix>ms</template>
-          </n-input-number>
+          <input type="range" class="ui-slider flex-1" :min="0" :max="5000" v-model.number="settingStore.hoverEnterFolderMs" />
+          <input type="number" class="ui-input" v-model.number="settingStore.hoverEnterFolderMs" :min="0" :max="5000" style="width:7rem" /><span class="ui-numunit">ms</span>
         </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("delaySearch") }}</div>
         <div class="flex items-center gap-2">
-          <n-slider class="flex-1" :min="0" :max="2000" :format-tooltip="value => value + 'ms'"
-                    v-model:value="settingStore.delaySearch"></n-slider>
-          <n-input-number v-model:value="settingStore.delaySearch" :min="0" :max="2000"
-                          size="small" style="width:7rem" :show-button="false">
-            <template #suffix>ms</template>
-          </n-input-number>
+          <input type="range" class="ui-slider flex-1" :min="0" :max="2000" v-model.number="settingStore.delaySearch" />
+          <input type="number" class="ui-input" v-model.number="settingStore.delaySearch" :min="0" :max="2000" style="width:7rem" /><span class="ui-numunit">ms</span>
         </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingLayoutGap") }}</div>
-        <n-input-number v-model:value="settingStore.layoutGap" :step="2" :min="12" :max="30"
-                        size="small"/>
+        <input type="number" class="ui-input" v-model.number="settingStore.layoutGap" :min="12" :max="30" :step="2" />
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingFontSize") }}</div>
-        <n-input-number v-model:value="settingStore.fontSize" :step="2" :min="12" :max="30"
-                        size="small"/>
+        <input type="number" class="ui-input" v-model.number="settingStore.fontSize" :min="12" :max="30" :step="2" />
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("customFont") }}</div>
-        <n-select :options="fontList" size="small" v-model:value="settingStore.fontFamily"></n-select>
+        <select class="ui-input" v-model="settingStore.fontFamily" style="width:100%">
+          <option v-for="f in fontList" :key="f.value" :value="f.value" :style="f.style">{{ f.label }}</option>
+        </select>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("themeMode") }}</div>
-        <n-radio-group size="small" v-model:value="settingStore.themeMode">
-          <n-radio
-              size="small"
-              v-for="d in themeMode"
-              :key="d.value"
-              :value="d.value"
-              :label="d.label"
-          />
-        </n-radio-group>
+        <div class="flex flex-wrap gap-1">
+          <button v-for="d in themeMode" :key="d.value" type="button" class="ui-chip"
+            :class="{ active: settingStore.themeMode === d.value }" @click="settingStore.themeMode = d.value">{{ d.label }}</button>
+        </div>
       </div>
 
       <div class="py-2">
         <div class="mb-1">{{ t("aiServiceSection") }}</div>
         <div class="flex items-center mb-1">
-          <n-switch class="mr-2" size="large" :value="settingStore.aiServiceEnabled"
-                    @update:value="(v: boolean) => { settingStore.aiServiceEnabled = v; toggleAiService(v); }">
-            <template #checked>{{ t("enable") }}</template>
-            <template #unchecked>{{ t("disable") }}</template>
-          </n-switch>
+           <UiSwitch class="mr-2" :model-value="settingStore.aiServiceEnabled" @update:model-value="(v: boolean) => { settingStore.aiServiceEnabled = v; toggleAiService(v); }" :checked-text="t('enable')" :unchecked-text="t('disable')" />
         </div>
         <template v-if="settingStore.aiServiceEnabled">
           <div class="flex items-center gap-2 mb-1">
             <span>{{ t("aiServicePort") }}</span>
-            <n-input-number v-model:value="settingStore.aiServicePort" :min="1024" :max="65535" size="small" style="width:7rem" @blur="syncAiService" />
-            <n-button size="tiny" quaternary @click="aiRandomPort">{{ t("aiServiceRandom") }}</n-button>
+            <input type="number" class="ui-input" v-model.number="settingStore.aiServicePort" :min="1024" :max="65535" @blur="syncAiService" style="width:7rem" />
+            <button type="button" class="ui-btn ghost" @click="aiRandomPort">{{ t("aiServiceRandom") }}</button>
           </div>
           <div class="flex items-center gap-2 mb-1">
             <span>{{ t("aiServiceToken") }}</span>
             <code class="ai-skill-url flex-1">{{ settingStore.aiServiceToken || t("aiServiceNoToken") }}</code>
-            <n-button size="tiny" quaternary @click="aiRandomToken">{{ t("aiServiceRandom") }}</n-button>
+            <button type="button" class="ui-btn ghost" @click="aiRandomToken">{{ t("aiServiceRandom") }}</button>
           </div>
           <div class="flex items-center gap-2 mb-1">
             <span>{{ t("aiServiceStartCmd") }}</span>
@@ -495,11 +471,11 @@ const links = reactive([
           <div class="flex items-center gap-2 mb-1">
             <span>{{ t("aiServiceSkillUrl") }}</span>
             <code class="ai-skill-url">{{ aiSkillUrl }}</code>
-            <n-button size="tiny" quaternary @click="aiCopy(aiSkillUrl)">{{ t("aiServiceCopy") }}</n-button>
+            <button type="button" class="ui-btn ghost" @click="aiCopy(aiSkillUrl)">{{ t("aiServiceCopy") }}</button>
           </div>
           <div class="flex items-center gap-2 mb-1">
-            <n-button size="small" type="primary" ghost @click="aiCopyAll">{{ t("aiServiceCopyAll") }}</n-button>
-            <n-button size="small" ghost @click="aiDownloadPack">{{ t("aiServiceDownloadPack") }}</n-button>
+            <button type="button" class="ui-btn accent" @click="aiCopyAll">{{ t("aiServiceCopyAll") }}</button>
+            <button type="button" class="ui-btn" @click="aiDownloadPack">{{ t("aiServiceDownloadPack") }}</button>
           </div>
           <div class="ai-service-hint">{{ t("aiServiceHint", { port: settingStore.aiServicePort || 24680 }) }}</div>
         </template>
@@ -507,40 +483,19 @@ const links = reactive([
       <div class="py-2">
         <div class="mb-1">{{ t("settingEnableAnimation") }}</div>
         <div class="flex items-center">
-          <n-switch class="mr-2" size="large" v-model:value="settingStore.enableAnimation">
-            <template #checked>
-              {{ t("enable") }}
-            </template>
-            <template #unchecked>
-              {{ t("disable") }}
-            </template>
-          </n-switch>
+          <UiSwitch class="mr-2" v-model="settingStore.enableAnimation" :checked-text="t('enable')" :unchecked-text="t('disable')" />
         </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingFixedHeight") }}</div>
         <div class="flex items-center">
-          <n-switch class="mr-2" size="large" v-model:value="settingStore.fixedHeight">
-            <template #checked>
-              {{ t("enable") }}
-            </template>
-            <template #unchecked>
-              {{ t("disable") }}
-            </template>
-          </n-switch>
+          <UiSwitch class="mr-2" v-model="settingStore.fixedHeight" :checked-text="t('enable')" :unchecked-text="t('disable')" />
         </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingWindowSizeMode") }}</div>
         <div class="flex items-center">
-          <n-switch class="mr-2" size="large" v-model:value="largeWindowMode">
-            <template #checked>
-              {{ t("windowSizeLarge") }}
-            </template>
-            <template #unchecked>
-              {{ t("windowSizeStandard") }}
-            </template>
-          </n-switch>
+          <UiSwitch class="mr-2" v-model="largeWindowMode" :checked-text="t('enable')" :unchecked-text="t('disable')" />
         </div>
       </div>
       <div class="py-2">
@@ -558,162 +513,106 @@ const links = reactive([
                  :placeholder="captureMode ? t('shortcutCapturePlaceholder') : t('shortcutManualPlaceholder')"
                  @keydown="captureMode ? captureShortcut($event) : undefined"
                  @input="captureMode ? undefined : inputManualShortcut($event)" />
-          <n-button size="small" ghost @click="toggleCaptureMode">
+          <button type="button" class="ui-btn" @click="toggleCaptureMode">
             {{ captureMode ? t("shortcutManualMode") : t("shortcutCaptureMode") }}
-          </n-button>
-          <n-button v-if="supportDirectUpdate" size="small" ghost :disabled="!capturedShortcut" @click="applyShortcut">
+          </button>
+          <button type="button" class="ui-btn" v-if="supportDirectUpdate" @click="applyShortcut" :disabled="!capturedShortcut">
             {{ t("shortcutApply") }}
-          </n-button>
-          <n-button size="small" ghost @click="openBrowserShortcutPage">
+          </button>
+          <button type="button" class="ui-btn" @click="openBrowserShortcutPage">
             {{ t("shortcutOpenBrowserSettings") }}
-          </n-button>
+          </button>
         </div>
         <div v-if="shortcutError" class="shortcut-warning">{{ shortcutErrorText }}</div>
         <div v-else-if="capturedShortcut && !supportDirectUpdate" class="shortcut-hint">{{ t("shortcutManualHint") }}</div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingShowTopUsedCard") }}</div>
-        <n-switch size="large" v-model:value="settingStore.organizerShowTopUsedCard">
-          <template #checked>{{ t("enable") }}</template>
-          <template #unchecked>{{ t("disable") }}</template>
-        </n-switch>
+        <UiSwitch  v-model="settingStore.organizerShowTopUsedCard" :checked-text="t('enable')" :unchecked-text="t('disable')" />
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingShowRecentCard") }}</div>
-        <n-switch size="large" v-model:value="settingStore.organizerShowRecentCard">
-          <template #checked>{{ t("enable") }}</template>
-          <template #unchecked>{{ t("disable") }}</template>
-        </n-switch>
+        <UiSwitch  v-model="settingStore.organizerShowRecentCard" :checked-text="t('enable')" :unchecked-text="t('disable')" />
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingOrganizerSortFrequency") }}</div>
-        <n-switch size="large" v-model:value="settingStore.organizerSortByFrequency">
-          <template #checked>{{ t("enable") }}</template>
-          <template #unchecked>{{ t("disable") }}</template>
-        </n-switch>
+        <UiSwitch  v-model="settingStore.organizerSortByFrequency" :checked-text="t('enable')" :unchecked-text="t('disable')" />
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingOrganizerSortRecent") }}</div>
-        <n-switch size="large" v-model:value="settingStore.organizerSortByRecent">
-          <template #checked>{{ t("enable") }}</template>
-          <template #unchecked>{{ t("disable") }}</template>
-        </n-switch>
+        <UiSwitch  v-model="settingStore.organizerSortByRecent" :checked-text="t('enable')" :unchecked-text="t('disable')" />
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingRecycleBinBadge") }}</div>
-        <n-switch size="large" v-model:value="settingStore.showRecycleBinBadge">
-          <template #checked>{{ t("enable") }}</template>
-          <template #unchecked>{{ t("disable") }}</template>
-        </n-switch>
+        <UiSwitch  v-model="settingStore.showRecycleBinBadge" :checked-text="t('enable')" :unchecked-text="t('disable')" />
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingShowWorkspace") }}</div>
-        <n-switch size="large" v-model:value="settingStore.showWorkspaceGroups">
-          <template #checked>{{ t("enable") }}</template>
-          <template #unchecked>{{ t("disable") }}</template>
-        </n-switch>
+        <UiSwitch  v-model="settingStore.showWorkspaceGroups" :checked-text="t('enable')" :unchecked-text="t('disable')" />
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("hiddenScrollbar") }}</div>
         <div class="flex items-center">
-          <n-switch class="mr-2" size="large" v-model:value="settingStore.hiddenScrollBar">
-            <template #checked>
-              {{ t("enable") }}
-            </template>
-            <template #unchecked>
-              {{ t("disable") }}
-            </template>
-          </n-switch>
+          <UiSwitch class="mr-2" v-model="settingStore.hiddenScrollBar" :checked-text="t('enable')" :unchecked-text="t('disable')" />
         </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("rightClickMenu") }}</div>
         <div class="flex items-center">
-          <n-switch class="mr-2" size="large" v-model:value="settingStore.rightClickMenu">
-            <template #checked>
-              {{ t("enable") }}
-            </template>
-            <template #unchecked>
-              {{ t("disable") }}
-            </template>
-          </n-switch>
+          <UiSwitch class="mr-2" v-model="settingStore.rightClickMenu" :checked-text="t('enable')" :unchecked-text="t('disable')" />
         </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingFrequently") }}</div>
         <div class="flex items-center">
-          <n-switch class="mr-2" size="large" v-model:value="settingStore.enableFrequentlyUsedBookmarks">
-            <template #checked>
-              {{ t("enable") }}
-            </template>
-            <template #unchecked>
-              {{ t("disable") }}
-            </template>
-          </n-switch>
-          <n-button @click="resetFrequentlyBookmark" type="warning"
-                    size="small" ghost>
+          <UiSwitch class="mr-2" v-model="settingStore.enableFrequentlyUsedBookmarks" :checked-text="t('enable')" :unchecked-text="t('disable')" />
+          <button type="button" class="ui-btn danger" @click="resetFrequentlyBookmark">
             {{ t("settingFrequentlyEmpty") }}
-          </n-button>
+          </button>
         </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingMiddleMouse") }}</div>
         <div class="flex items-center">
-          <n-switch class="mr-2" size="large" v-model:value="settingStore.middleMouseBackgroundOpen">
-            <template #checked>
-              {{ t("menuBackgroundOpen") }}
-            </template>
-            <template #unchecked>
-              {{ t("settingNo") }}
-            </template>
-          </n-switch>
+          <UiSwitch class="mr-2" v-model="settingStore.middleMouseBackgroundOpen" :checked-text="t('enable')" :unchecked-text="t('disable')" />
         </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingDialogLayout") }}</div>
-        <n-radio-group size="small" v-model:value="settingStore.dialogLayout">
-          <n-radio size="small" value="win" :label="t('dialogLayoutWin')" />
-          <n-radio size="small" value="mac" :label="t('dialogLayoutMac')" />
-        </n-radio-group>
+        <div class="flex flex-wrap gap-1">
+          <button type="button" class="ui-chip" :class="{ active: settingStore.dialogLayout === 'win' }"
+            @click="settingStore.dialogLayout = 'win'">{{ t('dialogLayoutWin') }}</button>
+          <button type="button" class="ui-chip" :class="{ active: settingStore.dialogLayout === 'mac' }"
+            @click="settingStore.dialogLayout = 'mac'">{{ t('dialogLayoutMac') }}</button>
+        </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingLinkOpenMode") }}</div>
-        <n-radio-group size="small"
-                       v-model:value="settingStore.openUrlMode">
-          <n-radio
-              size="small"
-              v-for="d in openUrlMode"
-              :key="d.value"
-              :value="d.value"
-              :label="d.label"
-          />
-        </n-radio-group>
+        <div class="flex flex-wrap gap-1">
+          <button v-for="d in openUrlMode" :key="d.value" type="button" class="ui-chip"
+            :class="{ active: settingStore.openUrlMode === d.value }" @click="settingStore.openUrlMode = d.value">{{ d.label }}</button>
+        </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingOther") }}</div>
         <div class="flex items-center gap-2 flex-wrap">
-          <n-button @click="settingStore.$reset()" size="small" ghost>
+          <button type="button" class="ui-btn" @click="settingStore.$reset()">
             {{ t("settingOtherReset") }}
-          </n-button>
-          <n-button @click="importSetting" size="small" ghost>
+          </button>
+          <button type="button" class="ui-btn" @click="importSetting">
             {{ t("importSetting") }}
-          </n-button>
-          <n-button size="small" ghost @click="changeIcon">
+          </button>
+          <button type="button" class="ui-btn" @click="changeIcon">
             {{ t("settingOtherIconSet") }}
-          </n-button>
-          <n-button size="small" ghost @click="resetIcon">
+          </button>
+          <button type="button" class="ui-btn" @click="resetIcon">
             {{ t("settingOtherIconReset") }}
-          </n-button>
+          </button>
         </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("currentSettingJson") }}</div>
-        <n-input
-            readonly
-            :value="settingJson"
-            type="textarea"
-            rows="5"
-        />
+        <textarea readonly :value="settingJson" rows="5" class="ui-input" style="width:100%;resize:vertical"></textarea>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("links") }}</div>
