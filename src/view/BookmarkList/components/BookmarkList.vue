@@ -427,25 +427,19 @@ onUnmounted(() => {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), 0 1px 3px rgba(224, 155, 24, .45);
 }
 
+/* 只保留纵向布局：滚动已移交 page-scroller。
+   历史教训——overflow-y:auto + overscroll-behavior:contain 的组合曾让
+   本元素成为"永远滚不动的滚动容器"并阻断滚轮向 scroller 传递，导致
+   搜索结果页滚轮完全失效；固定宽度同为自滚动时代遗留，一并去除 */
 .search-result-mode {
-  width: 480px !important;
-  min-width: 0 !important;
   padding: 3px 0 8px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   flex-wrap: nowrap;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-html[data-window-size-mode="large"] .search-result-mode {
-  width: 760px !important;
 }
 
 .search-result-empty {
-  width: 480px !important;
   margin: 4px;
 }
 
