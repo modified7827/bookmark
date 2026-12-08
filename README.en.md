@@ -2,6 +2,10 @@
 
 [中文](./README.md) | **English**
 
+## Links
+
+Edge Extension: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/ldlncfjmkghdkcnlgpmhhngaodkadjfo)
+
 ## Overview
 
 A bookmark-bar style extension that lets your browser (Edge/Chrome) surface far more bookmarks than the native bar.
@@ -60,12 +64,6 @@ Release notes for every version are archived by version number in [public/change
 ## Feedback
 
 Suggestions and feedback are welcome — help make this extension better: `bookmarkdev#outlook.com` (replace `#` with `@`)
-
-## Links
-
-Edge Extension: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/ldlncfjmkghdkcnlgpmhhngaodkadjfo)
-
-Chrome Extension: (to be published)
 
 ## RUN
 
