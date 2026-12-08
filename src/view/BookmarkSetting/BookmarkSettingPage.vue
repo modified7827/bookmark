@@ -12,6 +12,7 @@ import {useI18n} from "vue-i18n";
 //@ts-ignore
 import fmt from "json-format"
 import {useConfirmDialog} from "@/view/BookmarkList/components/dialog/useDialog";
+import {resetOrganizerOrderState} from "@/util/bookmarkOrganizer";
 import debounce from "debounce";
 import {createTab, imageToBase64} from "@/util/appUtil";
 import {ensureHostPermission} from "@/util/deadLinkScan";
@@ -241,9 +242,27 @@ const openBrowserShortcutPage = () => {
   createTab("chrome://extensions/shortcuts", true);
 }
 
+//  destructive 类操作统一二次确认（重置顺序/清空统计同类）
 const resetFrequentlyBookmark = () => {
-  storageSet(FREQUENTLY_USED_BOOKMARKS_KEY, []);
-  message(t("settingFrequentlyEmptyMessage"));
+  dialog.create({
+    title: t("settingFrequentlyEmpty"),
+    content: () => t("confirmClearFrequentlyMsg"),
+    onOk() {
+      storageSet(FREQUENTLY_USED_BOOKMARKS_KEY, []);
+      message(t("settingFrequentlyEmptyMessage"));
+    }
+  });
+}
+
+const confirmResetOrganizerOrder = () => {
+  dialog.create({
+    title: t("organizerResetOrder"),
+    content: () => t("confirmResetOrderMsg"),
+    onOk() {
+      resetOrganizerOrderState();
+      message(t("organizerOrderReset"));
+    }
+  });
 }
 
 const fontList = ref([
@@ -560,6 +579,14 @@ const resetIcon = () => {
           <UiSwitch class="mr-2" v-model="settingStore.enableFrequentlyUsedBookmarks" :checked-text="t('swSettingFrequentlyOn')" :unchecked-text="t('swSettingFrequentlyOff')" />
           <button type="button" class="ui-btn danger" @click="resetFrequentlyBookmark">
             {{ t("settingFrequentlyEmpty") }}
+          </button>
+        </div>
+      </div>
+      <div class="py-2">
+        <div class="mb-1">{{ t("settingOrganizerOrder") }}</div>
+        <div class="flex items-center">
+          <button type="button" class="ui-btn danger" @click="confirmResetOrganizerOrder">
+            {{ t("organizerResetOrder") }}
           </button>
         </div>
       </div>

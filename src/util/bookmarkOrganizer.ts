@@ -1,4 +1,16 @@
 import type { TreeNode } from "../../types";
+import { ref } from "vue";
+import { storageSet } from "@/util/storage";
+import { BOOKMARK_ORGANIZER_GROUP_ORDER_KEY, BOOKMARK_ORGANIZER_PINNED_KEY } from "@/util/constants";
+
+// 顺序/置顶重置的跨页面同步：首页组件 keep-alive 不会重挂载，
+// 设置页重置存储后靠版本号通知 organizer 重读（与回收站 recycleBinVersion 同模式）
+export const organizerOrderVersion = ref(0);
+export const resetOrganizerOrderState = () => {
+  storageSet(BOOKMARK_ORGANIZER_GROUP_ORDER_KEY, []);
+  storageSet(BOOKMARK_ORGANIZER_PINNED_KEY, []);
+  organizerOrderVersion.value++;
+};
 
 export type OrganizerGroup = {
   id: string;

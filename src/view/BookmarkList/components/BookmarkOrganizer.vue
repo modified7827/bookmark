@@ -6,6 +6,7 @@ import { LinkOutlined } from "@ant-design/icons-vue";
 import type { TreeNode } from "../../../../types";
 import {
   flattenOrganizerGroups,
+  organizerOrderVersion,
   resolveGroupOrder,
   type OrganizerGroup
 } from "@/util/bookmarkOrganizer";
@@ -296,16 +297,14 @@ const pinGroup = (group: OrganizerGroup) => {
   message?.(t("organizerPinned", { msg: path }));
 };
 
-const resetGroupOrder = () => {
-  groupOrder.value = [];
-  pinnedGroupIds.value = [];
-  persistGroupOrder();
-  persistPinnedGroups();
-  message?.(t("organizerOrderReset"));
-};
-
 watch(orderedGroups, () => {
   void nextTick(updateScrollButtons);
+});
+
+// 设置页重置顺序后同步：重读存储并提示（keep-alive 下组件不重挂载）
+watch(organizerOrderVersion, () => {
+  groupOrder.value = storageGet<string[]>(BOOKMARK_ORGANIZER_GROUP_ORDER_KEY) ?? [];
+  pinnedGroupIds.value = storageGet<string[]>(BOOKMARK_ORGANIZER_PINNED_KEY) ?? [];
 });
 const handleWindowResizeAndMasonry = () => {
   updateMasonryColCount();
@@ -387,7 +386,6 @@ onUnmounted(() => {
       <button class="ui-btn" type="button" @click="openDeadLinkPage">{{ $t("deadLinkEntry") }}</button>
       <button class="ui-btn" type="button" @click="openDuplicatePage">{{ $t("dupEntry") }}</button>
       <button class="ui-btn" type="button" @click="openRecycleBinPage">{{ recycleBinLabel }}</button>
-      <button class="ui-btn" type="button" @click="resetGroupOrder">{{ $t("organizerResetOrder") }}</button>
     </template>
     <div v-if="orderedGroups.length === 0" class="organizer-empty-page">{{ $t("emptyMessage") }}</div>
     <template v-else>
