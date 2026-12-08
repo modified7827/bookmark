@@ -16,6 +16,7 @@ import {
   restoreFromRecycleBin,
   type RecycleBinEntry
 } from "@/util/recycleBin";
+import { capCount } from "@/util/appUtil";
 
 const { t, locale } = useI18n();
 const message = useMessage();
@@ -201,19 +202,19 @@ const relativeTime = (ts: number) => {
       <template #stats>
           <template v-if="entries.length">
           <button class="ui-chip" :class="{ active: sourceFilter === 'all' }" type="button" @click="sourceFilter = 'all'">
-            {{ $t("recycleBinFilterAll") }}（{{ entries.length }}）
+            {{ $t("recycleBinFilterAll") }} {{ capCount(entries.length) }}
           </button>
           <button class="ui-chip" :class="{ active: sourceFilter === 'manual' }" type="button" @click="sourceFilter = 'manual'">
-            {{ $t("recycleBinSourceManual") }}（{{ entries.filter(e => (e.source ?? 'manual') === 'manual').length }}）
+            {{ $t("recycleBinSourceManual") }} {{ capCount(entries.filter(e => (e.source ?? 'manual') === 'manual').length) }}
           </button>
           <button class="ui-chip" :class="{ active: sourceFilter === 'deadlink' }" type="button" @click="sourceFilter = 'deadlink'">
-            {{ $t("recycleBinSourceDeadlink") }}（{{ entries.filter(e => e.source === 'deadlink').length }}）
+            {{ $t("recycleBinSourceDeadlink") }} {{ capCount(entries.filter(e => e.source === 'deadlink').length) }}
           </button>
           <button class="ui-chip" :class="{ active: sourceFilter === 'duplicate' }" type="button" @click="sourceFilter = 'duplicate'">
-            {{ $t("recycleBinSourceDuplicate") }}（{{ entries.filter(e => e.source === 'duplicate').length }}）
+            {{ $t("recycleBinSourceDuplicate") }} {{ capCount(entries.filter(e => e.source === 'duplicate').length) }}
           </button>
           <button class="ui-chip" :class="{ active: sourceFilter === 'ai' }" type="button" @click="sourceFilter = 'ai'">
-            {{ $t("recycleBinSourceAI") }}（{{ entries.filter(e => e.source === 'ai').length }}）
+            {{ $t("recycleBinSourceAI") }} {{ capCount(entries.filter(e => e.source === 'ai').length) }}
           </button>
           </template>
       </template>

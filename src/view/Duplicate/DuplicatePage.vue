@@ -6,6 +6,7 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useMessage } from "@/util/useMessage";
 import { allBookmark, updateAllBookmark } from "@/util/useAppData";
+import { capCount } from "@/util/appUtil";
 import { collectDuplicateGroups, collectSuspectGroups, type DuplicateGroup } from "@/util/duplicateScan";
 import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialog";
 import { addToRecycleBin } from "@/util/recycleBin";
@@ -147,9 +148,9 @@ const cleanPending = () => {
     <PageFrame>
       <template #stats>
           <template v-if="scanned && !loading && groups.length">
-            <span class="pill-chip">{{ $t("dupStatsGroups", { num: groups.length }) }}</span>
-            <span class="pill-chip">{{ $t("dupStatsRedundant", { num: redundantTotal }) }}</span>
-            <span v-if="suspectGroups.length" class="pill-chip">{{ $t("dupSuspectCount", { num: suspectGroups.length }) }}</span>
+            <span class="pill-chip">{{ $t("dupStatsGroups", { num: capCount(groups.length) }) }}</span>
+            <span class="pill-chip">{{ $t("dupStatsRedundant", { num: capCount(redundantTotal) }) }}</span>
+            <span v-if="suspectGroups.length" class="pill-chip">{{ $t("dupSuspectCount", { num: capCount(suspectGroups.length) }) }}</span>
           </template>
       </template>
       <div class="page-body dup-page">

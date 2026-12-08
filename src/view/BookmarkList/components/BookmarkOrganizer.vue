@@ -16,7 +16,6 @@ import { useMessage } from "@/util/useMessage";
 import { useI18n } from "vue-i18n";
 import { useSettingStore } from "@/store/settingStore";
 import { BOOKMARK_ORGANIZER_GROUP_ORDER_KEY, BOOKMARK_ORGANIZER_PINNED_KEY } from "@/util/constants";
-import { listRecycleBin, recycleBinVersion } from "@/util/recycleBin";
 import { getSessionUsageMap, storageGet, storageSet } from "@/util/storage";
 import { deadLinkVersion, getDeadLinkResults, type DeadLinkEntry } from "@/util/deadLinkScan";
 import { compareUsage, groupUsageScore, sortByUsage, withUsage } from "@/util/bookmarkUsage";
@@ -173,28 +172,6 @@ const deadMarkText = (entry: DeadLinkEntry) => {
   if (entry.httpStatus) return String(entry.httpStatus);
   if (entry.error === "timeout") return "超时";
   return "失效";
-};
-const openDeadLinkPage = () => {
-  chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/deadlinks"), active: true });
-};
-const openDuplicatePage = () => {
-  chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/duplicates"), active: true });
-};
-// 回收站数量徽章：与设置开关联动，实时监听写入版本号
-const binCount = ref(0);
-const refreshBinCount = async () => {
-  binCount.value = (await listRecycleBin()).length;
-};
-watch(recycleBinVersion, refreshBinCount);
-onMounted(refreshBinCount);
-const recycleBinLabel = computed(() =>
-  binCount.value && settingStore.showRecycleBinBadge
-    ? `${t("recycleBinEntry")}(${binCount.value > 99 ? "99+" : binCount.value})`
-    : t("recycleBinEntry")
-);
-
-const openRecycleBinPage = () => {
-  chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/recyclebin"), active: true });
 };
 const bookmarkTotal = computed(() => groups.value.reduce((total, group) => total + group.items.filter(item => item.url).length, 0));
 
@@ -381,11 +358,6 @@ onUnmounted(() => {
     <template #stats>
       <span>{{ $t("organizerStatsFolders", { num: orderedGroups.length - specialCards.length }) }}</span>
       <span>{{ $t("organizerStatsBookmarks", { num: bookmarkTotal }) }}</span>
-    </template>
-    <template #actions>
-      <button class="ui-btn" type="button" @click="openDeadLinkPage">{{ $t("deadLinkEntry") }}</button>
-      <button class="ui-btn" type="button" @click="openDuplicatePage">{{ $t("dupEntry") }}</button>
-      <button class="ui-btn" type="button" @click="openRecycleBinPage">{{ recycleBinLabel }}</button>
     </template>
     <div v-if="orderedGroups.length === 0" class="organizer-empty-page">{{ $t("emptyMessage") }}</div>
     <template v-else>

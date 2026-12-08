@@ -5,6 +5,7 @@ import PageFrame from "@/view/shared/PageFrame.vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useMessage } from "@/util/useMessage";
+import { capCount } from "@/util/appUtil";
 import { allBookmark, updateAllBookmark } from "@/util/useAppData";
 import {
   cancelScan,
@@ -204,7 +205,7 @@ const fmtTime = (ts: number) => {
           <template v-if="entries.length">
             <button v-for="f in (['all', 'dead', 'suspect', 'protected'] as const)" :key="f" type="button"
               class="ui-chip" :class="{ active: filter === f }" @click="filter = f">
-              {{ $t("deadLinkFilter_" + f) }} {{ statusCounts[f] }}
+              {{ $t("deadLinkFilter_" + f) }} {{ capCount(statusCounts[f]) }}
             </button>
           </template>
       </template>

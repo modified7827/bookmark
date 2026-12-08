@@ -1,11 +1,12 @@
 <script setup lang="ts">
 // 管理家族导航按钮簇：首页两行式头部右侧的同款切换器。
 // 全部入口常显，当前页以选中态呈现；回收站带数量徽标。
-// 子页本身只在完整标签页中打开，路由原地切换即可（不新开标签）
+// 弹窗与全屏共用同一路由，原地切换即可（不新开标签）
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { listRecycleBin, recycleBinVersion } from "@/util/recycleBin";
+import { capCount } from "@/util/appUtil";
 import { useSettingStore } from "@/store/settingStore";
 
 const { t } = useI18n();
@@ -28,7 +29,7 @@ const items = computed(() => {
     {
       path: "/recyclebin",
       label: binCount.value && settingStore.showRecycleBinBadge
-        ? `${t("recycleBinEntry")}(${binCount.value > 99 ? "99+" : binCount.value})`
+        ? `${t("recycleBinEntry")}(${capCount(binCount.value)})`
         : t("recycleBinEntry")
     }
   ];

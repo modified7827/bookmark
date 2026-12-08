@@ -5,6 +5,9 @@ import { storageGet, storageSet } from "@/util/storage";
 import { type App, reactive, ref, toRefs, watch } from "vue";
 import type { AppData } from "../../types";
 
+// 计数展示封顶：拥挤的胶囊/徽标里三位数会撑破布局，99 以上统一显示 99+
+export const capCount = (n: number) => (n > 99 ? "99+" : String(n));
+
 export const isFirefox = async () => {
   //@ts-ignore
   let browserInfo = await chrome.runtime.getBrowserInfo?.()
