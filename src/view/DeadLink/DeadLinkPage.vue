@@ -17,7 +17,7 @@ import {
   type DeadLinkStatus
 } from "@/util/deadLinkScan";
 import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialog";
-import { addToRecycleBin, listRecycleBin, recycleBinVersion } from "@/util/recycleBin";
+import { addToRecycleBin } from "@/util/recycleBin";
 
 const { t } = useI18n();
 const message = useMessage();
@@ -128,7 +128,6 @@ const deleteEntries = (ids: string[]) => {
         }
         removeDeadEntries(ids);
         ids.forEach(id => checkedIds.value.delete(id));
-        await loadBin();
         message(t("deadLinkMovedToBin", { num: ids.length }));
       } catch (e) {
         message(t("deleteFailed"));
@@ -185,19 +184,6 @@ const fmtTime = (ts: number) => {
   return `${d.getMonth() + 1}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
-// ==================== 回收站入口 ====================
-// 回收站已独立成全局页（#/recyclebin），此处仅保留计数用于入口链接展示
-const binCount = ref(0);
-const loadBin = async () => {
-  binCount.value = (await listRecycleBin()).length;
-};
-// 同款伪响应式修复：裸 .value 无依赖跟踪，watch 才能在写入后刷新入口计数
-watch(recycleBinVersion, loadBin);
-loadBin();
-
-const openRecycleBin = () => {
-  chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/recyclebin"), active: true });
-};
 
 </script>
 
@@ -288,10 +274,6 @@ const openRecycleBin = () => {
         </div>
         <div v-if="entries.length && !visibleEntries.length" class="deadlink-empty">{{ $t("deadLinkNoMatch") }}</div>
         <div v-if="!entries.length && scanState.finished" class="deadlink-empty">{{ $t("deadLinkAllHealthy") }}</div>
-      </div>
-
-      <div v-if="binCount" class="bin-entry-row">
-        <button class="mini-btn bin-entry" type="button" @click="openRecycleBin">{{ $t("recycleBinViewEntry", { num: binCount }) }}</button>
       </div>
     </div>
   </DefaultLayout>
