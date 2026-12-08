@@ -30,8 +30,8 @@
       <div class="app-shell-bar fixed border-b top-0 z-20 h-8 w-full">
         <div
             v-if="status.messageShow"
-            class="app-shell-message absolute left-0 top-0 w-full min-h-full flex items-center justify-center">
-          <div class="p-1 font-bold whitespace-normal break-all text-center">
+            class="app-shell-message flex items-center justify-center">
+          <div class="font-bold whitespace-normal break-all text-center">
             {{ status.message }}
           </div>
         </div>
@@ -64,8 +64,21 @@
   box-shadow: 0 -1px 3px var(--shadow-color);
 }
 
+/* toast 浮在标题栏下方的内容区顶部，小药丸形态——
+   不再铺满标题栏，避免遮盖标题与搜索框（窄窗口下尤甚） */
 .app-shell-message {
+  position: fixed;
+  top: 38px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  max-width: min(80%, 420px);
+  padding: 5px 14px;
+  border-radius: 8px;
   background: var(--accent-soft-color);
   color: var(--accent-color);
+  box-shadow: 0 2px 10px var(--shadow-color);
+  font-size: 12px;
+  line-height: 1.5;
 }
 </style>
