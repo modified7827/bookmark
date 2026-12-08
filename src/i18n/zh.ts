@@ -106,7 +106,6 @@ export default {
   hiddenScrollbar: "隐藏滚动条",
   currentPageOpen: "当前页打开",
   rightClickMenu: "右键菜单",
-  donate: "支持原作者（没有他的项目就没有这个扩展）",
   delaySearch: "搜索延迟",
   themeMode: "主题模式",
   auto: "自动",

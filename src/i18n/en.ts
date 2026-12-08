@@ -103,7 +103,6 @@ export default {
   hiddenScrollbar: "hide scroll bar",
   currentPageOpen: "current page open",
   rightClickMenu: "right click menu",
-  donate: "Support the original author — this project exists thanks to his work",
   delaySearch: "search delay",
   themeMode: "theme mode",
   auto: "auto",

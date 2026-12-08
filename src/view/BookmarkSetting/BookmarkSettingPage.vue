@@ -12,7 +12,6 @@ import {contentMaxHeightAndWidth} from "@/util/style";
 //@ts-ignore
 import fmt from "json-format"
 import {useConfirmDialog} from "@/view/BookmarkList/components/dialog/useDialog";
-import pay from "../../../screenshot/pay1.png";
 import debounce from "debounce";
 import {createTab, imageToBase64} from "@/util/appUtil";
 import {ensureHostPermission} from "@/util/deadLinkScan";
@@ -717,10 +716,6 @@ const links = reactive([
               link.title
             }}</a>
         </div>
-      </div>
-      <div class="py-2">
-        <div class="mb-1">{{ t("donate") }}</div>
-        <img :src="pay" alt="" class="max-w-[200px] w-full">
       </div>
       <div class="py-1 changelog-section" v-if="changelogHtml">
         <div class="mb-1 flex items-center gap-2">
