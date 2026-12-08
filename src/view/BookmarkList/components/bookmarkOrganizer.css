@@ -347,5 +347,6 @@
 .dead-mark { margin-left: 4px; }
 
 /* 拖拽提示条：与瀑布流卡片左缘对齐 */
-.organizer-tipbar { margin: 10px 10px 0; }
+.organizer-tipbar { margin: 10px 10px 0; display: flex; align-items: center; gap: 8px; }
+.tipbar-close { flex-shrink: 0; width: 18px; height: 18px; font-size: 13px; line-height: 1; }
 

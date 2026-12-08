@@ -160,6 +160,7 @@ export default {
   organizerMode: "Organize",
   organizerHome: "Home",
   organizerHint: "Drag bookmarks into place; drag folder handles to reorder",
+  organizerHintClose: "Don't show again",
   organizerResetOrder: "Reset order",
   organizerOpenFullPage: "Full page",
   organizerPin: "Pin",

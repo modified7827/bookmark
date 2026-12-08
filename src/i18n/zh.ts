@@ -160,6 +160,7 @@ export default {
   organizerMode: "整理排序",
   organizerHome: "整理首页",
   organizerHint: "拖书签整理位置，拖目录手柄排序",
+  organizerHintClose: "不再显示",
   organizerResetOrder: "重置顺序",
   organizerOpenFullPage: "全屏",
   organizerPin: "置顶",

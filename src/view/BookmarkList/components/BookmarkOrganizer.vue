@@ -391,7 +391,11 @@ onUnmounted(() => {
     </template>
     <div v-if="orderedGroups.length === 0" class="organizer-empty-page">{{ $t("emptyMessage") }}</div>
     <template v-else>
-      <div class="ui-tipbar organizer-tipbar">{{ $t("organizerHint") }}</div>
+      <div v-if="!settingStore.organizerHintDismissed" class="ui-tipbar organizer-tipbar">
+        <span class="flex-1">{{ $t("organizerHint") }}</span>
+        <button type="button" class="ui-icon-btn tipbar-close" :title="$t('organizerHintClose')" :aria-label="$t('organizerHintClose')"
+          @click="settingStore.organizerHintDismissed = true">×</button>
+      </div>
       <div class="organizer-masonry">
         <div v-for="(col, colIdx) in masonryColumns" :key="colIdx" class="masonry-col">
         <article v-for="group in col" :key="group.id" class="group-card"
