@@ -1,17 +1,4 @@
-.settings-topbar {
-  gap: 7px;
-  padding: 0 10px;
-  box-sizing: border-box;
-  font-size: 12px;
-}
 
-.settings-title-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--accent-color);
-  box-shadow: 0 0 0 3px var(--accent-soft-color);
-}
 
 .settings-page {
   box-sizing: border-box;

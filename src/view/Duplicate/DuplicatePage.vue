@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HomeCrumb from "@/view/shared/HomeCrumb.vue";
 import DefaultLayout from "@/layout/DefaultLayout.vue";
 import PageFrame from "@/view/shared/PageFrame.vue";
 import { computed, ref } from "vue";
@@ -140,8 +141,7 @@ const cleanPending = () => {
   <DefaultLayout>
     <template #top>
       <div class="shell-page-title">
-        <span class="title-dot"></span>
-        <span>{{ $t("dupTitle") }}</span>
+        <HomeCrumb :title="$t('dupTitle')" />
       </div>
     </template>
     <PageFrame>

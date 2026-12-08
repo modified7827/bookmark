@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HomeCrumb from "@/view/shared/HomeCrumb.vue";
 // 全局回收站页：所有删除（手动/死链）的归宿。恢复按原始路径重建文件夹放回
 import DefaultLayout from "@/layout/DefaultLayout.vue";
 import PageFrame from "@/view/shared/PageFrame.vue";
@@ -193,8 +194,7 @@ const relativeTime = (ts: number) => {
   <DefaultLayout>
     <template #top>
       <div class="shell-page-title">
-        <span class="title-dot"></span>
-        <span>{{ $t("recycleBinTitle", { num: entries.length }) }}</span>
+        <HomeCrumb :title="$t('recycleBinTitle', { num: entries.length })" />
       </div>
     </template>
     <PageFrame>

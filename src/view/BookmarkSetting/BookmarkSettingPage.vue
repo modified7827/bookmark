@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HomeCrumb from "@/view/shared/HomeCrumb.vue";
 import DefaultLayout from "@/layout/DefaultLayout.vue";
 import UiSwitch from "@/view/shared/UiSwitch.vue";
 import UiNumber from "@/view/shared/UiNumber.vue";
@@ -378,9 +379,8 @@ const resetIcon = () => {
 <template>
   <DefaultLayout ref="layout">
     <template #top>
-      <div class="settings-topbar font-bold flex items-center h-full">
-        <span class="settings-title-dot"></span>
-        <span>{{ t('setting') }}</span>
+      <div class="shell-page-title">
+        <HomeCrumb :title="t('setting')" />
       </div>
     </template>
     <PageFrame>

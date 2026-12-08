@@ -184,7 +184,6 @@ export default {
   organizerAlreadyTop: "{msg} 已经在最前",
   organizerOrderReset: "目录顺序已重置",
   deadLinkTitle: "死链检测",
-  deadLinkBackHome: "首页",
   deadLinkDesc: "逐个访问书签检测可达性。确认失效(404等)/疑似失效/无法判断(有防护或需登录)三分类，Cloudflare 等防护拦截不会误判为死链。7 天内检测过的自动跳过。只有确认失效(404/410)建议删除，其余标记仅供参考。",
   deadLinkStartScan: "开始检测",
   deadLinkContinueScan: "继续检测",

@@ -39,18 +39,12 @@ const items = computed(() => {
 const go = (path: string) => {
   if (route.path !== path) router.push(path);
 };
-const goHome = () => {
-  if (route.path !== "/") router.push("/");
-};
 </script>
 
 <template>
   <div class="manage-nav">
     <button v-for="it in items" :key="it.path" class="ui-btn" type="button" @click="go(it.path)">
       {{ it.label }}
-    </button>
-    <button v-if="route.path !== '/'" class="ui-btn home-back" type="button" @click="goHome">
-      {{ $t("deadLinkBackHome") }}
     </button>
   </div>
 </template>
@@ -63,8 +57,4 @@ const goHome = () => {
   white-space: nowrap;
 }
 /* 与首页 organizer-reset 按钮同一族：描边/圆角/字号/高度 */
-.home-back {
-  color: var(--accent-color);
-  border-color: var(--accent-color);
-}
 </style>

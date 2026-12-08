@@ -28,16 +28,4 @@ const currentTitle = computed(() => {
   font-weight: 650;
 }
 
-.navigator-current {
-  max-width: 200px;
-  height: 25px;
-  padding: 0 9px;
-  border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--accent-color);
-  background: var(--accent-soft-color);
-}
 </style>

@@ -155,14 +155,6 @@ html[data-window-size-mode="large"] #widthContainer {
   font-weight: 750;
   min-width: 0;
 }
-.shell-page-title .title-dot {
-  width: 7px;
-  height: 7px;
-  flex: none;
-  border-radius: 999px;
-  background: var(--accent-color);
-  box-shadow: 0 0 0 3px var(--accent-soft-color);
-}
 
 /* ==================== UI 共享样式库（对标首页 pin-btn/row-check 规格） ====================
    子页统一使用 ui- 前缀类，禁止各页重复造按钮/复选框/芯片。
@@ -561,4 +553,20 @@ input[type="number"].ui-input { width: 7rem; }
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
+}
+
+/* 当前位置绿色高亮 pill：首页面包屑与子页 HomeCrumb 共用 */
+.navigator-current {
+  max-width: 200px;
+  height: 25px;
+  padding: 0 9px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--accent-color);
+  background: var(--accent-soft-color);
 }
