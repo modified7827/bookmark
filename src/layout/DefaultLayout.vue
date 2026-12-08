@@ -26,7 +26,7 @@
   <div id="widthContainer"
        class="overflow-hidden"
        :class="[settingStore.enableAnimation ? 'transition-all' : '']" @contextmenu="contextMenuFun($event)">
-    <div id="widthContent" class="pt-8 pb-8 text-color w-full">
+    <div id="widthContent" class="pt-8 text-color w-full" :class="{ 'pb-8': $slots.bottom }">
       <div class="app-shell-bar fixed border-b top-0 z-20 h-8 w-full">
         <div
             v-if="status.messageShow"
@@ -40,7 +40,7 @@
       <div class="w-full">
         <slot></slot>
       </div>
-      <div class="app-shell-bar app-shell-bottom fixed bottom-0 h-8 z-10 w-full border-t">
+      <div v-if="$slots.bottom" class="app-shell-bar app-shell-bottom fixed bottom-0 h-8 z-10 w-full border-t">
         <slot name="bottom"></slot>
       </div>
     </div>

@@ -1,4 +1,4 @@
-<!-- 统一开关控件：替代 naive-ui n-switch，支持轨道内状态文字 -->
+<!-- 统一开关控件：紧凑滑钮 + 外侧状态文字（跟随开关状态） -->
 <script setup lang="ts">
 const props = withDefaults(defineProps<{
   modelValue: boolean;
@@ -10,9 +10,11 @@ const toggle = () => emit("update:modelValue", !props.modelValue);
 </script>
 
 <template>
-  <button class="ui-switch" :class="{ on: modelValue, 'has-text': checkedText || uncheckedText }"
-    type="button" role="switch" :aria-checked="modelValue" @click="toggle">
-    <span class="ui-switch-text">{{ modelValue ? checkedText : uncheckedText }}</span>
-    <span class="ui-switch-knob"></span>
-  </button>
+  <span class="ui-switch-wrap" @click="toggle">
+    <button class="ui-switch" :class="{ on: modelValue }" type="button" role="switch"
+      :aria-checked="modelValue" style="pointer-events:none">
+      <span class="ui-switch-knob"></span>
+    </button>
+    <span v-if="checkedText || uncheckedText" class="ui-switch-label">{{ modelValue ? checkedText : uncheckedText }}</span>
+  </span>
 </template>

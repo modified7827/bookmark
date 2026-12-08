@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import DefaultLayout from "@/layout/DefaultLayout.vue";
-import {LeftOutlined} from "@ant-design/icons-vue";
-import {useRouter} from "vue-router";
 import UiSwitch from "@/view/shared/UiSwitch.vue";
+import ManageNav from "@/view/shared/ManageNav.vue";
 import {useSettingStore} from "@/store/settingStore";
 import {FREQUENTLY_USED_BOOKMARKS_KEY} from "@/util/constants";
 import {storageSet} from "@/util/storage";
@@ -25,7 +24,6 @@ import {
 } from "@/util/shortcut";
 
 let {t, locale} = useI18n();
-let router = useRouter();
 let settingStore = useSettingStore();
 let dialog = useConfirmDialog();
 
@@ -389,6 +387,10 @@ const links = reactive([
         <span>{{ t('setting') }}</span>
       </div>
     </template>
+    <div class="page-navrow page-navrow-pad">
+      <div class="navrow-left"></div>
+      <ManageNav />
+    </div>
     <div class="settings-page min-w-[9rem] px-2 py-2 overflow-auto w-full"
          :style="[contentMaxHeightAndWidth]">
       <div class="py-2">
@@ -638,15 +640,6 @@ const links = reactive([
         version {{ currentVersion }}
       </div>
     </div>
-    <template #bottom>
-      <div class="settings-bottom flex items-center h-full">
-        <div class="settings-back flex justify-center items-center cursor-pointer"
-             @click="router.back()">
-          <Component :is="LeftOutlined"></Component>
-          <span>{{ t('back') }}</span>
-        </div>
-      </div>
-    </template>
   </DefaultLayout>
 </template>
 
@@ -676,4 +669,5 @@ const links = reactive([
   line-height: 1.5;
   color: var(--muted-text-color);
 }
+
 </style>
