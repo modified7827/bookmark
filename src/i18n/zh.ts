@@ -182,6 +182,7 @@ export default {
   deadLinkStatusTip_protected: "无法判断：目标有防护或需登录，大概率 bookmark 正常",
   deadLinkStatusTip_ok: "正常",
   deadLinkDismissedTag: "已忽略",
+  deadLinkRestoreMark: "重新标记",
   deadLinkNoMatch: "没有匹配的检测记录",
   deadLinkAllHealthy: "未发现失效书签",
   deadLinkEntry: "死链检测",

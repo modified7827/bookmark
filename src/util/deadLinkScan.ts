@@ -43,6 +43,14 @@ export const dismissDeadMark = (id: string) => {
   }
 };
 
+export const restoreDeadMark = (id: string) => {
+  const results = getDeadLinkResults();
+  if (results[id]?.dismissed) {
+    delete results[id].dismissed;
+    saveDeadLinkResults(results);
+  }
+};
+
 // 检测记录整体移除（书签被删除后清理）
 export const removeDeadEntries = (ids: string[]) => {
   const results = getDeadLinkResults();

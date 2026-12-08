@@ -9,6 +9,7 @@ import {
   cancelScan,
   deadLinkVersion,
   dismissDeadMark,
+  restoreDeadMark,
   ensureHostPermission,
   getDeadLinkResults,
   removeDeadEntries,
@@ -99,6 +100,8 @@ const dismissEntry = (id: string) => {
   dismissDeadMark(id);
   checkedIds.value.delete(id);
 };
+
+const restoreEntry = (id: string) => restoreDeadMark(id);
 
 const deleteEntries = (ids: string[]) => {
   // 只有 404/410 是确认失效推荐删除；其余状态（慢/防护/需登录）可能只是误伤，确认时加重提示
@@ -265,6 +268,7 @@ const fmtTime = (ts: number) => {
           <div class="ui-row-actions">
             <button class="ui-mini-btn" type="button" @click="openEntry(e.url)">{{ $t("deadLinkOpen") }}</button>
             <button v-if="!e.dismissed" class="ui-mini-btn" type="button" @click="dismissEntry(e.id)">{{ $t("deadLinkDismiss") }}</button>
+            <button v-else class="ui-mini-btn accent" type="button" @click="restoreEntry(e.id)">{{ $t("deadLinkRestoreMark") }}</button>
             <button class="ui-mini-btn danger" type="button" @click="deleteEntries([e.id])">{{ $t("deadLinkDelete") }}</button>
           </div>
         </div>

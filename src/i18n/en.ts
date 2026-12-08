@@ -182,6 +182,7 @@ export default {
   deadLinkStatusTip_protected: "Unknown: protected or login-required, most likely fine",
   deadLinkStatusTip_ok: "Healthy",
   deadLinkDismissedTag: "dismissed",
+  deadLinkRestoreMark: "Re-mark",
   deadLinkNoMatch: "No matching records",
   deadLinkAllHealthy: "No dead bookmarks found",
   deadLinkEntry: "Dead links",
