@@ -81,11 +81,12 @@ npm install
 npm run build
 ```
 
-## 致谢
+## 打赏：支持原作者
 
 **没有原作者的开源项目，就没有这个扩展。**
 
-本项目基于原作者的开源项目二次开发，**已获得原作者授权**，所有功能都站在原作者打下的基础之上，在此诚挚感谢原作者的无私分享：
+原作者的 Edge 商店主页：[bookmarks书签管理-疯子的天空](https://microsoftedge.microsoft.com/addons/detail/bookmarks%E4%B9%A6%E7%AD%BE%E7%AE%A1%E7%90%86%E7%96%AF%E5%AD%90%E7%9A%84%E5%A4%A9%E7%A9%BA/gedhecaldmggohkefcllkmpnhojmabap)
 
-- 原作者仓库：[X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark](https://github.com/X-X-X-X-X-X-X-X-X-X-X-X-X/Bookmark)
-- 原作者 Edge 商店主页：[bookmarks书签管理-疯子的天空](https://microsoftedge.microsoft.com/addons/detail/bookmarks%E4%B9%A6%E7%AD%BE%E7%AE%A1%E7%90%86%E7%96%AF%E5%AD%90%E7%9A%84%E5%A4%A9%E7%A9%BA/gedhecaldmggohkefcllkmpnhojmabap)
+本项目的所有功能都站在原作者打下的基础之上。以下打赏码为**原作者的微信收款码**——如果你觉得好用，请把支持送给原作者，他值得这份心意。
+
+<img src="./screenshot/pay1.png" width="250" />
