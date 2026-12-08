@@ -11,7 +11,8 @@ export const messageStatus = reactive({
 });
 
 let messageCount = 0;
-export const showMessage = (msg: string | Ref<string>) => {
+// durationMs：默认 1200ms 轻提示；版本升级等需要阅读的通知可传更长时间
+export const showMessage = (msg: string | Ref<string>, durationMs = 1200) => {
   ++messageCount;
   messageStatus.message = String((msg as Ref<string>)?.value ?? msg);
   messageStatus.messageShow = true;
@@ -20,7 +21,7 @@ export const showMessage = (msg: string | Ref<string>) => {
     if (messageCount <= 0) {
       messageStatus.messageShow = false;
     }
-  }, 1200);
+  }, durationMs);
 };
 
 // 兼容既有调用形态：useMessage() 直接返回可用的消息函数（不再可能为 undefined）

@@ -7,12 +7,12 @@ import { contentMaxHeightAndWidth } from "@/util/style";
 import Sortable, { type SortableEvent } from "sortablejs";
 import { useTreeNodeHover } from "@/util/useTreeNodeHover";
 import { useContextMenu } from "@/view/BookmarkList/components/contextMenu/useContextMenu";
+import { showMessage } from "@/util/useMessage";
 import { every } from "@/util/appUtil";
 import type { TreeNode } from "../../../../types";
 import { PROVIDE_LAYOUT_CONTEXT_MENU_FUNCTION_SET } from "@/util/constants";
 import { useI18n } from "vue-i18n";
 import debounce from "debounce";
-import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialog";
 import { LinkOutlined } from "@ant-design/icons-vue";
 let {
   data,
@@ -209,12 +209,8 @@ onMounted(() => {
 
   let currentVersion = chrome.runtime.getManifest().version;
   if (settingStore.version !== currentVersion && settingStore.version !== "") {
-    dialog.create({
-      hiddenCancel: true,
-      content: (props, ctx) => i18n.t("updateTips", {
-        v: currentVersion
-      }),
-    })
+    // 升级提示降级为顶条 toast：模态弹窗打断操作太影响使用——闪示 4 秒自消
+    showMessage(i18n.t("updateTips", { v: currentVersion }), 4000);
   }
   settingStore.version = currentVersion;
 })
@@ -227,7 +223,6 @@ const backOpen = (e: MouseEvent, item: TreeNode) => {
 }
 
 let contextMenu = useContextMenu();
-let dialog = useConfirmDialog();
 
 const createContextMenu = (e: MouseEvent, item: TreeNode) => {
   let lastNode = getLastNode();
