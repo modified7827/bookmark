@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import DefaultLayout from "@/layout/DefaultLayout.vue";
 import ManageNav from "@/view/shared/ManageNav.vue";
-import { computed, ref } from "vue";
+import { computed, ref, watch} from "vue";
 import { useI18n } from "vue-i18n";
 import { useMessage } from "@/util/useMessage";
 import { allBookmark, updateAllBookmark } from "@/util/useAppData";
@@ -189,9 +189,10 @@ const fmtTime = (ts: number) => {
 // 回收站已独立成全局页（#/recyclebin），此处仅保留计数用于入口链接展示
 const binCount = ref(0);
 const loadBin = async () => {
-  recycleBinVersion.value;
   binCount.value = (await listRecycleBin()).length;
 };
+// 同款伪响应式修复：裸 .value 无依赖跟踪，watch 才能在写入后刷新入口计数
+watch(recycleBinVersion, loadBin);
 loadBin();
 
 const openRecycleBin = () => {
