@@ -4,7 +4,7 @@
 
 ## 链接
 
-Edge Extension：[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/ldlncfjmkghdkcnlgpmhhngaodkadjfo)
+Edge 扩展：[Microsoft Edge 加载项商店](https://microsoftedge.microsoft.com/addons/detail/ldlncfjmkghdkcnlgpmhhngaodkadjfo)
 
 ## 概述
 
