@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // 全局回收站页：所有删除（手动/死链）的归宿。恢复按原始路径重建文件夹放回
 import DefaultLayout from "@/layout/DefaultLayout.vue";
-import { computed, inject, ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
-import { PROVIDE_USE_MESSAGE_KEY } from "@/util/constants";
+import { useMessage } from "@/util/useMessage";
 import { useConfirmDialog } from "@/view/BookmarkList/components/dialog/useDialog";
 import {
   clearRecycleBin,
@@ -18,7 +18,7 @@ import {
 
 const { t, locale } = useI18n();
 const router = useRouter();
-const message = inject(PROVIDE_USE_MESSAGE_KEY) as (msg: string) => void;
+const message = useMessage();
 const dialog = useConfirmDialog();
 
 // ==================== 数据 ====================

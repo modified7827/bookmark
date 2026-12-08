@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import DefaultLayout from "@/layout/DefaultLayout.vue";
-import { computed, inject, ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
-import { PROVIDE_USE_MESSAGE_KEY } from "@/util/constants";
+import { useMessage } from "@/util/useMessage";
 import { allBookmark, updateAllBookmark } from "@/util/useAppData";
 import {
   cancelScan,
@@ -21,7 +21,7 @@ import { addToRecycleBin, listRecycleBin, recycleBinVersion } from "@/util/recyc
 
 const { t } = useI18n();
 const router = useRouter();
-const message = inject(PROVIDE_USE_MESSAGE_KEY) as (msg: string) => void;
+const message = useMessage();
 const dialog = useConfirmDialog();
 
 // ==================== 数据 ====================

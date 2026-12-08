@@ -1,27 +1,13 @@
 <script setup lang="ts">
-  import {provide, reactive, ref} from "vue";
-  import {PROVIDE_LAYOUT_CONTEXT_MENU_FUNCTION_SET, PROVIDE_USE_MESSAGE_KEY} from "@/util/constants";
+  import {provide, ref} from "vue";
+  import {PROVIDE_LAYOUT_CONTEXT_MENU_FUNCTION_SET} from "@/util/constants";
   import {useSettingStore} from "@/store/settingStore";
+  import {messageStatus, showMessage} from "@/util/useMessage";
 
-  const status = reactive({
-    message: "",
-    messageShow: false
-  })
-
-
-  let messageCount = 0;
-  const popMessage = (msg: string) => {
-    ++messageCount;
-    status.message = msg;
-    status.messageShow = true;
-    setTimeout(() => {
-      --messageCount;
-      if (messageCount <= 0) {
-        status.messageShow = false
-      }
-    }, 1200)
-  }
-  provide(PROVIDE_USE_MESSAGE_KEY, popMessage);
+  // 消息 toast 渲染模块级单例状态（见 useMessage.ts 的方向性教训）；
+  // popMessage 保留 expose 兼容设置页的 layout ref 直调
+  const status = messageStatus;
+  const popMessage = showMessage;
   provide(PROVIDE_LAYOUT_CONTEXT_MENU_FUNCTION_SET, (fn: any) => {
     contextMenuFun.value = fn;
   });
