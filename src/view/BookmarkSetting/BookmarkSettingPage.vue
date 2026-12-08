@@ -509,7 +509,7 @@ const links = reactive([
         </div>
         <div v-if="shortcutConflict" class="shortcut-warning mb-1">{{ t("shortcutConflictTip") }}</div>
         <div class="flex items-center gap-2 mb-1">
-          <input class="shortcut-capture" type="text"
+          <input class="ui-input shortcut-capture" type="text"
                  :readonly="captureMode"
                  :value="captureMode ? capturedShortcut : manualShortcutText"
                  :placeholder="captureMode ? t('shortcutCapturePlaceholder') : t('shortcutManualPlaceholder')"

@@ -450,7 +450,7 @@ onUnmounted(() => {
                       {{ item.count > 99 ? "99+" : item.count }}
                     </span>
                     <span class="bookmark-title">{{ item.title }}</span>
-                      <span v-if="deadMarkOf(item)" class="dead-mark" :class="'dm-' + deadMarkOf(item)!.status">{{ deadMarkText(deadMarkOf(item)!) }}</span>
+                      <span v-if="deadMarkOf(item)" class="ui-tag dead-mark" :class="{ danger: deadMarkOf(item)!.status === 'dead', warn: deadMarkOf(item)!.status === 'suspect', info: deadMarkOf(item)!.status === 'protected' }">{{ deadMarkText(deadMarkOf(item)!) }}</span>
                     <span class="bookmark-host">{{ hostName(item.url) }}</span>
                   </span>
                   <span v-if="selectStatus()" class="ui-check" :class="{ on: isInSelectNode(item) }"></span>
@@ -469,8 +469,8 @@ onUnmounted(() => {
       </div>
     </div>
     <div class="scroll-edge-btns">
-      <button v-if="showScrollTop" type="button" class="scroll-edge-btn" :title="$t('organizerScrollTop')" @click="scrollToEdge('top')">↑</button>
-      <button v-if="showScrollBottom" type="button" class="scroll-edge-btn" :title="$t('organizerScrollBottom')" @click="scrollToEdge('bottom')">↓</button>
+      <button v-if="showScrollTop" type="button" class="ui-fab" :title="$t('organizerScrollTop')" @click="scrollToEdge('top')">↑</button>
+      <button v-if="showScrollBottom" type="button" class="ui-fab" :title="$t('organizerScrollBottom')" @click="scrollToEdge('bottom')">↓</button>
     </div>
   </section>
 </template>

@@ -97,34 +97,12 @@ body {
 
 
 /*fix*/
-.n-radio-group .n-radio-button {
-    border-width: 1px !important;
-}
-
-.n-radio-group.n-radio-group--button-group .n-radio-group__splitor {
-    display: none;
-}
-
-.n-radio-group .n-radio-button .n-radio-button__state-border {
-    bottom: 0 !important;
-    top: 0 !important;
-    right: 0 !important;
-    left: 0 !important;
-}
-
-.n-radio-group.n-radio-group--button-group .n-radio-button {
-    height: auto !important;
-    line-height: 26px !important;
-}
-
-.n-input.n-input--textarea .n-input__textarea-el, .n-input.n-input--textarea .n-input__textarea-mirror, .n-input.n-input--textarea .n-input__placeholder {
-    word-break: break-all !important;
-}
 
 
-.n-base-selection, .n-button, .n-input .n-input__suffix, .n-input .n-input__prefix, .n-input .n-input__input-el {
-    line-height: normal !important;
-}
+
+
+
+
 
 /* 弹窗固定两档尺寸：标准 520px / 大窗口 800px，高度统一 600px。
    尺寸不随内容多少变化，超出部分由各视图内部滚动区承担。 */
@@ -216,9 +194,16 @@ html[data-window-size-mode="large"] #widthContainer {
   --control-border-color: rgb(203 213 225);
   --danger-color: #d03050;
   --danger-border-color: rgb(208 48 80 / 45%);
+  --warn-color: #d98a0b;
+  --info-color: #2080f0;
+  --purple-color: #7c3aed;
 }
 .dark {
   --control-border-color: #555;
+  --danger-color: #f0607e;
+  --warn-color: #f0a63c;
+  --info-color: #5aa2f5;
+  --purple-color: #a78bfa;
 }
 
 /* —— 按钮族（ui-btn，对标首页 pin-btn） —— */
@@ -297,6 +282,7 @@ html[data-window-size-mode="large"] #widthContainer {
   cursor: pointer;
   box-sizing: border-box;
   background: transparent;
+  padding: 0;
 }
 .ui-check.on {
   border-color: var(--accent-color);
@@ -357,18 +343,25 @@ html[data-window-size-mode="large"] #widthContainer {
 .ui-row-time { font-size: 10px; color: var(--muted-text-color); flex-shrink: 0; }
 .ui-row-actions { display: flex; gap: 4px; flex-shrink: 0; }
 
-/* —— 输入框 —— */
+/* —— 输入框（对标首页搜索框规格） —— */
 .ui-input {
+  height: 26px;
+  padding: 0 9px;
   border: 1px solid var(--control-border-color);
-  border-radius: 7px;
-  padding: 4px 10px;
-  font-size: 11px;
-  background: transparent;
+  border-radius: 8px;
+  background: var(--panel-soft-color);
   color: inherit;
+  font-size: 11px;
   outline: none;
   box-sizing: border-box;
 }
-.ui-input:focus { border-color: var(--accent-color); }
+.ui-input:focus {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px var(--accent-soft-color);
+  background: var(--panel-color);
+}
+.ui-input:disabled { opacity: .55; cursor: not-allowed; }
+textarea.ui-input { height: auto; padding: 6px 9px; }
 
 /* —— 开关（ui-switch，替代 naive n-switch） —— */
 .ui-switch {
@@ -445,6 +438,59 @@ html[data-window-size-mode="large"] #widthContainer {
 .ui-numunit { font-size: 11px; color: var(--muted-text-color); margin-left: -4px; }
 
 /* —— 原生 select 复用 ui-input，拨正内边距 —— */
-select.ui-input { padding: 3px 8px; height: 26px; }
-input[type="number"].ui-input { height: 26px; width: 7rem; }
+input[type="number"].ui-input { width: 7rem; }
 
+
+/* —— 标签/徽章（ui-tag：状态、来源、保留等一切小标记统一入口） —— */
+.ui-tag {
+  --tone: var(--muted-text-color);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.ui-tag.accent { --tone: var(--accent-color); }
+.ui-tag.danger { --tone: var(--danger-color); }
+.ui-tag.warn { --tone: var(--warn-color); }
+.ui-tag.info { --tone: var(--info-color); }
+.ui-tag.purple { --tone: var(--purple-color); }
+
+/* —— 图标小按钮（输入框内清除等） —— */
+.ui-icon-btn {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+  color: var(--muted-text-color);
+  cursor: pointer;
+  line-height: 1;
+}
+.ui-icon-btn:hover { color: var(--accent-color); background: var(--accent-soft-color); }
+
+/* —— 悬浮圆按钮（回顶/回底） —— */
+.ui-fab {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--panel-color);
+  color: var(--accent-color);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 12%);
+  transition: background .15s, color .15s, transform .15s;
+}
+.ui-fab:hover { background: var(--accent-color); color: #fff; transform: translateY(-1px); }

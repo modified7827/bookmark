@@ -227,7 +227,7 @@ const relativeTime = (ts: number) => {
         <!-- 手动清理：预设 1/7/15/30 天 + 自定义，默认 30 天。无自动过期 -->
         <div v-if="entries.length" class="bin-toolbar">
           <span class="cleanup-label">{{ $t("recycleBinCleanupLabel") }}</span>
-          <select class="cleanup-select" v-model="cleanupDays">
+          <select class="ui-input" v-model="cleanupDays">
             <option v-for="d in cleanupPresets" :key="d" :value="d">{{ $t("recycleBinCleanupDaysOption", { num: d }) }}</option>
             <option value="custom">{{ $t("recycleBinCleanupCustom") }}</option>
           </select>
@@ -263,10 +263,10 @@ const relativeTime = (ts: number) => {
             <div class="ui-row-title" :title="e.title">{{ e.title }}</div>
             <div class="ui-row-url" :title="e.url">{{ $t("deadLinkBinOrigin") }}: {{ binPathText(e) }}</div>
           </div>
-          <span v-if="e.source === 'ai'" class="source-chip ai-src">{{ $t("recycleBinSourceAI") }}</span>
-          <span v-if="e.source === 'deadlink'" class="source-chip deadlink">{{ $t("recycleBinSourceDeadlink") }}<template v-if="e.reason">·{{ e.reason }}</template></span>
-          <span v-if="e.source === 'duplicate'" class="source-chip duplicate-src">{{ $t("recycleBinSourceDuplicate") }}</span>
-          <span v-else class="source-chip manual">{{ $t("recycleBinSourceManual") }}</span>
+          <span v-if="e.source === 'ai'" class="ui-tag purple">{{ $t("recycleBinSourceAI") }}</span>
+          <span v-else-if="e.source === 'deadlink'" class="ui-tag danger">{{ $t("recycleBinSourceDeadlink") }}<template v-if="e.reason">·{{ e.reason }}</template></span>
+          <span v-else-if="e.source === 'duplicate'" class="ui-tag warn">{{ $t("recycleBinSourceDuplicate") }}</span>
+          <span v-else class="ui-tag">{{ $t("recycleBinSourceManual") }}</span>
           <span class="ui-row-time">{{ fmtTime(e.deletedAt) }} · {{ relativeTime(e.deletedAt) }}</span>
           <div class="ui-row-actions">
             <button class="ui-mini-btn" type="button" @click="openEntry(e.url)">{{ $t("deadLinkOpen") }}</button>
@@ -334,18 +334,7 @@ const relativeTime = (ts: number) => {
   font-size: 11px;
   color: var(--muted-text-color);
 }
-.cleanup-select,
-.cleanup-input {
-  border: 1px solid rgb(203 213 225);
-  border-radius: 5px;
-  padding: 2px 5px;
-  font-size: 11px;
-  background: transparent;
-  color: inherit;
-}
-.cleanup-input {
-  width: 56px;
-}
+.cleanup-input { width: 56px; }
 .cleanup-unit {
   font-size: 11px;
   color: var(--muted-text-color);
@@ -353,17 +342,12 @@ const relativeTime = (ts: number) => {
 .toolbar-spacer {
   flex: 1;
 }
-.dark .cleanup-select,
-.dark .cleanup-input {
-  border-color: #555;
-}
 .bin-filters {
   margin-top: 8px;
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
 }
-.dark
 .bin-list {
   margin-top: 10px;
   display: flex;
@@ -371,30 +355,6 @@ const relativeTime = (ts: number) => {
   gap: 5px;
 }
 /* 行容器对齐卡片语言：panel 底、细边框、圆角 */
-.source-chip {
-  flex-shrink: 0;
-  font-size: 10px;
-  border-radius: 5px;
-  padding: 0 5px;
-  border: 1px solid;
-}
-.source-chip.manual {
-  color: var(--muted-text-color);
-  border-color: rgb(148 163 184 / 50%);
-}
-.source-chip.ai-src {
-  color: #7c3aed;
-  border-color: rgb(124 58 237 / 40%);
-}
-.source-chip.deadlink {
-  color: #d03050;
-  border-color: rgb(208 48 80 / 40%);
-}
-.source-chip.duplicate-src {
-  color: #d97706;
-  border-color: rgb(217 119 6 / 40%);
-}
-.dark
 .bin-empty {
   padding: 22px 0;
   text-align: center;

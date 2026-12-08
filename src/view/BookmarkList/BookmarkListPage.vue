@@ -131,7 +131,7 @@ provide(PROVIDE_CONTEXT_MENU, {
             <span class="organizer-title-text">{{ $t("organizerTitle") }}</span>
           </div>
           <template v-else>
-            <button class="home-btn" type="button" :title="$t('organizerHome')" @click="goOrganizerHome">
+            <button class="ui-btn home-btn" type="button" :title="$t('organizerHome')" @click="goOrganizerHome">
               <HomeOutlined />
               <span class="home-btn-text">{{ $t("organizerHome") }}</span>
             </button>
@@ -141,7 +141,7 @@ provide(PROVIDE_CONTEXT_MENU, {
         <div class="topbar-search">
           <BookmarkSearch />
         </div>
-        <button v-if="isOrganizerView && !isFullPageEnv" class="organizer-mode-pill fullpage-top-btn" type="button" :title="$t('organizerOpenFullPage')" @click="openFullPage">
+        <button v-if="isOrganizerView && !isFullPageEnv" class="ui-btn accent" type="button" :title="$t('organizerOpenFullPage')" @click="openFullPage">
           {{ $t("organizerOpenFullPage") }}
         </button>
       </div>
@@ -179,29 +179,7 @@ provide(PROVIDE_CONTEXT_MENU, {
   margin-left: auto;
 }
 
-.home-btn {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 25px;
-  padding: 0 9px;
-  margin-right: 4px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--panel-color);
-  color: var(--accent-color);
-  font-size: 11px;
-  font-weight: 650;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color .16s ease, border-color .16s ease;
-}
 
-.home-btn:hover {
-  border-color: var(--accent-color);
-  background: var(--accent-soft-color);
-}
 
 @media (max-width: 600px) {
   .home-btn-text {
@@ -232,22 +210,4 @@ provide(PROVIDE_CONTEXT_MENU, {
   box-shadow: 0 0 0 3px var(--accent-soft-color);
 }
 
-.organizer-mode-pill {
-  flex: none;
-  padding: 2px 8px;
-  border-radius: 999px;
-  color: var(--accent-color);
-  background: var(--accent-soft-color);
-  font-size: 11px;
-  font-weight: 650;
-}
-.fullpage-top-btn {
-  cursor: pointer;
-  border: none;
-  font: inherit;
-  flex-shrink: 0;
-}
-.fullpage-top-btn:hover {
-  filter: brightness(1.1);
-}
 </style>

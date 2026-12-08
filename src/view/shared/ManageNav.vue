@@ -63,7 +63,6 @@ const goHome = () => {
   white-space: nowrap;
 }
 /* 与首页 organizer-reset 按钮同一族：描边/圆角/字号/高度 */
-.dark
 .home-back {
   color: var(--accent-color);
   border-color: var(--accent-color);

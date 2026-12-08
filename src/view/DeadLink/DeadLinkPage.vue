@@ -261,8 +261,8 @@ const fmtTime = (ts: number) => {
             <div class="ui-row-title" :title="e.title">{{ e.title }}</div>
             <div class="ui-row-url" :title="e.url">{{ hostOf(e.url) }}</div>
           </div>
-          <span class="status-chip" :class="'chip-' + e.status" :title="$t('deadLinkStatusTip_' + e.status)">{{ statusChipText(e) }}</span>
-          <span v-if="e.dismissed" class="dismissed-tag">{{ $t("deadLinkDismissedTag") }}</span>
+          <span class="ui-tag" :class="{ danger: e.status === 'dead', warn: e.status === 'suspect', info: e.status === 'protected' }" :title="$t('deadLinkStatusTip_' + e.status)">{{ statusChipText(e) }}</span>
+          <span v-if="e.dismissed" class="ui-tag">{{ $t("deadLinkDismissedTag") }}</span>
           <span class="ui-row-time">{{ fmtTime(e.checkedAt) }}</span>
           <div class="ui-row-actions">
             <button class="ui-mini-btn" type="button" @click="openEntry(e.url)">{{ $t("deadLinkOpen") }}</button>
@@ -299,14 +299,10 @@ const fmtTime = (ts: number) => {
   gap: 6px;
 }
 /* 按钮体系对齐 organizer-reset：11px 小字、7px 圆角、透明底、 Slate 边框 */
-.dark
-.dark
-.dark
-.dark
 .deadlink-warning {
   margin: 8px 0 0;
   font-size: 11px;
-  color: #d03050;
+  color: var(--danger-color);
 }
 .deadlink-progress {
   display: flex;
@@ -336,17 +332,15 @@ const fmtTime = (ts: number) => {
   font-style: normal;
   font-weight: 700;
 }
-.st-dead { color: #d03050; }
-.st-suspect { color: #f0a020; }
-.st-protected { color: #2080f0; }
+.st-dead { color: var(--danger-color); }
+.st-suspect { color: var(--warn-color); }
+.st-protected { color: var(--info-color); }
 .st-ok { color: var(--accent-color); }
 
 .filter-chips {
   display: flex;
   gap: 5px;
 }
-.dark
-.dark
 .deadlink-batchbar {
   display: flex;
   gap: 6px;
@@ -362,20 +356,6 @@ const fmtTime = (ts: number) => {
 .ui-row.dismissed {
   opacity: .55;
 }
-.dark
-.status-chip {
-  flex-shrink: 0;
-  font-size: 10px;
-  font-weight: 700;
-  border-radius: 4px;
-  padding: 1px 6px;
-}
-.chip-dead { background: rgb(208 48 80 / 12%); color: #d03050; }
-.chip-suspect { background: rgb(240 160 32 / 15%); color: #f0a020; }
-.chip-protected { background: rgb(32 128 240 / 12%); color: #2080f0; }
-.dismissed-tag,
-.dark
-.dark
 .deadlink-empty {
   padding: 40px 0;
   text-align: center;

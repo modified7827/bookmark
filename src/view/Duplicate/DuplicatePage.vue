@@ -192,10 +192,8 @@ const cleanPending = () => {
         </div>
         <div v-for="item in g.items" :key="item.id" class="dup-row"
              :class="{ keeper: keepMap[g.key] === item.id, redundant: keepMap[g.key] !== item.id && !dismissedKeys.has(g.key) }">
-          <button class="dup-keep-radio" type="button" :title="$t('dupKeepThis')" @click="setKeep(g.key, item.id)">
-            <span class="ui-check" :class="{ on: keepMap[g.key] === item.id }"></span>
-          </button>
-          <span v-if="keepMap[g.key] === item.id" class="dup-keep-chip">{{ $t("dupKeep") }}</span>
+          <button class="ui-check" :class="{ on: keepMap[g.key] === item.id }" type="button" :title="$t('dupKeepThis')" @click="setKeep(g.key, item.id)"></button>
+          <span v-if="keepMap[g.key] === item.id" class="ui-tag accent">{{ $t("dupKeep") }}</span>
           <span class="dup-row-main">
             <span class="dup-row-title" @click="openEntry(item.url)">{{ item.title || item.url }}</span>
             <span class="dup-row-url" :title="item.url">{{ item.url }}</span>
@@ -223,10 +221,8 @@ const cleanPending = () => {
           </div>
           <div v-for="item in g.items" :key="item.id" class="dup-row"
                :class="{ keeper: keepMap[g.key] === item.id, redundant: keepMap[g.key] !== item.id && !dismissedKeys.has(g.key) }">
-            <button class="dup-keep-radio" type="button" :title="$t('dupKeepThis')" @click="setKeep(g.key, item.id)">
-              <span class="ui-check" :class="{ on: keepMap[g.key] === item.id }"></span>
-            </button>
-            <span v-if="keepMap[g.key] === item.id" class="dup-keep-chip">{{ $t("dupKeep") }}</span>
+            <button class="ui-check" :class="{ on: keepMap[g.key] === item.id }" type="button" :title="$t('dupKeepThis')" @click="setKeep(g.key, item.id)"></button>
+            <span v-if="keepMap[g.key] === item.id" class="ui-tag accent">{{ $t("dupKeep") }}</span>
             <span class="dup-row-main">
               <span class="dup-row-title" @click="openEntry(item.url)">{{ item.title || item.url }}</span>
               <span class="dup-row-url" :title="item.url">{{ item.url }}</span>
@@ -308,15 +304,12 @@ const cleanPending = () => {
   font-size: 14px;
 }
 .dup-group {
-  border: 1px solid rgb(226 232 240);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   background: var(--panel-color);
   box-shadow: 0 8px 26px rgb(15 23 42 / 6%);
   margin-bottom: 12px;
   overflow: hidden;
-}
-.dark .dup-group {
-  border-color: #444;
 }
 .dup-group.dismissed { opacity: .45; }
 .dup-group-head {
@@ -346,23 +339,7 @@ const cleanPending = () => {
   font-size: 13px;
 }
 .dup-row.redundant { background: rgba(220, 38, 38, .04); }
-.dup-row.keeper { background: rgb(16 163 127 / 5%); }
-.dup-keep-radio {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 2px;
-  flex: none;
-}
-.dup-keep-chip {
-  flex: none;
-  font-size: 11px;
-  color: var(--accent-color);
-  border: 1px solid rgb(16 163 127 / 40%);
-  border-radius: 999px;
-  padding: 0 8px;
-  line-height: 18px;
-}
+.dup-row.keeper { background: color-mix(in srgb, var(--accent-color) 5%, transparent); }
 .dup-row-main {
   flex: 1;
   min-width: 0;
