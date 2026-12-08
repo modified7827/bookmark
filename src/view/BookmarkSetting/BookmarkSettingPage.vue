@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import DefaultLayout from "@/layout/DefaultLayout.vue";
 import UiSwitch from "@/view/shared/UiSwitch.vue";
+import UiNumber from "@/view/shared/UiNumber.vue";
 import PageFrame from "@/view/shared/PageFrame.vue";
 import {useSettingStore} from "@/store/settingStore";
 import {FREQUENTLY_USED_BOOKMARKS_KEY} from "@/util/constants";
@@ -405,30 +406,30 @@ const links = reactive([
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingColumnWidth") }}</div>
-        <input type="number" class="ui-input" v-model.number="settingStore.columnWidth" :min="2" :max="50" />
+        <UiNumber v-model="settingStore.columnWidth" :min="2" :max="50" />
         <!--        <input type="range" class="ui-slider" :min="2" :max="50" v-model.number="settingStore.columnWidth" />-->
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingHoverEnter") }}</div>
         <div class="flex items-center gap-2">
           <input type="range" class="ui-slider flex-1" :min="0" :max="5000" v-model.number="settingStore.hoverEnterFolderMs" />
-          <input type="number" class="ui-input" v-model.number="settingStore.hoverEnterFolderMs" :min="0" :max="5000" style="width:7rem" /><span class="ui-numunit">ms</span>
+          <UiNumber v-model="settingStore.hoverEnterFolderMs" :min="0" :max="5000" style="width:7rem" /><span class="ui-numunit">ms</span>
         </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("delaySearch") }}</div>
         <div class="flex items-center gap-2">
           <input type="range" class="ui-slider flex-1" :min="0" :max="2000" v-model.number="settingStore.delaySearch" />
-          <input type="number" class="ui-input" v-model.number="settingStore.delaySearch" :min="0" :max="2000" style="width:7rem" /><span class="ui-numunit">ms</span>
+          <UiNumber v-model="settingStore.delaySearch" :min="0" :max="2000" style="width:7rem" /><span class="ui-numunit">ms</span>
         </div>
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingLayoutGap") }}</div>
-        <input type="number" class="ui-input" v-model.number="settingStore.layoutGap" :min="12" :max="30" :step="2" />
+        <UiNumber v-model="settingStore.layoutGap" :min="12" :max="30" :step="2" />
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("settingFontSize") }}</div>
-        <input type="number" class="ui-input" v-model.number="settingStore.fontSize" :min="12" :max="30" :step="2" />
+        <UiNumber v-model="settingStore.fontSize" :min="12" :max="30" :step="2" />
       </div>
       <div class="py-2">
         <div class="mb-1">{{ t("customFont") }}</div>
@@ -452,7 +453,7 @@ const links = reactive([
         <template v-if="settingStore.aiServiceEnabled">
           <div class="flex items-center gap-2 mb-1">
             <span>{{ t("aiServicePort") }}</span>
-            <input type="number" class="ui-input" v-model.number="settingStore.aiServicePort" :min="1024" :max="65535" @blur="syncAiService" style="width:7rem" />
+            <UiNumber v-model="settingStore.aiServicePort" :min="1024" :max="65535" @blur="syncAiService" style="width:7rem" />
             <button type="button" class="ui-btn ghost" @click="aiRandomPort">{{ t("aiServiceRandom") }}</button>
           </div>
           <div class="flex items-center gap-2 mb-1">

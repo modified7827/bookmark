@@ -72,7 +72,7 @@ onUnmounted(() => {
     </div>
     <div class="dialog-footer border-t p-2" :class="['layout-' + (settingStore.dialogLayout || 'win')]">
       <button v-if="!hiddenCancel" type="button" class="ui-btn btn-cancel" @click="dialog!.close">{{ t("cancel") }}</button>
-      <button type="button" class="ui-btn btn-confirm" :class="{ danger: isDanger }" @click="onOk?.(), dialog!.close()">{{ t("confirm") }}</button>
+      <button type="button" class="ui-btn btn-confirm" :class="isDanger ? 'danger' : 'primary'" @click="onOk?.(), dialog!.close()">{{ t("confirm") }}</button>
     </div>
   </Dialog>
   <slot></slot>

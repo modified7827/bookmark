@@ -59,26 +59,8 @@
   box-shadow: 0 8px 20px var(--shadow-color);
 }
 
-.settings-bottom {
-  padding: 2px 8px;
-  box-sizing: border-box;
-}
 
-.settings-back {
-  gap: 4px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 8px;
-  color: var(--muted-text-color);
-  font-size: 12px;
-  font-weight: 650;
-  transition: background-color .16s ease, color .16s ease;
-}
 
-.settings-back:hover {
-  color: var(--accent-color);
-  background: var(--accent-soft-color);
-}
 
 .shortcut-capture { width: 190px; }
 

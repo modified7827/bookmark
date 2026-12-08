@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import DefaultLayout from "@/layout/DefaultLayout.vue";
 import PageFrame from "@/view/shared/PageFrame.vue";
-import { computed, ref, watch} from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useMessage } from "@/util/useMessage";
 import { allBookmark, updateAllBookmark } from "@/util/useAppData";

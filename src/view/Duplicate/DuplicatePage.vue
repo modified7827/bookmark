@@ -253,30 +253,11 @@ const cleanPending = () => {
   margin-left: 8px;
 }
 .dup-head { margin-bottom: 16px; }
-.dup-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.dup-title { font-size: 20px; font-weight: 600; }
 .dup-desc {
   margin: 4px 0 8px;
   font-size: 11px;
   line-height: 1.6;
   color: var(--muted-text-color);}
-.dup-stats {
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.dup-links { display: inline-flex; gap: 12px; }
-.dup-links a {
-  color: var(--accent-color);
-  cursor: pointer;
-  font-size: 13px;
-}
 .dup-batchbar {
   display: flex;
   align-items: center;

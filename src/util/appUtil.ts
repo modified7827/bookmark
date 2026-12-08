@@ -58,7 +58,7 @@ export const initStore = () => {
     }
   }, { immediate: true });
 
-  watch(themeMode, value => {
+  watch([themeMode, osThemeRef], () => {
     initTheme();
   }, { immediate: true })
 
