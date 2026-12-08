@@ -42,7 +42,9 @@
 
 
 
-.settings-page a {
+/* 行内文本链接的小药丸样式。排除 ui-btn——按钮化锚点（参与共建/致谢）
+   需要完整按钮边框，曾被此规则的 border-bottom:0 !important 削掉下边框 */
+.settings-page a:not(.ui-btn) {
   border-bottom: 0 !important;
   border-radius: 999px;
   padding: 2px 8px;
