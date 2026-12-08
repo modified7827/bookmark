@@ -46,10 +46,10 @@ const goHome = () => {
 
 <template>
   <div class="manage-nav">
-    <button v-for="it in items" :key="it.path" class="manage-nav-btn" type="button" @click="go(it.path)">
+    <button v-for="it in items" :key="it.path" class="ui-btn" type="button" @click="go(it.path)">
       {{ it.label }}
     </button>
-    <button v-if="route.path !== '/'" class="manage-nav-btn home-back" type="button" @click="goHome">
+    <button v-if="route.path !== '/'" class="ui-btn home-back" type="button" @click="goHome">
       {{ $t("deadLinkBackHome") }}
     </button>
   </div>
@@ -63,24 +63,8 @@ const goHome = () => {
   white-space: nowrap;
 }
 /* 与首页 organizer-reset 按钮同一族：描边/圆角/字号/高度 */
-.manage-nav-btn {
-  height: 23px;
-  padding: 0 9px;
-  border: 1px solid rgb(203 213 225);
-  border-radius: 7px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  font-size: 11px;
-  white-space: nowrap;
-}
-.manage-nav-btn:hover {
-  background: var(--panel-hover-color);
-}
-.dark .manage-nav-btn {
-  border-color: #555;
-}
-.manage-nav-btn.home-back {
+.dark
+.home-back {
   color: var(--accent-color);
   border-color: var(--accent-color);
 }

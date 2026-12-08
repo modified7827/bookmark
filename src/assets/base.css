@@ -259,6 +259,12 @@ html[data-window-size-mode="large"] #widthContainer {
   background: rgb(208 48 80 / 8%);
 }
 .ui-btn.ghost { border-color: transparent; }
+.ui-btn.pinned {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+  background: var(--accent-soft-color);
+  font-weight: 700;
+}
 .ui-btn.big { height: auto; padding: 5px 18px; font-size: 12px; font-weight: 600; }
 .ui-btn:disabled { opacity: .4; cursor: not-allowed; }
 

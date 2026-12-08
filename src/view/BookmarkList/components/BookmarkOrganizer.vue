@@ -384,16 +384,16 @@ onUnmounted(() => {
         <span class="organizer-hint">{{ $t("organizerHint") }}</span>
       </div>
       <div class="organizer-actions">
-        <button class="organizer-reset" type="button" @click="openDeadLinkPage">
+        <button class="ui-btn" type="button" @click="openDeadLinkPage">
           {{ $t("deadLinkEntry") }}
         </button>
-        <button class="organizer-reset" type="button" @click="openDuplicatePage">
+        <button class="ui-btn" type="button" @click="openDuplicatePage">
           {{ $t("dupEntry") }}
         </button>
-        <button class="organizer-reset" type="button" @click="openRecycleBinPage">
+        <button class="ui-btn" type="button" @click="openRecycleBinPage">
           {{ recycleBinLabel }}
         </button>
-        <button class="organizer-reset" type="button" @click="resetGroupOrder">
+        <button class="ui-btn" type="button" @click="resetGroupOrder">
           {{ $t("organizerResetOrder") }}
         </button>
       </div>
@@ -421,10 +421,10 @@ onUnmounted(() => {
               <div v-if="group.pathParts.length > 1" class="path-sub">{{ group.pathParts.slice(0, -1).join(" / ") }}</div>
             </div>
             <span class="order-badge">#{{ String(orderedGroups.indexOf(group) + 1).padStart(2, "0") }}</span>
-            <button v-if="selectStatus()" class="pin-btn select-all-btn" type="button" @click.stop="toggleGroupSelect(group)">
+            <button v-if="selectStatus()" class="ui-btn select-all-btn" type="button" @click.stop="toggleGroupSelect(group)">
               {{ isGroupFullySelected(group) ? $t("organizerDeselectAll") : $t("organizerSelectAll") }}
             </button>
-            <button v-else-if="!isSpecialCard(group)" class="pin-btn" :class="{ pinned: isPinnedGroup(group) }" type="button" @click.stop="pinGroup(group)">
+            <button v-else-if="!isSpecialCard(group)" class="ui-btn" :class="{ pinned: isPinnedGroup(group) }" type="button" @click.stop="pinGroup(group)">
               {{ isPinnedGroup(group) ? $t("organizerUnpin") : $t("organizerPin") }}
             </button>
           </header>
@@ -453,7 +453,7 @@ onUnmounted(() => {
                       <span v-if="deadMarkOf(item)" class="dead-mark" :class="'dm-' + deadMarkOf(item)!.status">{{ deadMarkText(deadMarkOf(item)!) }}</span>
                     <span class="bookmark-host">{{ hostName(item.url) }}</span>
                   </span>
-                  <span v-if="selectStatus()" class="row-check" :class="{ checked: isInSelectNode(item) }">{{ isInSelectNode(item) ? "✓" : "" }}</span>
+                  <span v-if="selectStatus()" class="ui-check" :class="{ on: isInSelectNode(item) }"></span>
               </div>
             </template>
             <div v-else class="empty-list">{{ $t("organizerEmpty") }}</div>
