@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import DefaultLayout from "@/layout/DefaultLayout.vue";
+import ManageNav from "@/view/shared/ManageNav.vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useMessage } from "@/util/useMessage";
@@ -133,26 +134,29 @@ const cleanPending = () => {
   });
 };
 
-const openDeadLinkPage = () => {
-  chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/deadlinks"), active: true });
-};
-const openRecycleBinPage = () => {
-  chrome.tabs.create({ url: chrome.runtime.getURL("index.html#/recyclebin"), active: true });
-};
 </script>
 
 <template>
   <DefaultLayout>
+    <template #top>
+      <div class="shell-page-title">
+        <span class="title-dot"></span>
+        <span>{{ $t("dupTitle") }}</span>
+      </div>
+    </template>
     <div class="dup-page">
+      <div class="page-navrow">
+        <div class="navrow-left">
+          <template v-if="scanned && !loading && groups.length">
+            <span class="pill-chip">{{ $t("dupStatsGroups", { num: groups.length }) }}</span>
+            <span class="pill-chip">{{ $t("dupStatsRedundant", { num: redundantTotal }) }}</span>
+            <span v-if="suspectGroups.length" class="pill-chip">{{ $t("dupSuspectCount", { num: suspectGroups.length }) }}</span>
+          </template>
+        </div>
+        <ManageNav />
+      </div>
       <header class="dup-head">
         <p class="dup-desc">{{ $t("dupDesc") }}</p>
-        <div class="dup-stats" v-if="scanned && !loading && groups.length">
-          {{ $t("dupStats", { groups: groups.length, redundant: redundantTotal }) }}<template v-if="suspectGroups.length"> · {{ $t("dupSuspectCount", { num: suspectGroups.length }) }}</template>
-          <span class="dup-links">
-            <a @click="openDeadLinkPage">{{ $t("deadLinkEntry") }} →</a>
-            <a @click="openRecycleBinPage">{{ $t("recycleBinEntry") }} →</a>
-          </span>
-        </div>
       </header>
 
       <div v-if="scanned && !loading && groups.length" class="dup-batchbar">
@@ -311,10 +315,15 @@ const openRecycleBinPage = () => {
   font-size: 14px;
 }
 .dup-group {
-  border: 1px solid rgba(128, 128, 128, .18);
-  border-radius: 10px;
-  margin-bottom: 14px;
+  border: 1px solid rgb(226 232 240);
+  border-radius: 12px;
+  background: var(--panel-color);
+  box-shadow: 0 8px 26px rgb(15 23 42 / 6%);
+  margin-bottom: 12px;
   overflow: hidden;
+}
+.dark .dup-group {
+  border-color: #444;
 }
 .dup-group.dismissed { opacity: .45; }
 .dup-group-head {

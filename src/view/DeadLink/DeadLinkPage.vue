@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import DefaultLayout from "@/layout/DefaultLayout.vue";
+import ManageNav from "@/view/shared/ManageNav.vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useMessage } from "@/util/useMessage";
@@ -201,7 +202,24 @@ const openRecycleBin = () => {
 
 <template>
   <DefaultLayout>
+    <template #top>
+      <div class="shell-page-title">
+        <span class="title-dot"></span>
+        <span>{{ $t("deadLinkTitle") }}</span>
+      </div>
+    </template>
     <div class="deadlink-page">
+      <div class="page-navrow">
+        <div class="navrow-left">
+          <template v-if="entries.length">
+            <button v-for="f in (['all', 'dead', 'suspect', 'protected'] as const)" :key="f" type="button"
+              class="chip" :class="{ active: filter === f }" @click="filter = f">
+              {{ $t("deadLinkFilter_" + f) }} {{ statusCounts[f] }}
+            </button>
+          </template>
+        </div>
+        <ManageNav />
+      </div>
       <header class="deadlink-head">
         <p class="deadlink-desc">{{ $t("deadLinkDesc") }}</p>
         <div class="deadlink-actions">
@@ -233,12 +251,6 @@ const openRecycleBin = () => {
       </header>
 
       <div v-if="entries.length" class="deadlink-toolbar">
-        <div class="filter-chips">
-          <button v-for="f in (['all', 'dead', 'suspect', 'protected'] as const)" :key="f" type="button"
-            class="chip" :class="{ active: filter === f }" @click="filter = f">
-            {{ $t("deadLinkFilter_" + f) }} {{ statusCounts[f] }}
-          </button>
-        </div>
         <input v-model="keyword" class="deadlink-search" type="text" :placeholder="$t('deadLinkSearchPlaceholder')" />
       </div>
 

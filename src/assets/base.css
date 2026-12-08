@@ -156,3 +156,53 @@ html[data-window-size-mode="large"] #widthContainer {
     height: auto;
   }
 }
+
+/* ============ 管理家族共享：两行式头部第二行（信息胶囊左 + 导航簇右） ============ */
+/* 与首页 organizer-stats/organizer-actions 同一规格，四页视觉语言统一 */
+.page-navrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  min-height: 25px;
+}
+.page-navrow .navrow-left {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.pill-chip {
+  padding: 3px 7px;
+  border: 1px solid rgb(226 232 240);
+  border-radius: 999px;
+  background: rgb(248 250 250);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.dark .pill-chip {
+  border-color: #444;
+  background: #2b2b2b;
+}
+
+/* 子页顶条小标题：与首页 organizer-title 同款（圆点+粗体文字），两行式头部的第一行 */
+.shell-page-title {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 750;
+  min-width: 0;
+}
+.shell-page-title .title-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--accent-color);
+  box-shadow: 0 0 0 3px var(--accent-soft-color);
+}

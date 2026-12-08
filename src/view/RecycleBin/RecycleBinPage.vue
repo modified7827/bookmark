@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 全局回收站页：所有删除（手动/死链）的归宿。恢复按原始路径重建文件夹放回
 import DefaultLayout from "@/layout/DefaultLayout.vue";
+import ManageNav from "@/view/shared/ManageNav.vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useMessage } from "@/util/useMessage";
@@ -188,7 +189,35 @@ const relativeTime = (ts: number) => {
 
 <template>
   <DefaultLayout>
+    <template #top>
+      <div class="shell-page-title">
+        <span class="title-dot"></span>
+        <span>{{ $t("recycleBinTitle", { num: entries.length }) }}</span>
+      </div>
+    </template>
     <div class="recyclebin-page">
+      <div class="page-navrow">
+        <div class="navrow-left">
+          <template v-if="entries.length">
+          <button class="filter-chip" :class="{ active: sourceFilter === 'all' }" type="button" @click="sourceFilter = 'all'">
+            {{ $t("recycleBinFilterAll") }}（{{ entries.length }}）
+          </button>
+          <button class="filter-chip" :class="{ active: sourceFilter === 'manual' }" type="button" @click="sourceFilter = 'manual'">
+            {{ $t("recycleBinSourceManual") }}（{{ entries.filter(e => (e.source ?? 'manual') === 'manual').length }}）
+          </button>
+          <button class="filter-chip" :class="{ active: sourceFilter === 'deadlink' }" type="button" @click="sourceFilter = 'deadlink'">
+            {{ $t("recycleBinSourceDeadlink") }}（{{ entries.filter(e => e.source === 'deadlink').length }}）
+          </button>
+          <button class="filter-chip" :class="{ active: sourceFilter === 'duplicate' }" type="button" @click="sourceFilter = 'duplicate'">
+            {{ $t("recycleBinSourceDuplicate") }}（{{ entries.filter(e => e.source === 'duplicate').length }}）
+          </button>
+          <button class="filter-chip" :class="{ active: sourceFilter === 'ai' }" type="button" @click="sourceFilter = 'ai'">
+            {{ $t("recycleBinSourceAI") }}（{{ entries.filter(e => e.source === 'ai').length }}）
+          </button>
+          </template>
+        </div>
+        <ManageNav />
+      </div>
       <header class="bin-head-block">
         <p class="bin-desc">{{ $t("recycleBinDesc") }}</p>
         <p v-if="entries.length" class="bin-warning">{{ $t("recycleBinDataLossWarning") }}</p>
@@ -207,24 +236,6 @@ const relativeTime = (ts: number) => {
           <button class="mini-btn danger" type="button" @click="purgeAll">{{ $t("deadLinkBinPurgeAll") }}</button>
         </div>
 
-        <!-- 来源筛选 -->
-        <div v-if="entries.length" class="bin-filters">
-          <button class="filter-chip" :class="{ active: sourceFilter === 'all' }" type="button" @click="sourceFilter = 'all'">
-            {{ $t("recycleBinFilterAll") }}（{{ entries.length }}）
-          </button>
-          <button class="filter-chip" :class="{ active: sourceFilter === 'manual' }" type="button" @click="sourceFilter = 'manual'">
-            {{ $t("recycleBinSourceManual") }}（{{ entries.filter(e => (e.source ?? 'manual') === 'manual').length }}）
-          </button>
-          <button class="filter-chip" :class="{ active: sourceFilter === 'deadlink' }" type="button" @click="sourceFilter = 'deadlink'">
-            {{ $t("recycleBinSourceDeadlink") }}（{{ entries.filter(e => e.source === 'deadlink').length }}）
-          </button>
-          <button class="filter-chip" :class="{ active: sourceFilter === 'duplicate' }" type="button" @click="sourceFilter = 'duplicate'">
-            {{ $t("recycleBinSourceDuplicate") }}（{{ entries.filter(e => e.source === 'duplicate').length }}）
-          </button>
-          <button class="filter-chip" :class="{ active: sourceFilter === 'ai' }" type="button" @click="sourceFilter = 'ai'">
-            {{ $t("recycleBinSourceAI") }}（{{ entries.filter(e => e.source === 'ai').length }}）
-          </button>
-        </div>
       </header>
 
       <div v-if="entries.length" class="bin-batchbar">
